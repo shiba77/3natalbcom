@@ -676,10 +676,10 @@ function timeAgo(dateStr) {
   if(hours < 24) return 'منذ ' + arabicTime(hours, 'ساعة', 'ساعتين', 'ساعات');
   var days = Math.floor(diff / 86400);
   if(days < 7) return 'منذ ' + arabicTime(days, 'يوم', 'يومين', 'أيام');
-  var weeks = Math.floor(diff / 604800);
-  if(weeks < 4) return 'منذ ' + arabicTime(weeks, 'أسبوع', 'أسبوعين', 'أسابيع');
-  var months = Math.floor(diff / 2592000);
-  return 'منذ ' + arabicTime(months, 'شهر', 'شهرين', 'أشهر');
+  if(days < 30) return 'منذ ' + arabicTime(Math.floor(days / 7), 'أسبوع', 'أسبوعين', 'أسابيع');
+  var months = Math.floor(days / 30);
+  if(months < 12) return 'منذ ' + arabicTime(months, 'شهر', 'شهرين', 'أشهر');
+  return 'منذ ' + arabicTime(Math.floor(days / 365) || 1, 'سنة', 'سنتين', 'سنوات');
 }
 
 function arabicTime(n, singular, dual, plural) {
