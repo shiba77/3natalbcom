@@ -4,6 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>عنّا طلبكم — السوق اللي بيلبّي الطلب</title>
+<meta name="description" content="سوق قطع الكمبيوتر بالأردن: اطلب اللي بدّك إياه أو اعرض قطعتك، والموقع بيطابق لحاله. مجاني، بدون عمولة، بدون وسيط.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="عنّا طلبكم">
+<meta property="og:locale" content="ar_JO">
+<meta property="og:url" content="https://3natalb.com/">
+<meta property="og:title" content="عنّا طلبكم · سوق قطع الكمبيوتر بالأردن">
+<meta property="og:description" content="اطلب اللي بدّك إياه، أو اعرض قطعتك. الموقع بيطابق لحاله. مجاني · بدون عمولة · بدون وسيط">
+<meta property="og:image" content="https://3natalb.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://3natalb.com/og.jpg">
+<meta name="theme-color" content="#0a1d40">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#111;color:#eee;font-family:system-ui,sans-serif;padding:20px;max-width:640px;margin:0 auto}
@@ -170,68 +183,151 @@ footer{margin:30px 0 10px;text-align:center;color:#666;font-size:12px;line-heigh
 .copied{color:#7dffa8!important}
 .row.expired{background:#151515;border-radius:8px;padding-inline:8px;border-inline-end:3px solid #5a4a1a}
 .row.expired .tag{background:#1a1a1a;color:#888}
+.rw-pick{margin-top:12px;border:1px dashed #6b5a1d;border-radius:10px;padding:10px 12px;background:rgba(255,201,77,.05)}
+.rw-q{font-size:13px;color:#ffc94d;font-weight:700}
+.rw-chips{display:flex;gap:6px;margin-top:8px}
+.rw-chip{flex:1;padding:8px 4px;border:1.5px solid #555;border-radius:8px;background:transparent;color:#ddd;font-size:14px;font-weight:700;cursor:pointer}
+.rw-chip.on{border-color:#ffc94d;background:#ffc94d;color:#111}
+.rw-amt{font-size:13px;color:#7dffa8;font-weight:700;margin-top:6px;min-height:1em}
+.rw-note{font-size:11.5px;color:#999;margin-top:6px;line-height:1.7}
+.rw-badge{display:inline-block;font-size:12px;font-weight:700;color:#ffc94d;border:1px solid #6b5a1d;border-radius:12px;padding:2px 8px;margin-inline-start:4px;white-space:nowrap}
+.rw-btn{background:#2a2000 !important;color:#ffc94d !important;border-color:#6b5a1d !important}
+.rw-link{direction:ltr;text-align:left;font-family:monospace;font-size:12px;word-break:break-all;background:rgba(0,0,0,.35);border:1px solid #444;border-radius:8px;padding:8px;margin:8px 0}
+.rw-card{border:1px solid #333;border-radius:10px;padding:10px;margin:8px 0;background:rgba(0,0,0,.2)}
+.rw-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}
+.rw-mini{font-size:12px;color:#9a9a9a;line-height:1.7}
+.rw-finder{border-top:1px dashed #333;margin-top:8px;padding-top:6px}
+.rw-claim{margin-top:8px;font-size:13px;line-height:1.8;color:#ddd}
+.rw-h{color:#ffc94d;font-size:15px;margin:14px 0 4px}
+.row.rw-flash{box-shadow:0 0 0 2px #ffc94d;border-radius:8px;transition:box-shadow .3s}
+.bd-two{display:flex;gap:8px}.bd-two>div{flex:1;min-width:0}
+.bd-slot{border-bottom:1px dashed #3a1f63;padding:10px 0}
+.bd-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.bd-pick{font-size:13px;flex:1;min-width:0}
+.bd-p{color:#ffe14d;font-weight:700;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.bd-tag{font-size:11px;color:#29f0ff}
+.bd-x{background:none;border:0;color:#ff8a8a;font-size:16px;cursor:pointer;padding:4px 8px;min-width:36px;min-height:36px}
+.bd-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.bd-b{background:#24123f;color:#f3e9ff;border:1px solid #5b3a8c;padding:8px 10px;font-size:12.5px;cursor:pointer;font-family:inherit;margin-top:6px;min-height:38px}
+.bd-list{margin-top:6px;max-height:240px;overflow-y:auto}
+.bd-opt{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:start;background:#0d0518;color:#f3e9ff;border:1px solid #3a1f63;padding:9px 10px;margin-bottom:4px;cursor:pointer;font-family:inherit;font-size:13px}
+.bd-mini{font-size:12px;color:#a796cc;line-height:1.7}
+.bd-sum{margin-top:12px;padding:10px;background:rgba(0,0,0,.25);border:1px solid #3a1f63}
+.bd-bar{height:10px;background:#0d0518;border:1px solid #3a1f63;margin:8px 0 4px}.bd-bar i{display:block;height:100%;background:#ffe14d}
+.bd-c{font-size:13px;margin-top:6px;line-height:1.7}.bd-c.ok{color:#5dff8f}.bd-c.bad{color:#ff8a8a}.bd-c.warn{color:#ffe14d}
+.bd-credit{background:#24123f;padding:8px 10px;margin-bottom:6px;font-size:14px;color:#29f0ff}
+#phoneModal{z-index:130}
+.bb-top{display:flex;gap:8px}.bb-top .btn{margin-top:0}
+.bb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}
+.bb-card{display:flex;flex-direction:column;gap:6px;text-align:start;background:#1a0d2e;border:0;box-shadow:inset 0 0 0 2px #3a1f63;padding:12px;color:#f3e9ff;font-family:inherit;font-size:13px;cursor:pointer;min-height:140px;width:100%}
+.bb-card:hover,.bb-card:focus-visible{box-shadow:inset 0 0 0 2px #ffe14d}
+.bb-card.done{opacity:.7}
+.bb-static{cursor:default;min-height:0;margin-bottom:10px}
+.bb-static:hover{box-shadow:inset 0 0 0 2px #3a1f63}
+.bb-budget{align-self:flex-start;background:#ffe14d;color:#1a0d2e;font-weight:900;font-size:22px;line-height:1.3;padding:2px 10px;box-shadow:3px 3px 0 #ff2e88;white-space:nowrap}
+.bb-budget small{font-size:11px}
+.bb-chips{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}.bb-chips span{background:#24123f;padding:2px 6px}
+.bb-have{font-size:12px;color:#a796cc;line-height:1.6}
+.bb-foot{margin-top:auto;display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:#a796cc;flex-wrap:wrap}
+.bb-ans{box-shadow:inset 0 0 0 2px #3a1f63;padding:10px;margin:10px 0;background:rgba(0,0,0,.2)}
+.bb-ans.chosen{box-shadow:inset 0 0 0 2px #5dff8f}
+.bb-pick{color:#5dff8f;font-weight:700;font-size:13px;margin-bottom:4px}
+.bb-line{font-size:13px;padding:3px 0;border-bottom:1px dotted #2a1a45}
+.bb-opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.bd-banner{background:#2a2000;color:#ffe14d;padding:8px 10px;margin-bottom:8px;font-size:13px;box-shadow:inset 0 0 0 1px #6b5a1d}
+#boardModal .modal-box{max-width:720px;width:96%}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-<style id="bp-theme">
-/* ===== Blueprint theme (visual layer only; no ids/handlers touched) ===== */
-:root{--bp-ink:#eaf2ff;--bp-line:rgba(140,180,255,.22);--bp-panel:rgba(7,20,43,.84);--bp-panel2:rgba(11,28,60,.9);--bp-green:#4dffa0}
-html{background:radial-gradient(120% 70% at 50% 0%,#12336f 0%,#0a1f45 42%,#050d20 100%) fixed;background-color:#06122a}
-body{background:transparent;color:var(--bp-ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
+<style id="px-skin">
+/* ===== Pixel souq skin (visual layer only; no ids/handlers touched). Replaces the bp-theme block. =====
+   VOICE: a late-night Amman souq for PC parts; cheeky, quick, never corporate.
+   IDEA: the same page, dressed as the pixel souq: a handheld screen over Amman at night.
+   PICTURE: a pixel skyline fixed at the bottom; prices as yellow tags with a hard magenta shadow.
+   COLOUR and TYPE: violet-black, magenta for action, acid yellow for money, cyan for the main reply. Noto Kufi Arabic + VT323 for numbers.
+   LAYOUT: unchanged; square pixel frames, one loud action per row, the rest calm and grey. */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700;900&family=VT323&display=swap");
+:root{--px-night:#0d0518;--px-panel:rgba(26,13,46,.86);--px-panel2:#24123f;--px-ink:#f3e9ff;--px-mute:#a796cc;--px-mag:#ff2e88;--px-yel:#ffe14d;--px-cy:#29f0ff;--px-grn:#5dff8f;--px-line:#3a1f63;
+  --bp-panel2:#1a0d2e}
+html{background:var(--px-night)}
+body{background:transparent;color:var(--px-ink);font-family:"Noto Kufi Arabic",system-ui,sans-serif}
 button,input,select,textarea{font-family:inherit}
-/* background layers */
-.bp-grid{position:fixed;left:0;right:0;top:-130px;bottom:0;z-index:-2;pointer-events:none;will-change:transform;
-  background:
-   linear-gradient(rgba(150,190,255,.16) 1px,transparent 1px) 0 0/120px 120px,
-   linear-gradient(90deg,rgba(150,190,255,.16) 1px,transparent 1px) 0 0/120px 120px,
-   linear-gradient(rgba(150,190,255,.065) 1px,transparent 1px) 0 0/24px 24px,
-   linear-gradient(90deg,rgba(150,190,255,.065) 1px,transparent 1px) 0 0/24px 24px;
-  -webkit-mask-image:radial-gradient(130% 100% at 50% 40%,#000 55%,transparent 100%);mask-image:radial-gradient(130% 100% at 50% 40%,#000 55%,transparent 100%)}
-.bp-art{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.bp-drift{position:absolute;left:0;right:0;top:0;height:0;will-change:transform}
-.bp-slot{position:absolute;top:5vh;left:50%;width:min(94vw,440px);aspect-ratio:400/900;margin-left:calc(min(94vw,440px) / -2);opacity:0;transition:opacity .9s ease}
-.bp-slot.on{opacity:.62}
-.bp-slot svg{direction:ltr}
-.bp-slot svg{width:100%;height:100%;display:block;overflow:visible}
-.bp-slot svg *{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.bp-slot .w{stroke:rgba(235,244,255,.85);stroke-width:1.5}
-.bp-slot .f{stroke:rgba(235,244,255,.38);stroke-width:1}
-.bp-slot .g{stroke:var(--bp-green);stroke-width:2}
-.bp-slot text{fill:rgba(235,244,255,.55);stroke:none;font:10px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}
-.bp-slot .bp-fill{fill:rgba(77,255,160,.12);stroke:none}
-.bp-draw .w,.bp-draw .f,.bp-draw .g{stroke-dasharray:1;stroke-dashoffset:1;animation:bpdraw 2.2s cubic-bezier(.55,0,.2,1) forwards}
-.bp-draw text{opacity:0;animation:bpfade .8s 1.6s forwards}
-@keyframes bpdraw{to{stroke-dashoffset:0}}
-@keyframes bpfade{to{opacity:1}}
-@media (min-width:1000px){
-  .bp-slot{left:84%;width:min(38vw,540px);margin-left:calc(min(38vw,540px) / -2)}
-  .bp-slot.on{opacity:.8}
-}
-@media (prefers-reduced-motion:reduce){.bp-slot{transition:none}.bp-draw .w,.bp-draw .f,.bp-draw .g{animation:none;stroke-dashoffset:0}.bp-draw text{animation:none;opacity:1}}
-@media (max-width:999px){.card,.dashboard,.feed-section{background:rgba(7,20,43,.74)}}
-/* surfaces: glass-navy panels with blueprint hairlines */
-.card,.dashboard{background:var(--bp-panel);border:1px solid var(--bp-line)}
-.feed-section{background:var(--bp-panel);border:1px solid var(--bp-line);border-radius:12px;padding:14px 14px 4px}
-.row{border-bottom-color:rgba(140,180,255,.13)}
+*{border-radius:0 !important}
+/* the night: sky bands + pixel Amman, fixed behind everything */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;image-rendering:pixelated;
+  background:url("data:image/png;base64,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") 50% 100%/1440px 360px repeat-x,
+  linear-gradient(#0d0518 0 14%,#140726 14% 28%,#1d0a35 28% 42%,#2a0c40 42% 56%,#3d0f4a 56% 70%,#5a1450 70%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
+.bp-grid,.bp-art{display:none !important}
+/* brand */
+.brand h1{font:900 38px/1.25 "Noto Kufi Arabic",system-ui;color:var(--px-yel);text-shadow:3px 3px 0 var(--px-mag);letter-spacing:0}
+.tagline{color:var(--px-cy);font-weight:700}
+.hero-sub,.facet-label,label{color:var(--px-mute)}
+[style*="color:#666"],[style*="color: #666"],[style*="color:#888"]{color:var(--px-mute) !important}
+[style*="color:#7dffa8"]{color:var(--px-cy) !important;border-color:var(--px-cy) !important}
+/* pixel frame: four hard edges, no blur */
+.card,.dashboard,.feed-section,.modal-box,html .wz-card{--pc:var(--px-line);background:var(--px-panel);border:0;
+  box-shadow:0 -4px 0 0 var(--pc),0 4px 0 0 var(--pc),-4px 0 0 0 var(--pc),4px 0 0 0 var(--pc);margin-inline:4px}
+.feed-section{padding:14px 14px 4px;margin-top:26px}
+.card{margin-bottom:22px}
+.card h2,.feed-section h2{font-weight:900;color:var(--px-yel)}
+.dashboard{--pc:#1f7a4a}
+.modal-overlay,html .wz-ov{background:rgba(13,5,24,.88)}
+html .wz-card{--pc:var(--px-mag);background:#1a0d2e;animation:none}
+/* inputs */
+select,input,.freeform input,.suggestions,.modal-box input,.modal-box select{background:#0d0518 !important;border:0 !important;color:var(--px-ink);
+  box-shadow:inset 0 0 0 2px #5b3a8c !important}
+select:focus,input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--px-cy) !important}
+button:focus-visible,a:focus-visible{outline:3px solid var(--px-yel);outline-offset:2px}
+.suggestion{border-bottom-color:var(--px-line)}
+.suggestion:hover{background:var(--px-panel2)}
+.or-divider::before{background:var(--px-line)}
+.or-divider span{background:#1a0d2e;color:var(--px-mute)}
+/* market pills: square keys */
+.market-pill{background:var(--px-panel2);border:0;color:var(--px-ink);box-shadow:0 0 0 2px var(--px-line),3px 3px 0 2px #000;font-weight:700}
+.market-pill.active{background:var(--px-yel);color:#1a0d2e;box-shadow:0 0 0 2px var(--px-yel),3px 3px 0 2px var(--px-mag)}
+.market-pill.vote{color:var(--px-cy);box-shadow:0 0 0 2px #1f5f6a,3px 3px 0 2px #000}
+.market-pill:active,.btn:active,.row-actions button:active{transform:translate(2px,2px)}
+/* buttons */
+.btn{font-weight:900}
+.primary{background:var(--px-mag);color:#fff;box-shadow:4px 4px 0 #000}
+.green{background:#0f2d3a;color:var(--px-cy);box-shadow:inset 0 0 0 2px var(--px-cy)}
+.share{background:var(--px-panel2);color:var(--px-ink);border:0;box-shadow:inset 0 0 0 2px #5b3a8c}
+/* rows: the price is the loudest thing */
+.row{border-bottom:4px dotted var(--px-line);padding:12px 0}
 .row:last-child{border-bottom:none}
-.row.expired{background:rgba(5,13,32,.55)}
-.modal-overlay{background:rgba(3,8,20,.82)}
-.modal-box{background:var(--bp-panel2);border-color:var(--bp-line)}
-select,input,.freeform input,.suggestions{background:rgba(5,14,34,.88);border-color:rgba(140,180,255,.28);color:var(--bp-ink)}
-select:focus,input:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--bp-green);outline-offset:2px}
-.suggestion{border-bottom-color:rgba(140,180,255,.15)}
-.suggestion:hover{background:rgba(140,180,255,.14)}
-.market-pill{background:rgba(7,20,43,.82);border-color:rgba(140,180,255,.3);color:#d6e4ff}
-.market-pill.active{background:#ffc94d;color:#111;border-color:#ffc94d}
-.share{background:rgba(7,20,43,.82);border-color:rgba(140,180,255,.3)}
-.or-divider span{background:#0a1a3a}
-.hero-sub,.facet-label,label{color:#9fb5d8}
-[style*="color:#666"],[style*="color: #666"]{color:#8ea4c8 !important}
-.brand h1{text-shadow:0 0 28px rgba(255,201,77,.25)}
-.modal-box input,.modal-box select{background:rgba(5,14,34,.9) !important;border-color:rgba(140,180,255,.28) !important}
-[id^="comments-"]{background:rgba(4,12,30,.78) !important;border:1px solid rgba(140,180,255,.16)}
+.row.mine{border-inline-start:4px solid var(--px-mag)}
+.row.expired{background:rgba(13,5,24,.6)}
+.row>span:first-child{font-weight:700}
+.tag{background:transparent;color:var(--px-mute);box-shadow:inset 0 0 0 1px #5b3a8c;font-weight:500}
+.row-actions{gap:8px}
+.row-actions>b{order:-1;background:var(--px-yel);color:#1a0d2e;padding:5px 10px 4px;
+  font:900 16px/1.2 "Noto Kufi Arabic",system-ui,sans-serif;box-shadow:3px 3px 0 var(--px-mag);white-space:nowrap}
+/* one loud action per row; the rest calm and grey */
+.number-btn,.reply-btn{background:#0f2d3a;color:var(--px-cy);border:0;box-shadow:inset 0 0 0 2px var(--px-cy);font-weight:700;padding:5px 10px;font-size:12.5px}
+.boost-btn,.share-btn,.dead-btn{background:var(--px-panel2);color:var(--px-mute);border:0;box-shadow:inset 0 0 0 1px #5b3a8c;filter:grayscale(1);padding:5px 8px;font-size:12px}
+.boost-btn:hover,.share-btn:hover{filter:none;color:var(--px-ink)}
+.dead-btn:hover{filter:none;color:#ff6b6b}
+.boost-btn.done{filter:none;color:var(--px-yel);box-shadow:inset 0 0 0 1px var(--px-yel)}
+.rw-btn{filter:none !important} /* reward-btn-gold */
+[id^="comments-"]{background:#0d0518 !important;box-shadow:inset 0 0 0 2px var(--px-line)}
+/* welcome popup */
+html .wz-b{background:var(--px-panel2);border:0;box-shadow:inset 0 0 0 2px currentColor}
+html .wz-g,html .wz-g b{color:var(--px-cy)}
+html .wz-y,html .wz-y b{color:var(--px-yel)}
+html .wz-p,html .wz-p b{color:var(--px-mag)}
+html .wz-n,html .wz-n b{color:var(--px-mute)}
+html .wz-b span{color:var(--px-mute)}
+html .wz-card h2{font-weight:900;color:var(--px-yel);text-shadow:2px 2px 0 var(--px-mag)}
+html .wz-hint{background:var(--px-panel2);border:0;box-shadow:inset 0 0 0 2px var(--px-mag);color:var(--px-ink)}
+html .wz-chip{background:transparent;border:0;box-shadow:inset 0 0 0 2px currentColor}
+html .wz-pan{background:#0d0518;border:0;box-shadow:inset 0 0 0 2px var(--px-line)}
+html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
+#statusLine{box-shadow:4px 4px 0 #000}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 </style>
+
 <style id="wz-css">
 .wz-ov{position:fixed;inset:0;z-index:120;background:rgba(3,8,20,.82);display:flex;align-items:flex-start;justify-content:center;padding:min(5vh,36px) 16px 16px;overflow-y:auto}
 .wz-card{position:relative;width:100%;max-width:380px;margin:0 auto;background:var(--bp-panel2,#0b1a3d);border:1.5px solid rgba(207,224,255,.85);border-radius:18px;padding:16px 16px 14px;box-shadow:0 0 40px rgba(90,150,255,.25);animation:wzin .35s ease both}
@@ -279,7 +375,7 @@ select:focus,input:focus,button:focus-visible,a:focus-visible{outline:2px solid 
 <h1>عنّا طلبكم</h1>
 <div class="tagline">اطلبوا. وردّوا ع الطلب.</div>
 <div style="text-align:center;margin-top:10px;">
-<a href="how-it-works.html" style="color:#7dffa8;font-size:13px;text-decoration:none;border-bottom:1px dashed #7dffa8;padding-bottom:2px;">كيف يشتغل؟ →</a> <span style="color:#556">·</span> <button type="button" class="wz-reopen" onclick="showWelcome()">🧭 ساعدني أبدأ</button>
+<a href="how-it-works.html" style="color:#7dffa8;font-size:13px;text-decoration:none;border-bottom:1px dashed #7dffa8;padding-bottom:2px;">كيف يشتغل؟ →</a> <span style="color:#556">·</span> <button type="button" class="wz-reopen" onclick="showWelcome()">🧭 ساعدني أبدأ</button> <span style="color:#556">·</span> <button type="button" class="wz-reopen" onclick="openBoard()">🧩 سوق التجميعات</button>
 </div>
 <div class="auth-bar" id="authBar"></div>
 </div>
@@ -319,7 +415,7 @@ select:focus,input:focus,button:focus-visible,a:focus-visible{outline:2px solid 
 <select id="huntCond"><option value="any">غير محدد</option><option value="used">مستعمل</option><option value="new">جديد</option></select>
 <div class="facet-row" id="huntFacets"></div>
 <label>أقصى ميزانية (دينار)</label><input id="huntPrice" type="number" placeholder="210">
-<label>واتساب ضروري للتواصل</label><input id="huntWa" type="tel" placeholder="079xxxxxxx"><div class="wa-notice" id="huntWaNotice" style="display:none" aria-live="polite"></div>
+<label>واتساب ضروري للتواصل</label><input id="huntWa" type="tel" placeholder="079xxxxxxx"><div class="wa-notice" id="huntWaNotice" style="display:none" aria-live="polite"></div><div class="rw-pick" id="huntReward"><div class="rw-q">🎁 مكافأة لمين يلاقيلك بائع؟ <span style="color:#999;font-weight:400">(اختياري)</span></div><div class="rw-chips"><button type="button" class="rw-chip on" data-p="" onclick="rwSetPick('hunt',null)">بدون</button><button type="button" class="rw-chip" data-p="5" onclick="rwSetPick('hunt',5)">5%</button><button type="button" class="rw-chip" data-p="10" onclick="rwSetPick('hunt',10)">10%</button><button type="button" class="rw-chip" data-p="15" onclick="rwSetPick('hunt',15)">15%</button></div><div class="rw-amt" id="huntRewardAmt"></div><div class="rw-note">بتدفعوها إنتو مباشرة للي جابلكم البائع، وبس إذا تمّت الصفقة. الموقع ما بياخد شي.</div></div>
 <div class="trade-box" id="huntTradeBox" style="display:none">
 <div style="display:flex;align-items:center;gap:8px"><label class="trade-toggle"><input type="checkbox" id="huntTradeOn" onchange="toggleTrade('hunt')"> 🔄 هل تقبل البدل؟</label><button type="button" class="trade-help-btn" onclick="toggleTradeHelp('hunt')">؟</button></div>
 <div class="trade-nudge" id="huntTradeNudge" style="display:none">💡 لتتابعوا عروض البدل على منشوراتكم من أي جهاز، سجّلوا حساب بسيط.<button type="button" class="trade-nudge-btn" onclick="openAuth('register')">تسجيل سريع</button></div>
@@ -355,7 +451,7 @@ select:focus,input:focus,button:focus-visible,a:focus-visible{outline:2px solid 
 <div class="facet-row" id="priceFacets"></div>
 <label>سعر الكاش (دينار)</label><input id="cashPrice" type="number" placeholder="210">
 <label>سعر البدل (اختياري)</label><input id="tradePrice" type="number" placeholder="220">
-<label>واتساب ضروري للتواصل</label><input id="priceWa" type="tel" placeholder="079xxxxxxx"><div class="wa-notice" id="priceWaNotice" style="display:none" aria-live="polite"></div>
+<label>واتساب ضروري للتواصل</label><input id="priceWa" type="tel" placeholder="079xxxxxxx"><div class="wa-notice" id="priceWaNotice" style="display:none" aria-live="polite"></div><div class="rw-pick" id="priceReward"><div class="rw-q">🎁 مكافأة لمين يجيبلك مشتري؟ <span style="color:#999;font-weight:400">(اختياري)</span></div><div class="rw-chips"><button type="button" class="rw-chip on" data-p="" onclick="rwSetPick('price',null)">بدون</button><button type="button" class="rw-chip" data-p="5" onclick="rwSetPick('price',5)">5%</button><button type="button" class="rw-chip" data-p="10" onclick="rwSetPick('price',10)">10%</button><button type="button" class="rw-chip" data-p="15" onclick="rwSetPick('price',15)">15%</button></div><div class="rw-amt" id="priceRewardAmt"></div><div class="rw-note">بتدفعوها إنتو مباشرة للي جابلكم المشتري، وبس إذا تمّت الصفقة. الموقع ما بياخد شي.</div></div>
 <div class="trade-box" id="priceTradeBox" style="display:none">
 <div style="display:flex;align-items:center;gap:8px"><label class="trade-toggle"><input type="checkbox" id="priceTradeOn" onchange="toggleTrade('price')"> 🔄 هل تقبل البدل؟</label><button type="button" class="trade-help-btn" onclick="toggleTradeHelp('price')">؟</button></div>
 <div class="trade-nudge" id="priceTradeNudge" style="display:none">💡 لتتابعوا عروض البدل على منشوراتكم من أي جهاز، سجّلوا حساب بسيط.<button type="button" class="trade-nudge-btn" onclick="openAuth('register')">تسجيل سريع</button></div>
@@ -457,6 +553,38 @@ select:focus,input:focus,button:focus-visible,a:focus-visible{outline:2px solid 
 <button class="btn primary" onclick="changePin()">تغيير</button>
 <button class="btn share" onclick="logout()">🚪 تسجيل خروج</button>
 <button class="btn share" onclick="closeAccount()">إغلاق</button>
+</div>
+</div>
+
+<div class="modal-overlay" id="finderModal">
+<div class="modal-box">
+<h3 id="finderTitle">🎁 جيبله مشتري</h3>
+<div id="finderBody"></div>
+<button class="btn share" onclick="closeFinder()">إغلاق</button>
+</div>
+</div>
+
+<div class="modal-overlay" id="rewardsModal">
+<div class="modal-box" style="max-width:460px">
+<h3>🎁 مكافآتي</h3>
+<div id="rewardsBody"></div>
+<button class="btn share" onclick="closeRewards()">إغلاق</button>
+</div>
+</div>
+
+<div class="modal-overlay" id="boardModal">
+<div class="modal-box">
+<h3 id="boardTitle">🧩 سوق التجميعات</h3>
+<div id="boardBody"></div>
+<button class="btn share" onclick="closeBoard()">إغلاق</button>
+</div>
+</div>
+
+<div class="modal-overlay" id="buildModal">
+<div class="modal-box" style="max-width:520px">
+<h3 id="buildTitle">🧩 تجميعة</h3>
+<div id="buildBody"></div>
+<button class="btn share" onclick="closeBuild()">إغلاق</button>
 </div>
 </div>
 
@@ -580,6 +708,24 @@ function errAr(err) {
   if((m = raw.match(/Field\s+(\S+)\s+must be a number/))) return errFieldLabel(m[1]) + ' لازم يكون رقم.';
   if((m = raw.match(/Field\s+(\S+)\s+out of range/))) return 'القيمة اللي كتبتوها لـ ' + errFieldLabel(m[1]) + ' خارج المسموح.';
   var map = [
+    [/too_many_build_requests/, 'نزّلتوا ٣ طلبات تجميعة اليوم. جرّبوا بكرا.'],
+    [/too_many_answers/, 'جاوبتوا كثير بآخر ساعة. جرّبوا بعد شوي.'],
+    [/own_request/, 'ما بتقدروا تجاوبوا على طلبكم.'],
+    [/request_closed/, 'صاحب الطلب لقى تجميعته، والطلب مسكّر.'],
+    [/request_not_found/, 'الطلب مش موجود أو انحذف.'],
+    [/build_invalid/, 'التجميعة ناقصة أو فيها خطأ. اختاروا قطعة وحدة على الأقل.'],
+    [/use_invalid/, 'اختاروا لشو بدكم الجهاز.'],
+    [/whatsapp_invalid/, 'رقم الواتساب غير صحيح.'],
+    [/account_required/, 'لازم يكون عندكم حساب (رقم + PIN) عشان تستلموا المكافأة.'],
+    [/reward_locked/, 'وصلكم حدا من رابط صيّاد صفقات، فما بتقدروا تنزّلوا المكافأة أو تلغوها.'],
+    [/reward_claimed/, 'المكافأة على هالمنشور انحسبت من قبل.'],
+    [/reward_blocked_unpaid/, 'عليكم مكافأة صار لها أكثر من 7 أيام. ادفعوها أول.'],
+    [/no_lead_from_code/, 'هالكود ما جاب حدا تواصل على هالمنشور.'],
+    [/post_closed/, 'المنشور مسكّر.'],
+    [/no_reward/, 'ما في مكافأة على هالمنشور.'],
+    [/reward_invalid/, 'اختاروا 5% أو 10% أو 15%.'],
+    [/not_owner/, 'ما عندكم صلاحية لهالعملية.'],
+    [/not_found/, 'مش موجود أو انعمل من قبل.'],
     [/Invalid budget/i, 'الميزانية غير صحيحة. اكتبوا رقم أكبر من صفر وأقل من 100000.'],
     [/Invalid trade price/i, 'سعر البدل غير صحيح. اكتبوا رقم أكبر من صفر وأقل من 100000.'],
     [/Invalid price/i, 'السعر غير صحيح. اكتبوا رقم أكبر من صفر وأقل من 100000.'],
@@ -1337,6 +1483,7 @@ toast('⚠️ ' + errAr(res.error), 'err');
 }
 } else {
   logEvent('phone_submitted', 'price', currentPriceId, {});
+  rwLogLead('price', currentPriceId);
   toast('✅ رقمكم وصل للبائع', 'ok');
 }
 closePhoneModal();
@@ -1597,10 +1744,12 @@ feedData.hunt = h.data || [];
 feedData.hunt = [];
 }
 
+await rwLoadRewards();
 renderFilters('price');
 renderFilters('hunt');
 renderFeed('price');
 renderFeed('hunt');
+rwFocusDeep();
 }
 
 function renderFilters(kind) {
@@ -1665,6 +1814,7 @@ function renderRow(r, kind) {
       '<button class="boost-btn' + boostCls + '" onclick="boostPrice(' + r.id + ')">🔥 ' + (r.boost_count || 0) + '</button>' +
       '<button class="number-btn" onclick="askForNumber(' + r.id + ')">📞 رقمي</button>' +
       '<button class="share-btn" id="comment-btn-price-' + r.id + '" onclick="toggleComments(\'price\', ' + r.id + ')">' + ccLabel + '</button>' +
+      rwRowBtn(r, kind, mine) +
       (mine ? '<button class="dead-btn" onclick="cancelPrice(' + r.id + ')">❌ احذف</button>' : '') +
       '<button class="dead-btn" onclick="reportDead(' + r.id + ')">⚰️</button>';
   } else {
@@ -1672,6 +1822,7 @@ function renderRow(r, kind) {
       '<button class="boost-btn' + boostCls + '" onclick="boostHunt(' + r.id + ')">🔥 ' + (r.boost_count || 0) + '</button>' +
       '<button class="reply-btn" onclick="replyToHunt(' + r.id + ')">📢 رد</button>' +
       '<button class="share-btn" onclick="shareHuntById(' + r.id + ')">📤 شاركوا</button>' +
+      rwRowBtn(r, kind, mine) +
       '<button class="share-btn" id="comment-btn-hunt-' + r.id + '" onclick="toggleComments(\'hunt\', ' + r.id + ')">' + ccLabel + '</button>' +
       (mine ? '<button class="dead-btn" onclick="cancelHunt(' + r.id + ')">❌ احذف</button>' : '');
   }
@@ -1679,11 +1830,12 @@ function renderRow(r, kind) {
     var priceBit = kind === 'hunt'
     ? '<b>الحد الأعلى ' + esc(r.target_price) + '</b>'
     : '<b>' + esc(r.cash_price) + ' دينار</b>';
+  priceBit += rwRowBadge(r, kind);
 
   var expired = r.expires_at && new Date(r.expires_at) < new Date();
   var cls = 'row' + (mine ? ' mine' : '') + (expired ? ' expired' : '');
 
-  return '<div class="' + cls + '">' +
+  return '<div class="' + cls + '" id="row-' + kind + '-' + r.id + '">' +
     '<span>' + label + ' <span class="tag">' + (condLabel[r.condition] || esc(r.condition)) + '</span> <span style="color:#666;font-size:11px;">' + timeAgo(r.created_at) + '</span></span>' +
     '<div class="row-actions">' + priceBit + actionBtns + '</div>' +
     tradeLine(r, kind) +
@@ -1804,6 +1956,8 @@ saveMyPost('price', priceId);
 resetTrade('price');
 
 var msg = '✅ عرضكم نزل.';
+msg += await rwApplyAfterCreate('price', priceId, cash);
+rwLogHuntLeads();
 var {data: rpcMatch} = await db.rpc('match_price_to_hunts', {p_price_id: priceId});
 if(rpcMatch && rpcMatch.length) {
   msg += ' <b>في ' + rpcMatch.length + ' طلب مطابق!</b>';
@@ -1880,6 +2034,7 @@ resetTrade('hunt');
 
 var code = 'CM-' + Math.floor(1000 + Math.random() * 9000);
 var msg = '✅ طلبكم انعرض.';
+msg += await rwApplyAfterCreate('hunt', huntId, budget);
 
 var {data: rpcMatch} = await db.rpc('match_hunt_to_prices', {p_hunt_id: huntId});
 if(rpcMatch && rpcMatch.length) {
@@ -1901,6 +2056,789 @@ msg += accountNudge();
 document.getElementById('huntMsg').innerHTML = msg;
 loadFeeds();
 } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
+}
+
+// ============ REWARDS (🎁 مكافأة) ============
+var rewardMap = {};
+var rwPick = {price: null, hunt: null};
+var rwDeep = null;
+var rwPendingOpen = null;
+var RW_DAYS = 14;
+
+function rwAmount(price, pct) {
+  var a = Math.round((+price || 0) * pct / 10) / 10;
+  return a % 1 ? a.toFixed(1) : String(a);
+}
+function rwRefs() { try { return JSON.parse(lsGet('cm_refs') || '{}'); } catch(e) { return {}; } }
+function rwRefFor(kind, id) {
+  var x = rwRefs()[kind + '_' + id];
+  if(!x || !x.c || Date.now() - (x.t || 0) > RW_DAYS * 864e5) return null;
+  return x.c;
+}
+
+function rwCaptureRef() {
+  try {
+    var q = new URLSearchParams(location.search);
+    var code = (q.get('r') || '').toUpperCase(), p = q.get('p') || '';
+    var m = p.match(/^(hunt|price)-(\d+)$/);
+    if(!m) return;
+    rwDeep = {kind: m[1], id: +m[2]};
+    if(/^[A-Z2-9]{5}$/.test(code)) {
+      var refs = rwRefs();
+      var key = m[1] + '_' + m[2];
+      if(!refs[key] || Date.now() - (refs[key].t || 0) > RW_DAYS * 864e5) refs[key] = {c: code, t: Date.now()};
+      lsSet('cm_refs', JSON.stringify(refs));
+      rwPendingOpen = {kind: m[1], id: +m[2], code: refs[key].c};
+    }
+    q.delete('r'); q.delete('p');
+    var qs = q.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  } catch(e) {}
+}
+
+function initRewards() {
+  ['price', 'hunt'].forEach(function(kind) {
+    var inp = document.getElementById(kind === 'price' ? 'cashPrice' : 'huntPrice');
+    if(inp) inp.addEventListener('input', function() { rwUpdateAmt(kind); });
+  });
+}
+
+function rwSetPick(kind, pct) {
+  rwPick[kind] = pct || null;
+  document.querySelectorAll('#' + kind + 'Reward .rw-chip').forEach(function(b) {
+    b.classList.toggle('on', String(pct || '') === b.getAttribute('data-p'));
+  });
+  rwUpdateAmt(kind);
+}
+function rwUpdateAmt(kind) {
+  var el = document.getElementById(kind + 'RewardAmt');
+  if(!el) return;
+  var price = +val(kind === 'price' ? 'cashPrice' : 'huntPrice');
+  var pct = rwPick[kind];
+  el.textContent = pct ? (price ? '= ' + rwAmount(price, pct) + ' دينار' : 'اكتبوا السعر لنحسبها') : '';
+}
+
+async function rwApplyAfterCreate(kind, id, price) {
+  var pct = rwPick[kind];
+  if(!pct || !id) return '';
+  rwSetPick(kind, null);
+  try {
+    var res = await db.rpc('set_post_reward', {p_kind: kind, p_post_id: id, p_user_token: myToken(), p_pct: pct});
+    if(res.error) return ' <span style="color:#ff8a8a">⚠️ المكافأة ما انحفظت: ' + esc(errAr(res.error)) + '</span>';
+  } catch(e) { return ' <span style="color:#ff8a8a">⚠️ المكافأة ما انحفظت.</span>'; }
+  logEvent('reward_set', kind, id, {pct: pct});
+  return ' <span class="rw-badge">🎁 مكافأة ' + pct + '% = ' + rwAmount(price, pct) + ' دينار</span>' +
+    ' <button class="btn share" style="width:auto;display:inline-block;padding:8px 12px;margin-top:6px;font-size:13px" onclick="openRewards()">🎁 تابعوا مين جابلكم</button>';
+}
+
+async function rwLoadRewards() {
+  rewardMap = {};
+  try {
+    var res = await db.rpc('get_rewards', {p_category_id: currentCategoryId});
+    (res.data || []).forEach(function(x) { rewardMap[x.post_kind + '_' + x.post_id] = x.reward_pct; });
+  } catch(e) {}
+  if(rwPendingOpen) {
+    var o = rwPendingOpen; rwPendingOpen = null;
+    try { db.rpc('log_referral', {p_code: o.code, p_kind: o.kind, p_post_id: o.id, p_visitor_token: myToken(), p_event: 'open'}).then(function() {}); } catch(e) {}
+    logEvent('ref_open', o.kind, o.id, {code: o.code});
+  }
+  // a shared post that isn't in the top 20 still shows up
+  if(rwDeep && !(feedData[rwDeep.kind] || []).some(function(r) { return r.id === rwDeep.id; })) {
+    try {
+      var one = await db.from(rwDeep.kind === 'price' ? 'public_prices' : 'public_hunts')
+        .select(rwDeep.kind === 'price' ? '*, models(*)' : '*').eq('id', rwDeep.id)
+        .eq('status', rwDeep.kind === 'price' ? 'ACTIVE' : 'OPEN').eq('category_id', currentCategoryId);
+      if(one.data && one.data.length) feedData[rwDeep.kind].unshift(one.data[0]);
+    } catch(e) {}
+  }
+}
+
+function rwFocusDeep() {
+  if(!rwDeep) return;
+  var el = document.getElementById('row-' + rwDeep.kind + '-' + rwDeep.id);
+  if(!el) return;
+  var d = rwDeep; rwDeep = null;
+  setTimeout(function() {
+    el.scrollIntoView({behavior: 'smooth', block: 'center'});
+    el.classList.add('rw-flash');
+    setTimeout(function() { el.classList.remove('rw-flash'); }, 3500);
+    if(rwRefFor(d.kind, d.id)) {
+      toast(d.kind === 'price' ? '🎁 هاد المنشور وصلكم من رابط. اضغطوا 📞 رقمي إذا بدكم إياه' : '🎁 هاد الطلب وصلكم من رابط. عندكم وحدة؟ اضغطوا 📢 رد', 'ok');
+    }
+  }, 300);
+}
+
+function rwRowBadge(r, kind) {
+  var pct = rewardMap[kind + '_' + r.id];
+  if(!pct) return '';
+  var price = kind === 'price' ? r.cash_price : r.target_price;
+  return ' <span class="rw-badge" title="مكافأة لمين ' + (kind === 'price' ? 'يجيب مشتري' : 'يلاقي بائع') + '">🎁 ' + rwAmount(price, pct) + ' د</span>';
+}
+function rwRowBtn(r, kind, mine) {
+  if(mine || !rewardMap[kind + '_' + r.id]) return '';
+  return '<button class="share-btn rw-btn" onclick="openFinder(\'' + kind + '\',' + r.id + ')">🎁 ' + (kind === 'price' ? 'جيبله مشتري' : 'لاقيله بائع') + '</button>';
+}
+
+async function rwLogLead(kind, id) {
+  var code = rwRefFor(kind, id);
+  if(!code || !db) return;
+  try {
+    var res = await db.rpc('log_referral', {p_code: code, p_kind: kind, p_post_id: id, p_visitor_token: myToken(), p_event: 'lead'});
+    if(res.data === true) logEvent('ref_lead', kind, id, {code: code});
+  } catch(e) {}
+}
+function rwLogHuntLeads() {
+  var refs = rwRefs();
+  Object.keys(refs).forEach(function(k) {
+    var m = k.match(/^hunt_(\d+)$/);
+    if(m) rwLogLead('hunt', +m[1]);
+  });
+}
+
+async function rwMyCode() {
+  try {
+    var c = JSON.parse(lsGet('cm_fcode') || 'null');
+    if(c && c.t === myToken() && c.c) return c.c;
+  } catch(e) {}
+  var res = await db.rpc('get_finder_code', {p_user_token: myToken()});
+  if(res.error) throw res.error;
+  lsSet('cm_fcode', JSON.stringify({t: myToken(), c: res.data}));
+  return res.data;
+}
+
+function rwLink(kind, id, code) {
+  var c = currentCat();
+  return location.origin + location.pathname + '?r=' + code + '&p=' + kind + '-' + id + (c && c.slug ? '#' + c.slug : '');
+}
+
+function rwShareText(kind, label, price, link) {
+  return kind === 'price'
+    ? '🔥 ' + label + ' للبيع بـ ' + price + ' دينار. التفاصيل والتواصل من هون: ' + link
+    : '👀 مين عنده ' + label + '؟ مطلوب بحد أقصى ' + price + ' دينار. اعرضوا عليه من هون: ' + link;
+}
+
+async function openFinder(kind, id) {
+  var r = feedRows[kind + '_' + id];
+  var pct = rewardMap[kind + '_' + id];
+  if(!r || !pct) return;
+  var price = kind === 'price' ? r.cash_price : r.target_price;
+  var amt = rwAmount(price, pct);
+  var who = kind === 'price' ? 'مشتري' : 'بائع';
+  var body = document.getElementById('finderBody');
+  document.getElementById('finderTitle').textContent = '🎁 ' + (kind === 'price' ? 'جيبله مشتري' : 'لاقيله بائع') + ' واكسب ' + amt + ' دينار';
+  document.getElementById('finderModal').style.display = 'flex';
+  logEvent('finder_open', kind, id, {});
+  if(!isLoggedIn()) {
+    body.innerHTML = '<p>صاحب المنشور بيدفع <b style="color:#ffc94d">' + amt + ' دينار (' + pct + '%)</b> لمين يجيبله ' + who + ' وتتم الصفقة.</p>' +
+      '<p>عشان تاخد رابطك الخاص وتستلم المكافأة، لازم حساب (رقم + PIN). بياخد دقيقة.</p>' +
+      '<button class="btn primary" onclick="closeFinder();openAuth(\'register\')">👤 سجّلوا حساب</button>' +
+      '<button class="btn share" onclick="closeFinder();openAuth(\'login\')">عندي حساب، دخول</button>';
+    return;
+  }
+  body.innerHTML = '<p>جاري تجهيز رابطكم…</p>';
+  try {
+    var code = await rwMyCode();
+    var link = rwLink(kind, id, code);
+    var label = kind === 'hunt' ? rawHuntLabel(r) : rawPriceLabel(r);
+    var wa = 'https://wa.me/?text=' + encodeURIComponent(rwShareText(kind, label, price, link));
+    body.innerHTML =
+      '<p>شاركوا هالرابط بالجروبات أو الستوري. إذا حدا دخل من رابطكم و' + (kind === 'price' ? 'طلب الرقم' : 'ردّ بعرض') + '، وتمّت الصفقة، صاحب المنشور بيدفعلكم <b style="color:#ffc94d">' + amt + ' دينار</b> مباشرة.</p>' +
+      '<div class="rw-link" id="finderLink">' + esc(link) + '</div>' +
+      '<a class="btn green" href="' + wa + '" target="_blank" rel="noopener" onclick="logEvent(\'finder_share\',\'' + kind + '\',' + id + ',{})">💬 شاركوا على واتساب</a>' +
+      '<button class="btn share" onclick="rwCopyLink()">📋 نسخ الرابط</button>' +
+      '<p class="rw-note">كودكم: <b style="direction:ltr;display:inline-block">' + esc(code) + '</b> · الموقع ما بياخد عمولة. المكافأة بينكم وبين صاحب المنشور. تابعوا روابطكم من 🎁 مكافآتي.</p>';
+  } catch(e) {
+    body.innerHTML = '<p style="color:#ff8a8a">⚠️ ' + esc(errAr(e)) + '</p>';
+  }
+}
+function closeFinder() { document.getElementById('finderModal').style.display = 'none'; }
+function rwCopyLink() {
+  var t = (document.getElementById('finderLink') || {}).textContent || '';
+  try { navigator.clipboard.writeText(t).then(function() { toast('📋 الرابط انتسخ', 'ok'); }, function() { toast(t, 'ok'); }); }
+  catch(e) { toast(t, 'ok'); }
+}
+
+// --- 🎁 مكافآتي panel ---
+async function openRewards() {
+  document.getElementById('rewardsModal').style.display = 'flex';
+  logEvent('rewards_open', null, null, {});
+  await rwRenderPanel();
+}
+function closeRewards() { document.getElementById('rewardsModal').style.display = 'none'; }
+
+function rwWaNum(n) {
+  var d = String(n || '').replace(/\D/g, '');
+  if(d.indexOf('962') === 0) d = '0' + d.slice(3);
+  return d;
+}
+
+async function rwRenderPanel() {
+  var body = document.getElementById('rewardsBody');
+  body.innerHTML = '<p>جاري التحميل…</p>';
+  var j = null, lb = [];
+  try {
+    var res = await db.rpc('get_my_rewards', {p_user_token: myToken()});
+    if(res.error) throw res.error;
+    j = res.data || {};
+    var l = await db.rpc('get_finder_leaderboard');
+    lb = l.data || [];
+  } catch(e) { body.innerHTML = '<p style="color:#ff8a8a">⚠️ ' + esc(errAr(e)) + '</p>'; return; }
+
+  var h = '<p class="rw-note" style="margin-top:0">صاحب المنشور بيحدد مكافأة 5–15%. اللي عنده حساب بياخد رابط خاص ويشاركه. إذا إجا ' +
+    'مشتري أو بائع من الرابط وتمّت الصفقة، صاحب المنشور بيدفع المكافأة للصيّاد مباشرة. الموقع ما بياخد شي.</p>';
+
+  if(j.blocked) h += '<p style="color:#ff8a8a">⚠️ عليكم مكافأة صار لها أكثر من 7 أيام. ادفعوها عشان تقدروا تحطوا مكافآت جديدة.</p>';
+
+  // as owner
+  var own = j.as_owner || [];
+  h += '<h4 class="rw-h">📌 منشوراتي بمكافأة</h4>';
+  if(!own.length) h += '<p class="rw-mini">ما عندكم منشورات بمكافأة. اختاروا 🎁 مكافأة وأنتم تنشروا.</p>';
+  own.forEach(function(p) {
+    var amt = p.reward_pct ? rwAmount(p.amount, p.reward_pct) : '';
+    h += '<div class="rw-card"><div class="rw-row"><b>' + esc(p.label) + '</b>' +
+      (p.reward_pct ? '<span class="rw-badge">🎁 ' + p.reward_pct + '% · ' + amt + ' د</span>' : '') + '</div>' +
+      '<div class="rw-mini">' + (p.kind === 'price' ? 'عرض' : 'طلب') + ' · ' + esc(p.amount) + ' دينار' + (p.open ? '' : ' · مسكّر') + '</div>';
+    var c = p.claim;
+    if(c) {
+      var phone = rwWaNum(c.finder_phone);
+      h += '<div class="rw-claim">' + (c.status === 'PAID'
+        ? '✅ دفعتوا ' + esc(c.reward_jd) + ' دينار للصيّاد ' + esc(c.code) + ' وأكّد إنه استلم.'
+        : '💰 عليكم <b>' + esc(c.reward_jd) + ' دينار</b> للصيّاد ' + esc(c.code) + '. رقمه: <b style="direction:ltr;display:inline-block">' + esc(phone) + '</b><br>' +
+          'ادفعوها بـ CliQ أو كاش. بس يأكّد إنه استلم بتصير ✅.' +
+          (phone ? '<br><a class="btn green" style="margin-top:8px" target="_blank" rel="noopener" href="' + waLink(phone, 'مرحبا! هاي مكافأتك ' + c.reward_jd + ' دينار من عنّا طلبكم على ' + p.label + '. شو أسهل طريقة أبعتلك إياها؟') + '">💬 تواصلوا مع الصيّاد</a>' : '')) +
+        '</div>';
+    } else {
+      var fs = p.finders || [];
+      if(!fs.length) h += '<div class="rw-mini" style="margin-top:6px">لسا ما حدا جاب حدا من رابطه. المكافأة ظاهرة للكل على المنشور.</div>';
+      fs.forEach(function(f) {
+        h += '<div class="rw-finder"><div class="rw-row rw-mini"><span>🎁 <b style="direction:ltr;display:inline-block;color:#ddd">' + esc(f.code) + '</b></span>' +
+          '<span>👀 ' + f.opens + ' فتحوا · ✋ ' + f.leads + ' تواصلوا</span></div>';
+        if(f.hints && f.hints.length) h += '<div class="rw-mini">أرقام اللي تواصلوا بتنتهي بـ: <b style="direction:ltr;display:inline-block">' + f.hints.map(esc).join('، ') + '</b></div>';
+        if(f.leads > 0 && p.reward_pct) {
+          var did = 'rwd-' + p.kind + '-' + p.id + '-' + f.code;
+          h += '<div id="' + did + '"><button class="btn share" style="margin-top:6px" onclick="rwDealForm(\'' + did + '\',\'' + p.kind + '\',' + p.id + ',\'' + f.code + '\',' + (+p.amount || 0) + ',' + p.reward_pct + ')">✅ تمّت الصفقة عن طريق ' + esc(f.code) + '</button></div>';
+        }
+        h += '</div>';
+      });
+    }
+    h += '</div>';
+  });
+
+  // as finder
+  var fin = j.as_finder || [];
+  h += '<h4 class="rw-h">🔗 روابطي</h4>';
+  if(!j.code) {
+    h += isLoggedIn()
+      ? '<p class="rw-mini">لسا ما شاركتوا ولا رابط. دوّروا على منشور عليه 🎁 واضغطوا «جيبله مشتري».</p>'
+      : '<p class="rw-mini">عشان تكسبوا مكافآت، لازم حساب.</p><button class="btn primary" onclick="closeRewards();openAuth(\'register\')">👤 سجّلوا حساب</button>';
+  } else {
+    h += '<p class="rw-mini">كودكم: <b style="direction:ltr;display:inline-block;color:#ffc94d">' + esc(j.code) + '</b></p>';
+    if(!fin.length) h += '<p class="rw-mini">لسا ما حدا فتح روابطكم.</p>';
+    fin.forEach(function(x) {
+      var amt = x.reward_pct ? rwAmount(x.amount, x.reward_pct) : '';
+      h += '<div class="rw-card"><div class="rw-row"><b>' + esc(x.label) + '</b>' + (amt ? '<span class="rw-badge">🎁 ' + amt + ' د</span>' : '') + '</div>' +
+        '<div class="rw-mini">👀 ' + x.opens + ' فتحوا · ✋ ' + x.leads + ' تواصلوا' + (x.open ? '' : ' · مسكّر') + '</div>';
+      if(x.status === 'OWED') {
+        var oc = rwWaNum(x.owner_contact);
+        h += '<div class="rw-claim">💰 إلكم <b>' + esc(x.reward_jd) + ' دينار</b>. صاحب المنشور سجّل إن الصفقة تمّت عن طريقكم.' +
+          (oc ? '<br><a class="btn green" style="margin-top:8px" target="_blank" rel="noopener" href="' + waLink(oc, 'مرحبا! بخصوص مكافأة ' + x.reward_jd + ' دينار على ' + x.label + ' من عنّا طلبكم.') + '">💬 تواصلوا مع صاحب المنشور</a>' : '') +
+          '<button class="btn primary" style="margin-top:6px" onclick="rwConfirmPaid(' + x.claim_id + ')">✅ وصلتني المكافأة</button></div>';
+      } else if(x.status === 'PAID') {
+        h += '<div class="rw-claim">✅ استلمتوا ' + esc(x.reward_jd) + ' دينار.</div>';
+      } else {
+        h += '<div class="rw-mini">لسا ما تمّت صفقة.</div>';
+      }
+      h += '</div>';
+    });
+  }
+
+  // leaderboard
+  if(lb.length) {
+    h += '<h4 class="rw-h">🏆 أفضل صيّادين الصفقات</h4>';
+    lb.forEach(function(x, i) {
+      h += '<div class="rw-row rw-mini" style="padding:3px 0"><span>' + (i + 1) + '. <b style="direction:ltr;display:inline-block;color:#ddd">' + esc(x.code) + '</b></span>' +
+        '<span>✋ ' + x.leads + ' · 🤝 ' + x.deals + (+x.paid_jd ? ' · 💰 ' + esc(x.paid_jd) + ' د' : '') + '</span></div>';
+    });
+  }
+  body.innerHTML = h;
+}
+
+function rwDealForm(did, kind, id, code, amount, pct) {
+  var box = document.getElementById(did);
+  if(!box) return;
+  box.innerHTML = '<label style="margin-top:6px">سعر الصفقة النهائي (دينار)</label>' +
+    '<input id="' + did + '-p" type="number" min="1" value="' + (amount || '') + '" oninput="document.getElementById(\'' + did + '-a\').textContent=\'المكافأة: \'+rwAmount(this.value,' + pct + ')+\' دينار\'">' +
+    '<div class="rw-mini" id="' + did + '-a">المكافأة: ' + rwAmount(amount, pct) + ' دينار</div>' +
+    '<button class="btn primary" style="margin-top:6px" onclick="rwConfirmDeal(\'' + did + '\',\'' + kind + '\',' + id + ',\'' + code + '\')">✅ تأكيد</button>';
+}
+
+async function rwConfirmDeal(did, kind, id, code) {
+  var price = +((document.getElementById(did + '-p') || {}).value || 0);
+  if(!price) { toast('اكتبوا سعر الصفقة', 'err'); return; }
+  try {
+    var res = await db.rpc('mark_reward_deal', {p_kind: kind, p_post_id: id, p_user_token: myToken(), p_code: code, p_deal_price: price});
+    if(res.error) { toast('⚠️ ' + errAr(res.error), 'err'); return; }
+    logEvent('reward_deal', kind, id, {code: code});
+    toast('✅ انسجلت. ادفعوا المكافأة للصيّاد', 'ok');
+    rwRenderPanel();
+  } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
+}
+
+async function rwConfirmPaid(claimId) {
+  try {
+    var res = await db.rpc('confirm_reward_paid', {p_claim_id: claimId, p_user_token: myToken()});
+    if(res.error) { toast('⚠️ ' + errAr(res.error), 'err'); return; }
+    logEvent('reward_paid', null, claimId, {});
+    toast('✅ مبروك! انحسبت لكم', 'ok');
+    rwRenderPanel();
+  } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
+}
+
+// ============ BUILD LINK (🧩 تجميعة) bd-build-v1 ============
+// A build lives entirely inside its link (?b=...). No database table. Offers picked from the site are read live.
+var BD_SLOTS = [
+  {k:'cpu', n:'المعالج', cat:null},
+  {k:'mb', n:'اللوحة الأم', cat:17},
+  {k:'ram', n:'الرام', cat:2},
+  {k:'gpu', n:'كرت الشاشة', cat:1},
+  {k:'ssd', n:'التخزين', cat:3},
+  {k:'psu', n:'مزوّد الطاقة', cat:null},
+  {k:'case', n:'الكيس', cat:null},
+  {k:'mon', n:'الشاشة', cat:4}
+];
+var BD_PSU = {'570':450,'580':450,'590':500,'1060':400,'1070':450,'1080':500,'1650':400,'1660':450,'2060':500,'2070':550,'2080':650,'3050':450,'3060':550,'3070':650,'3080':750,'3090':850,
+  '4060':550,'4070':650,'4080':750,'4090':850,'5060':550,'5070':650,'5080':850,'6600':500,'6650':500,'6700':650,'6750':650,
+  '6800':750,'6900':850,'7600':550,'7700':650,'7800':700,'7900':800,'9060':550,'9070':700};
+var bd = {t:'', h:'', b:'', s:{}};
+var bdOffers = null;
+var bdView = null;
+var bdOpenSlot = {};
+
+function bdJD(x) { return String(Math.round((+x || 0) * 10) / 10); }
+function bdOfferLabel(r) {
+  var m = r && r.models;
+  var base = m ? [m.manufacturer, m.model].filter(Boolean).join(' ') : '';
+  return base || (r && r.custom_model_name) || 'عرض';
+}
+function bdRamType(r) {
+  var a = (r && r.attributes) || {}, m = (r && r.models && r.models.attributes) || {};
+  return a.ram_type || m.ram_type || (r && r.models && r.models.ram_type) || null;
+}
+function bdEnc(o) {
+  return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function bdDec(s) {
+  try {
+    s = String(s).replace(/-/g, '+').replace(/_/g, '/');
+    while(s.length % 4) s += '=';
+    return JSON.parse(decodeURIComponent(escape(atob(s))));
+  } catch(e) { return null; }
+}
+function bdClean(o) {
+  if(!o || typeof o !== 'object') return null;
+  var b = Math.max(0, Math.min(100000, +o.b || 0));
+  var c = {t: String(o.t || '').slice(0, 60), h: String(o.h || '').slice(0, 30), b: b || '', s: {}};
+  BD_SLOTS.forEach(function(sl) {
+    var v = o.s && o.s[sl.k];
+    if(!v || typeof v !== 'object') return;
+    if(v.o != null && /^\d{1,9}$/.test(String(v.o))) c.s[sl.k] = {o: +v.o};
+    else if(v.n) c.s[sl.k] = {n: String(v.n).slice(0, 60), p: Math.max(0, Math.min(100000, +v.p || 0))};
+  });
+  return c;
+}
+function bdLink(o) { return location.origin + location.pathname + '?b=' + bdEnc(bdClean(o)); }
+function bdSave() { lsSet('bd_draft', JSON.stringify(bd)); }
+function bdMap(list) { var m = {}; (list || []).forEach(function(r) { m[r.id] = r; }); return m; }
+
+async function bdLoadOffers(ids) {
+  if(noDb()) return [];
+  try {
+    var q = db.from('public_prices').select('*, models(*)').eq('status', 'ACTIVE');
+    q = ids ? q.in('id', ids) : q.order('created_at', {ascending: false}).limit(300);
+    var r = await q;
+    return r.data || [];
+  } catch(e) { return []; }
+}
+
+function bdPart(v, map) {
+  if(!v) return null;
+  if(v.o) {
+    var r = map[v.o];
+    if(!r) return {gone: true, label: 'عرض #' + v.o, price: 0, o: v.o};
+    return {label: bdOfferLabel(r), price: +r.cash_price || 0, o: v.o, row: r, cond: r.condition};
+  }
+  return {label: v.n, price: +v.p || 0};
+}
+function bdParts(o, map) { var p = {}; BD_SLOTS.forEach(function(sl) { p[sl.k] = bdPart(o.s[sl.k], map); }); return p; }
+
+function bdDDR(p) {
+  if(!p || p.gone) return null;
+  var t = p.row ? bdRamType(p.row) : null;
+  if(t) return String(t).toUpperCase().replace(/\s+/g, '');
+  var m = String(p.label).match(/DDR\s*([345])/i);
+  return m ? 'DDR' + m[1] : null;
+}
+function bdCompat(parts) {
+  var out = [];
+  var mb = bdDDR(parts.mb), ram = bdDDR(parts.ram);
+  if(mb && ram) out.push(mb === ram ? ['ok', 'الرام ' + ram + ' بتركب على اللوحة'] : ['bad', 'الرام ' + ram + ' ما بتركب. اللوحة بدها ' + mb]);
+  else if(parts.mb && parts.ram) out.push(['warn', 'تأكدوا إن نوع الرام (DDR4 أو DDR5) نفس اللي بتدعمه اللوحة']);
+  if(parts.cpu && parts.mb) out.push(['warn', 'تأكدوا إن سوكيت المعالج نفس سوكيت اللوحة']);
+  if(parts.gpu && !parts.gpu.gone) {
+    var g = (String(parts.gpu.label).match(/\b(\d{3,4})\b/) || [])[1];
+    var need = g && BD_PSU[g];
+    if(need) {
+      var w = parts.psu && (String(parts.psu.label).match(/(\d{3,4})\s*w/i) || [])[1];
+      if(w) out.push(+w >= need ? ['ok', 'مزوّد ' + w + ' واط بيكفي الكرت (بدّه ' + need + ')'] : ['bad', 'مزوّد ' + w + ' واط قليل. الكرت بدّه ' + need + ' واط أو أكثر']);
+      else out.push(['warn', 'الكرت بدّه مزوّد ' + need + ' واط أو أكثر']);
+    }
+  }
+  return out;
+}
+function bdSummaryHtml(o, parts) {
+  var tot = 0, gone = 0;
+  BD_SLOTS.forEach(function(sl) { var p = parts[sl.k]; if(p) { if(p.gone) gone++; else tot += p.price; } });
+  var h = '<div class="bd-sum"><div class="bd-row"><b>المجموع</b><b class="bd-p">' + bdJD(tot) + ' دينار</b></div>';
+  if(+o.b) {
+    var left = o.b - tot;
+    h += '<div class="bd-bar"><i style="width:' + Math.min(100, tot / o.b * 100) + '%' + (left < 0 ? ';background:#ff5a5a' : '') + '"></i></div>' +
+      '<div class="bd-mini">' + (left >= 0 ? 'باقي من الميزانية ' + bdJD(left) + ' دينار' : 'فوق الميزانية بـ ' + bdJD(-left) + ' دينار') + ' · الميزانية ' + bdJD(o.b) + '</div>';
+  }
+  if(gone) h += '<div class="bd-c bad">✕ ' + gone + ' قطعة انباعت أو انحذفت من الموقع</div>';
+  bdCompat(parts).forEach(function(c) {
+    h += '<div class="bd-c ' + c[0] + '">' + (c[0] === 'ok' ? '✓ ' : c[0] === 'bad' ? '✕ ' : '⚠ ') + esc(c[1]) + '</div>';
+  });
+  return h + '</div>';
+}
+
+// --- builder ---
+async function openBuild() {
+  document.getElementById('buildModal').style.display = 'flex';
+  bdView = null;
+  try { var d = bdClean(JSON.parse(lsGet('bd_draft') || 'null')); if(d) bd = d; } catch(e) {}
+  logEvent('build_open', null, null, {});
+  bdRenderEdit();
+  if(!bdOffers) { bdOffers = await bdLoadOffers(); bdRenderEdit(); }
+}
+function closeBuild() { document.getElementById('buildModal').style.display = 'none'; bdAnswerFor = null; }
+
+function bdRenderEdit() {
+  document.getElementById('buildTitle').textContent = '🧩 تجميعة';
+  var parts = bdParts(bd, bdMap(bdOffers)), h = '';
+  if(bdAnswerFor) h += '<div class="bd-banner">🧩 بتجاوبوا على طلب تجميعة لحد ' + bdJD(bdAnswerFor.budget) + ' دينار' + (bdAnswerFor.mon ? ' مع شاشة' : '') + '. اكتبوا اسمكم تحت عشان ينكتب «جمّعها».</div>';
+  h += '<p class="bd-mini" style="margin:0 0 6px">اختاروا القطع من عروض الموقع أو اكتبوها، وشاركوا رابط واحد فيه القطع والمجموع وفحص التوافق.</p>' +
+    '<label for="bdT">اسم التجميعة</label><input id="bdT" maxlength="60" placeholder="مثلاً: جهاز ألعاب لحد 400" value="' + esc(bd.t) + '">' +
+    '<div class="bd-two"><div><label for="bdB">الميزانية (اختياري)</label><input id="bdB" type="number" min="0" value="' + esc(bd.b) + '"></div>' +
+    '<div><label for="bdH">اسمك (اختياري)</label><input id="bdH" maxlength="30" placeholder="بيظهر: جمّعها …" value="' + esc(bd.h) + '"></div></div>';
+  BD_SLOTS.forEach(function(sl) {
+    var p = parts[sl.k], mode = bdOpenSlot[sl.k];
+    h += '<div class="bd-slot"><div class="bd-row"><b>' + sl.n + '</b>';
+    if(p) {
+      h += '<span class="bd-pick">' + esc(p.label) + (p.gone ? ' <span style="color:#ff8a8a">(انباعت)</span>' : '') +
+        ' · <span class="bd-p">' + bdJD(p.price) + '</span>' + (p.o ? ' <span class="bd-tag">من الموقع</span>' : '') + '</span>' +
+        '<button type="button" class="bd-x" onclick="bdClear(\'' + sl.k + '\')" aria-label="شيل ' + sl.n + '">✕</button>';
+    }
+    h += '</div>';
+    if(!p) {
+      if(mode === 'site') h += bdSiteList(sl);
+      else if(mode === 'hand') h += bdHandForm(sl);
+      else h += '<div class="bd-acts">' + (sl.cat
+        ? '<button type="button" class="bd-b" onclick="bdMode(\'' + sl.k + '\',\'site\')">🔎 من عروض الموقع</button>'
+        : '<span class="bd-mini">' + (sl.k === 'cpu' ? 'سوق المعالجات لسا ما انفتح.' : 'ما إلها سوق عالموقع.') + '</span>') +
+        '<button type="button" class="bd-b" onclick="bdMode(\'' + sl.k + '\',\'hand\')">✏️ اكتبها</button></div>';
+    }
+    h += '</div>';
+  });
+  h += '<div id="bdSum">' + bdSummaryHtml(bd, parts) + '</div>';
+  var any = BD_SLOTS.some(function(sl) { return bd.s[sl.k]; });
+  h += any
+    ? (bdAnswerFor ? '<button class="btn primary" onclick="bdSendAnswer()">📤 ابعتوها جواب على الطلب</button>' : '') + '<button class="btn green" onclick="bdShare()">💬 شاركوا التجميعة على واتساب</button>' +
+      '<button class="btn share" onclick="bdCopy()">📋 نسخ الرابط</button>' +
+      '<button class="btn share" onclick="bdPreview()">👁 شوفوا كيف بتظهر</button>' +
+      '<button class="btn share" style="color:#ffa8a8" onclick="bdReset()">🗑 تجميعة جديدة</button>'
+    : '<p class="bd-mini">اختاروا قطعة وحدة على الأقل.</p>';
+  document.getElementById('buildBody').innerHTML = h;
+  ['bdT', 'bdB', 'bdH'].forEach(function(id) {
+    var el = document.getElementById(id);
+    el.addEventListener('input', function() {
+      bd.t = val('bdT').slice(0, 60); bd.h = val('bdH').slice(0, 30);
+      bd.b = Math.max(0, Math.min(100000, +val('bdB') || 0)) || '';
+      bdSave();
+      if(id === 'bdB') document.getElementById('bdSum').innerHTML = bdSummaryHtml(bd, bdParts(bd, bdMap(bdOffers)));
+    });
+  });
+}
+function bdSiteList(sl) {
+  if(bdOffers === null) return '<div class="bd-mini">جاري التحميل…</div>';
+  var rows = bdOffers.filter(function(r) { return +r.category_id === sl.cat; })
+    .sort(function(a, b) { return (+a.cash_price || 0) - (+b.cash_price || 0); }).slice(0, 15);
+  var h = '<div class="bd-list">';
+  if(!rows.length) h += '<div class="bd-mini">ما في عروض بهالسوق هلّق.</div>';
+  rows.forEach(function(r) {
+    h += '<button type="button" class="bd-opt" onclick="bdPick(\'' + sl.k + '\',' + (+r.id) + ')"><span>' + esc(bdOfferLabel(r)) +
+      ' <span class="bd-mini">' + esc(condLabel[r.condition] || '') + '</span></span><span class="bd-p">' + esc(r.cash_price) + '</span></button>';
+  });
+  return h + '<button type="button" class="bd-b" onclick="bdMode(\'' + sl.k + '\',\'hand\')">✏️ مش موجودة؟ اكتبوها</button></div>';
+}
+function bdHandForm(sl) {
+  return '<div class="bd-two"><div><input id="bdN-' + sl.k + '" maxlength="60" placeholder="الموديل، مثلاً ' + (sl.k === 'psu' ? 'Corsair 650W' : 'Ryzen 5 5600') + '"></div>' +
+    '<div style="flex:0 0 96px"><input id="bdP-' + sl.k + '" type="number" min="0" placeholder="السعر"></div></div>' +
+    '<button type="button" class="bd-b" onclick="bdHand(\'' + sl.k + '\')">✅ تم</button>';
+}
+function bdMode(k, m) { bdOpenSlot[k] = m; bdRenderEdit(); }
+function bdPick(k, id) { bd.s[k] = {o: id}; bdOpenSlot[k] = null; bdSave(); bdRenderEdit(); }
+function bdHand(k) {
+  var n = (val('bdN-' + k) || '').trim();
+  if(!n) { toast('اكتبوا اسم القطعة', 'err'); return; }
+  bd.s[k] = {n: n.slice(0, 60), p: Math.max(0, Math.min(100000, +val('bdP-' + k) || 0))};
+  bdOpenSlot[k] = null; bdSave(); bdRenderEdit();
+}
+function bdClear(k) { delete bd.s[k]; bdSave(); bdRenderEdit(); }
+function bdReset() { bd = {t:'', h:'', b:'', s:{}}; bdOpenSlot = {}; bdSave(); bdRenderEdit(); }
+
+function bdText(o, link) {
+  var parts = bdParts(o, bdMap(bdOffers)), tot = 0;
+  BD_SLOTS.forEach(function(sl) { var p = parts[sl.k]; if(p && !p.gone) tot += p.price; });
+  return '🧩 ' + (o.t || 'تجميعة') + ' · المجموع ' + bdJD(tot) + ' دينار' + (o.h ? ' · جمّعها: ' + o.h : '') +
+    '\nالقطع والأسعار وفحص التوافق: ' + link;
+}
+function bdShare() {
+  logEvent('build_share', null, null, {n: Object.keys(bd.s).length});
+  window.open('https://wa.me/?text=' + encodeURIComponent(bdText(bd, bdLink(bd))));
+}
+function bdCopy() {
+  var l = bdLink(bd);
+  logEvent('build_copy', null, null, {n: Object.keys(bd.s).length});
+  try { navigator.clipboard.writeText(l).then(function() { toast('📋 الرابط انتسخ', 'ok'); }, function() { toast(l, 'ok'); }); }
+  catch(e) { toast(l, 'ok'); }
+}
+function bdPreview() { bdShowView(bdClean(bd), false); }
+function bdBack() { bdRenderEdit(); }
+function bdCopyEdit() {
+  bd = bdClean(bdView) || bd; bd.h = ''; bdOpenSlot = {}; bdSave();
+  logEvent('build_fork', null, null, {});
+  openBuild();
+}
+
+// --- shared view ---
+async function bdShowView(o, shared) {
+  if(!o) return;
+  bdView = o;
+  document.getElementById('buildModal').style.display = 'flex';
+  document.getElementById('buildTitle').textContent = '🧩 ' + (o.t || 'تجميعة');
+  document.getElementById('buildBody').innerHTML = '<p class="bd-mini">جاري تحميل الأسعار…</p>';
+  var ids = BD_SLOTS.map(function(sl) { return o.s[sl.k] && o.s[sl.k].o; }).filter(Boolean);
+  var list = ids.length ? await bdLoadOffers(ids) : [];
+  var parts = bdParts(o, bdMap(list)), h = '';
+  if(o.h) h += '<div class="bd-credit">جمّعها: <b>' + esc(o.h) + '</b></div>';
+  BD_SLOTS.forEach(function(sl) {
+    var p = parts[sl.k];
+    if(!p) return;
+    h += '<div class="bd-slot"><div class="bd-row"><span class="bd-mini">' + sl.n + '</span><b class="bd-p">' + (p.gone ? '—' : bdJD(p.price) + ' د') + '</b></div>' +
+      '<div class="bd-row"><b>' + esc(p.label) + '</b>' + (p.o
+        ? (p.gone ? '<span class="bd-mini" style="color:#ff8a8a">انباعت أو انحذفت</span>'
+                  : '<button type="button" class="number-btn" onclick="askForNumber(' + (+p.o) + ')">📞 رقمي</button>')
+        : '<span class="bd-mini">مش من عروض الموقع</span>') + '</div></div>';
+  });
+  h += bdSummaryHtml(o, parts);
+  h += shared
+    ? '<button class="btn primary" onclick="bdCopyEdit()">✏️ عدّلوا نسخة إلكم</button>' +
+      '<p class="bd-mini">أسعار القطع اللي من الموقع محدّثة هلّق. اضغطوا 📞 رقمي على أي قطعة، وصاحبها بيتواصل معكم.</p>'
+    : '<button class="btn share" onclick="bdBack()">↩️ رجوع للتعديل</button>';
+  document.getElementById('buildBody').innerHTML = h;
+}
+
+function bdCapture() {
+  try {
+    var b = new URLSearchParams(location.search).get('b');
+    if(!b) return;
+    var o = bdClean(bdDec(b));
+    if(!o || !Object.keys(o.s).length) { toast('⚠️ رابط التجميعة مش كامل', 'err'); return; }
+    lsSet('wz_seen', '1');
+    logEvent('build_view', null, null, {n: Object.keys(o.s).length});
+    setTimeout(function() { bdShowView(o, true); }, 500);
+  } catch(e) {}
+}
+
+// ============ BUILDS BOARD (سوق التجميعات) bb-board-v1 ============
+var BB_USE = {gaming:'🎮 ألعاب', study:'📚 دراسة وشغل', design:'🎨 تصميم ومونتاج', other:'🧰 غيره'};
+var bbSort = 'new', bbCur = null, bbUse = 'gaming', bdAnswerFor = null;
+
+function bbShow(html) {
+  document.getElementById('boardBody').innerHTML = html;
+  document.getElementById('boardModal').style.display = 'flex';
+  var b = document.querySelector('#boardModal .modal-box'); if(b) b.scrollTop = 0;
+}
+function closeBoard() { document.getElementById('boardModal').style.display = 'none'; bbCur = null; }
+function bbChips(r) {
+  return '<span class="bb-chips"><span>' + (BB_USE[r.use_case] || '') + '</span>' + (r.with_monitor ? '<span>🖥 مع شاشة</span>' : '') +
+    (r.city ? '<span>📍 ' + esc(r.city) + '</span>' : '') + '</span>';
+}
+function bbCard(r) {
+  return '<button type="button" class="bb-card' + (r.status === 'DONE' ? ' done' : '') + '" onclick="openBuildRequest(' + (+r.id) + ')">' +
+    '<span class="bb-budget">' + bdJD(r.budget) + ' <small>دينار</small></span>' + bbChips(r) +
+    (r.have_parts ? '<span class="bb-have">عنده: ' + esc(r.have_parts) + '</span>' : '') +
+    '<span class="bb-foot"><span>' + (r.status === 'DONE' ? '✅ لقى تجميعته' : '🧩 ' + (+r.answers || 0) + ' تجميعة') + ' · 💬 ' + (+r.comments || 0) + '</span><span>' + timeAgo(r.created_at) + '</span></span></button>';
+}
+
+async function openBoard() {
+  logEvent('board_open', null, null, {sort: bbSort});
+  document.getElementById('boardTitle').textContent = '🧩 سوق التجميعات';
+  bbShow('<p class="bd-mini">جاري التحميل…</p>');
+  var res;
+  try { res = await db.rpc('list_build_requests', {p_sort: bbSort, p_limit: 40}); } catch(e) { res = {error: e}; }
+  if(res.error) { bbShow('<p style="color:#ff8a8a">⚠️ ' + esc(errAr(res.error)) + '</p>'); return; }
+  var rows = res.data || [];
+  var h = '<p class="bd-mini" style="margin:0 0 8px">اطلبوا تجميعة بميزانيتكم، واللي بيفهموا بالتجميعات بيجاوبوكم بتجميعات كاملة بأسعارها وفحص التوافق.</p>' +
+    '<div class="bb-top"><button class="btn primary" onclick="bbNewForm()">📢 اطلبوا تجميعة</button><button class="btn share" onclick="closeBoard();openBuild()">🛠 اعملوا تجميعة</button></div>' +
+    '<div class="feed-filters" style="margin-top:12px"><button class="filter-chip' + (bbSort === 'new' ? ' on' : '') + '" onclick="bbSetSort(\'new\')">الأحدث</button>' +
+    '<button class="filter-chip' + (bbSort === 'unanswered' ? ' on' : '') + '" onclick="bbSetSort(\'unanswered\')">بدون رد</button></div>';
+  h += rows.length ? '<div class="bb-grid">' + rows.map(bbCard).join('') + '</div>'
+    : '<div class="bd-mini" style="padding:16px 0">' + (bbSort === 'unanswered' ? 'كل الطلبات إلها ردود 👌' : 'لسا ما في طلبات. كونوا أول واحد.') + '</div>';
+  bbShow(h);
+}
+function bbSetSort(s) { bbSort = s; openBoard(); }
+
+function bbNewForm() {
+  bbUse = 'gaming';
+  var h = '<h4 class="rw-h" style="margin-top:0">📢 طلب تجميعة</h4><label>الميزانية (دينار)</label><div class="bb-opts" id="bbBudgets">' +
+    [250, 300, 400, 600].map(function(v) { return '<button type="button" class="filter-chip" data-v="' + v + '" onclick="bbPickBudget(' + v + ')">' + v + '</button>'; }).join('') +
+    '</div><input id="bbBudget" type="number" min="1" placeholder="أو اكتبوا رقم">' +
+    '<label>لشو بدكم إياه؟</label><div class="bb-opts" id="bbUses">' +
+    Object.keys(BB_USE).map(function(k) { return '<button type="button" class="filter-chip' + (k === 'gaming' ? ' on' : '') + '" data-v="' + k + '" onclick="bbPickUse(\'' + k + '\')">' + BB_USE[k] + '</button>'; }).join('') + '</div>' +
+    '<label class="trade-toggle" style="margin-top:10px"><input type="checkbox" id="bbMon"> 🖥 بدي شاشة مع الجهاز</label>' +
+    '<label for="bbHave">شو عندكم أصلاً؟ (اختياري)</label><input id="bbHave" maxlength="120" placeholder="مثلاً: كيبورد وماوس، كيس">' +
+    '<div class="bd-two"><div><label for="bbCity">المدينة</label><input id="bbCity" maxlength="30" placeholder="عمّان"></div>' +
+    '<div><label for="bbWa">واتساب (اختياري)</label><input id="bbWa" type="tel" placeholder="079xxxxxxx"></div></div>' +
+    '<label for="bbNotes">ملاحظات (اختياري)</label><input id="bbNotes" maxlength="200" placeholder="مثلاً: بدي ألعب فالورانت وفورتنايت">' +
+    '<p class="bd-mini">رقمكم ما بيظهر لحدا. بيوصل بس للي بيجاوبكم بتجميعة، عشان يقدر يحكي معكم.</p>' +
+    '<button class="btn primary" onclick="bbSubmit()">📢 انشروا الطلب</button><button class="btn share" onclick="openBoard()">↩️ رجوع</button>';
+  bbShow(h);
+}
+function bbPickBudget(v) {
+  document.getElementById('bbBudget').value = v;
+  document.querySelectorAll('#bbBudgets .filter-chip').forEach(function(b) { b.classList.toggle('on', +b.dataset.v === v); });
+}
+function bbPickUse(k) {
+  bbUse = k;
+  document.querySelectorAll('#bbUses .filter-chip').forEach(function(b) { b.classList.toggle('on', b.dataset.v === k); });
+}
+async function bbSubmit() {
+  var budget = +val('bbBudget');
+  if(!budget) { toast('اختاروا الميزانية', 'err'); return; }
+  var wa = val('bbWa').replace(/\D/g, '');
+  if(wa && wa.length < 9) { toast('⚠️ رقم الواتساب غير مكتمل', 'err'); return; }
+  try {
+    var res = await db.rpc('create_build_request', {p_budget: budget, p_use_case: bbUse, p_with_monitor: document.getElementById('bbMon').checked,
+      p_have_parts: val('bbHave'), p_city: val('bbCity'), p_notes: val('bbNotes'), p_whatsapp: wa || null, p_user_token: myToken()});
+    if(res.error) { toast('⚠️ ' + errAr(res.error), 'err'); return; }
+    logEvent('build_request_created', 'build_req', res.data, {budget: budget});
+    await openBuildRequest(res.data);
+    toast('✅ طلبكم نزل. شاركوه بالجروبات عشان توصلكم تجميعات', 'ok');
+  } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
+}
+
+async function openBuildRequest(id) {
+  bbCur = id;
+  document.getElementById('boardTitle').textContent = '🧩 طلب تجميعة';
+  bbShow('<p class="bd-mini">جاري التحميل…</p>');
+  var res;
+  try { res = await db.rpc('get_build_request', {p_id: id, p_viewer_token: myToken()}); } catch(e) { res = {error: e}; }
+  var r = res && res.data;
+  if(res.error || !r) { bbShow('<p>⚠️ الطلب مش موجود أو انحذف.</p><button class="btn share" onclick="openBoard()">↩️ كل الطلبات</button>'); return; }
+  logEvent('build_request_view', 'build_req', id, {});
+  var answers = r.answers || [], ids = [];
+  answers.forEach(function(a) { var s = (a.build && a.build.s) || {}; Object.keys(s).forEach(function(k) { if(s[k] && s[k].o) ids.push(+s[k].o); }); });
+  var map = bdMap(ids.length ? await bdLoadOffers(ids) : []);
+  var h = '<div class="bb-card bb-static' + (r.status === 'DONE' ? ' done' : '') + '"><span class="bb-budget">' + bdJD(r.budget) + ' <small>دينار</small></span>' + bbChips(r) +
+    (r.have_parts ? '<span class="bb-have">عنده: ' + esc(r.have_parts) + '</span>' : '') +
+    (r.notes ? '<span class="bb-have" style="color:#f3e9ff">' + esc(r.notes) + '</span>' : '') +
+    '<span class="bb-foot"><span>' + (r.status === 'DONE' ? '✅ لقى تجميعته' : 'مفتوح للتجميعات') + '</span><span>' + timeAgo(r.created_at) + '</span></span></div>';
+  if(r.is_mine) h += '<p class="bd-mini">هاد طلبكم. لما تلاقوا التجميعة اللي بدكم إياها، اضغطوا «✅ هاي اللي بدي».</p>';
+  else if(r.status === 'OPEN') h += '<button class="btn primary" onclick="bbAnswer(' + (+r.id) + ',' + (+r.budget) + ',\'' + esc(r.use_case) + '\',' + (r.with_monitor ? 1 : 0) + ')">🧩 جاوبوا بتجميعة</button>';
+  h += '<button class="btn share" onclick="bbShareReq(' + (+r.id) + ',' + (+r.budget) + ')">📤 شاركوا الطلب</button>';
+  h += '<h4 class="rw-h">🧩 التجميعات (' + answers.length + ')</h4>';
+  if(!answers.length) h += '<p class="bd-mini">لسا ما حدا جاوب. شاركوا الطلب بالجروبات عشان يوصل للي بيفهموا بالتجميعات.</p>';
+  answers.forEach(function(a) {
+    var o = bdClean(a.build) || {s: {}}, parts = bdParts(o, map), chosen = a.id === r.chosen_answer_id;
+    h += '<div class="bb-ans' + (chosen ? ' chosen' : '') + '">' + (chosen ? '<div class="bb-pick">✅ اختارها صاحب الطلب</div>' : '') +
+      '<div class="bd-row"><b>' + (a.helper_name ? 'جمّعها: ' + esc(a.helper_name) : 'تجميعة') + (a.is_mine ? ' <span class="bd-tag">(إنتو)</span>' : '') + '</b><span class="bd-mini">' + timeAgo(a.created_at) + '</span></div>';
+    BD_SLOTS.forEach(function(sl) {
+      var p = parts[sl.k]; if(!p) return;
+      h += '<div class="bd-row bb-line"><span><span class="bd-mini">' + sl.n + ':</span> ' + esc(p.label) + (p.gone ? ' <span style="color:#ff8a8a">(انباعت)</span>' : '') + '</span><span>' +
+        (p.o && !p.gone ? '<button type="button" class="number-btn" onclick="askForNumber(' + (+p.o) + ')" aria-label="بدي رقم البائع">📞</button> ' : '') +
+        '<b class="bd-p">' + (p.gone ? '—' : bdJD(p.price)) + '</b></span></div>';
+    });
+    h += bdSummaryHtml({b: r.budget}, parts);
+    if(r.is_mine && !chosen) h += '<button class="btn green" onclick="bbChoose(' + (+a.id) + ')">✅ هاي اللي بدي</button>';
+    h += '</div>';
+  });
+  h += '<h4 class="rw-h">💬 تعليقات</h4><div id="comments-build_req-' + (+r.id) + '" style="padding:8px;background:#161616"></div>';
+  if(r.is_mine) h += '<button class="btn share" style="color:#ffa8a8;margin-top:16px" onclick="bbCancel(' + (+r.id) + ')">❌ احذفوا الطلب</button>';
+  h += '<button class="btn share" onclick="openBoard()">↩️ كل الطلبات</button>';
+  bbShow(h);
+  loadComments('build_req', r.id);
+}
+
+function bbReqLink(id) { return location.origin + location.pathname + '?req=' + id; }
+function bbShareReq(id, budget) {
+  logEvent('build_request_share', 'build_req', id, {});
+  window.open('https://wa.me/?text=' + encodeURIComponent('🧩 مطلوب تجميعة بحدود ' + bdJD(budget) + ' دينار. اللي بيفهم بالتجميعات يجاوب هون: ' + bbReqLink(id)));
+}
+async function bbChoose(aid) {
+  try {
+    var res = await db.rpc('choose_build_answer', {p_answer_id: aid, p_user_token: myToken()});
+    if(res.error) { toast('⚠️ ' + errAr(res.error), 'err'); return; }
+    logEvent('build_answer_chosen', 'build_req', bbCur, {});
+    toast('✅ مبروك! تواصلوا مع أصحاب القطع من زر 📞', 'ok');
+    openBuildRequest(bbCur);
+  } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
+}
+async function bbCancel(id) {
+  if(!confirm('تأكيد حذف الطلب؟')) return;
+  try {
+    var res = await db.rpc('cancel_build_request', {p_id: id, p_user_token: myToken()});
+    if(res.error) { toast('⚠️ ' + errAr(res.error), 'err'); return; }
+    toast('✅ انحذف الطلب', 'ok');
+    openBoard();
+  } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
+}
+
+// answer = open the builder for this request
+function bbAnswer(id, budget, use, mon) {
+  bdAnswerFor = {id: id, budget: budget, mon: !!mon};
+  var keepH = '';
+  try { var d = bdClean(JSON.parse(lsGet('bd_draft') || 'null')); if(d) keepH = d.h || ''; } catch(e) {}
+  bd = {t: 'تجميعة ' + String(BB_USE[use] || '').replace(/^\S+\s/, '') + ' لحد ' + bdJD(budget), h: keepH, b: budget, s: {}};
+  bdOpenSlot = {}; bdSave();
+  logEvent('build_answer_start', 'build_req', id, {});
+  document.getElementById('boardModal').style.display = 'none';
+  openBuild();
+}
+async function bdSendAnswer() {
+  if(!bdAnswerFor) return;
+  var o = bdClean(bd);
+  if(!Object.keys(o.s).length) { toast('اختاروا قطعة وحدة على الأقل', 'err'); return; }
+  try {
+    var res = await db.rpc('answer_build_request', {p_request_id: bdAnswerFor.id, p_build: o, p_helper_name: o.h, p_user_token: myToken()});
+    if(res.error) { toast('⚠️ ' + errAr(res.error), 'err'); return; }
+    var id = bdAnswerFor.id, wa = res.data && res.data.whatsapp;
+    logEvent('build_answer', 'build_req', id, {n: Object.keys(o.s).length});
+    closeBuild();
+    await openBuildRequest(id);
+    toast('✅ تجميعتكم وصلت لصاحب الطلب', 'ok');
+    if(wa) document.getElementById('boardBody').insertAdjacentHTML('afterbegin',
+      '<a class="btn green" target="_blank" rel="noopener" href="' + waLink(wa, 'مرحبا! جاوبت على طلب التجميعة تبعك على عنّا طلبكم. شوفها هون: ' + bbReqLink(id)) + '">💬 احكوا مع صاحب الطلب</a>');
+  } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
+}
+
+function bbCapture() {
+  try {
+    var id = new URLSearchParams(location.search).get('req');
+    if(!id || !/^\d{1,9}$/.test(id)) return;
+    lsSet('wz_seen', '1');
+    setTimeout(function() { openBuildRequest(+id); }, 500);
+  } catch(e) {}
 }
 
 // ============ INIT ============
@@ -1926,8 +2864,8 @@ function renderAuthBar() {
   var b = document.getElementById('authBar');
   if(!b) return;
   b.innerHTML = isLoggedIn()
-    ? '<button class="auth-link" onclick="openAccount()">👤 حسابي</button> · <button class="auth-link" onclick="logout()">خروج</button>'
-    : '<button class="auth-link" onclick="openAuth(\'login\')">👤 دخول / احفظوا طلباتكم</button>';
+    ? '<button class="auth-link" onclick="openAccount()">👤 حسابي</button> · <button class="auth-link" onclick="openRewards()">🎁 مكافآتي</button> · <button class="auth-link" onclick="logout()">خروج</button>'
+    : '<button class="auth-link" onclick="openAuth(\'login\')">👤 دخول / احفظوا طلباتكم</button> · <button class="auth-link" onclick="openRewards()">🎁 مكافآتي</button>';
 }
 
 function accountNudge() {
@@ -2280,6 +3218,7 @@ async function submitOffer() {
     });
     if(res.error) { err.textContent = '⚠️ ' + errAr(res.error); return; }
     logEvent('offer_submitted', offerTargetType, offerTargetId, {});
+    rwLogLead(offerTargetType, offerTargetId);
     toast('✅ تم إرسال عرض البدل', 'ok');
     var offerKind = offerTargetType;
     closeOfferModal();
@@ -2443,6 +3382,10 @@ async function loadOffersDashboard(token) {
 
 setupOfferSearch();
 initTradeUI();
+rwCaptureRef();
+initRewards();
+bdCapture();
+bbCapture();
 
 loadCategories();
 checkSellerDashboard();
