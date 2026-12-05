@@ -335,6 +335,12 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 @media (prefers-reduced-motion:reduce){.wz-card{animation:none}}
 .wz-x{position:absolute;top:8px;left:10px;background:none;border:0;color:#8aa0d0;font-size:24px;line-height:1;cursor:pointer;padding:6px}
 .wz-logo{display:block;width:110px;margin:-4px auto 2px}
+/* tl-mascot-v1 */
+.tl{image-rendering:pixelated;display:block;flex:0 0 auto}
+.tl-hi{display:flex;align-items:flex-end;justify-content:center;gap:4px}
+.tl-hi .wz-logo{margin:-4px 0 2px}
+.tl-row{display:flex;align-items:center;gap:12px;margin:6px 0}
+.tl-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px 0}
 .wz-card h2{text-align:center;color:#ffc94d;font-size:22px;margin:2px 0 2px}
 .wz-card .wz-q{text-align:center;color:#eaf2ff;font-size:17px;margin-bottom:4px}
 .wz-card .wz-s{text-align:center;color:#9fb2dc;font-size:12.5px;margin-bottom:12px}
@@ -559,6 +565,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <div class="modal-overlay" id="finderModal">
 <div class="modal-box">
 <h3 id="finderTitle">🎁 جيبله مشتري</h3>
+<img class="tl" src="talloub-hunter.gif" alt="" width="80" height="88" style="margin:0 auto 4px" onerror="this.remove()">
 <div id="finderBody"></div>
 <button class="btn share" onclick="closeFinder()">إغلاق</button>
 </div>
@@ -2284,8 +2291,11 @@ async function rwRenderPanel() {
     lb = l.data || [];
   } catch(e) { body.innerHTML = '<p style="color:#ff8a8a">⚠️ ' + esc(errAr(e)) + '</p>'; return; }
 
-  var h = '<p class="rw-note" style="margin-top:0">صاحب المنشور بيحدد مكافأة 5–15%. اللي عنده حساب بياخد رابط خاص ويشاركه. إذا إجا ' +
-    'مشتري أو بائع من الرابط وتمّت الصفقة، صاحب المنشور بيدفع المكافأة للصيّاد مباشرة. الموقع ما بياخد شي.</p>';
+  var tlOwed = (j.as_finder || []).some(function(x) { return x.status === 'OWED'; }); // tl-mascot-v1
+  var h = '<div class="tl-row">' + tlImg(tlOwed ? 'gift' : 'hunter', 80) + '<p class="rw-note" style="margin:0">' +
+    (tlOwed ? '<b style="color:#ffc94d">💰 إلكم مكافأة بتستنّاكم تحت!</b><br>' : '') +
+    'صاحب المنشور بيحدد مكافأة 5–15%. اللي عنده حساب بياخد رابط خاص ويشاركه. إذا إجا ' +
+    'مشتري أو بائع من الرابط وتمّت الصفقة، صاحب المنشور بيدفع المكافأة للصيّاد مباشرة. الموقع ما بياخد شي.</p></div>';
 
   if(j.blocked) h += '<p style="color:#ff8a8a">⚠️ عليكم مكافأة صار لها أكثر من 7 أيام. ادفعوها عشان تقدروا تحطوا مكافآت جديدة.</p>';
 
@@ -2392,6 +2402,36 @@ async function rwConfirmPaid(claimId) {
     toast('✅ مبروك! انحسبت لكم', 'ok');
     rwRenderPanel();
   } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
+}
+
+
+// ============ FUNNEL TRACKING (fn-funnel-v1) ============
+// Records where people stop in the buy/sell forms. Only adds events; changes nothing users see.
+function fnInit() {
+  try {
+    var started = {}, last = null;
+    function mk() { try { return marketName(); } catch(e) { return null; } }
+    ['hunt', 'price'].forEach(function(f) {
+      var card = document.getElementById(f + 'FormCard');
+      if(!card) return;
+      card.addEventListener('focusin', function() {
+        if(started[f]) return; started[f] = 1;
+        logEvent('form_start', null, null, {form: f, market: mk()});
+      });
+    });
+    var _ch = window.castHunt, _sp = window.savePrice, _toast = window.toast, _smp = window.saveMyPost;
+    window.castHunt = function() { last = {f: 'hunt', t: Date.now()}; logEvent('form_submit', null, null, {form: 'hunt', market: mk()}); return _ch.apply(this, arguments); };
+    window.savePrice = function() { last = {f: 'price', t: Date.now()}; logEvent('form_submit', null, null, {form: 'price', market: mk()}); return _sp.apply(this, arguments); };
+    window.toast = function(m, k) {
+      try { if(k === 'err' && last && Date.now() - last.t < 20000) logEvent('form_error', null, null, {form: last.f, msg: String(m).replace(/<[^>]*>/g, '').slice(0, 80)}); } catch(e) {}
+      return _toast.apply(this, arguments);
+    };
+    // the empty-WhatsApp notice already logs its own 'wa_notice_shown' event
+    window.saveMyPost = function(type, id) {
+      try { if(type === 'hunt' || type === 'price') logEvent('post_ok', type, id, {market: mk()}); } catch(e) {}
+      return _smp.apply(this, arguments);
+    };
+  } catch(e) {}
 }
 
 // ============ BUILD LINK (🧩 تجميعة) bd-build-v1 ============
@@ -2512,6 +2552,9 @@ function bdSummaryHtml(o, parts) {
 }
 
 // --- builder ---
+// tl-mascot-v1: Talloub mascot (GIF missing = it just disappears)
+function tlImg(n, w) { return '<img class="tl" src="talloub-' + n + '.gif" alt="" width="' + w + '" height="' + Math.round(w * 1.1) + '" onerror="this.remove()">'; }
+
 async function openBuild() {
   document.getElementById('buildModal').style.display = 'flex';
   bdView = null;
@@ -2526,7 +2569,7 @@ function bdRenderEdit() {
   document.getElementById('buildTitle').textContent = '🧩 تجميعة';
   var parts = bdParts(bd, bdMap(bdOffers)), h = '';
   if(bdAnswerFor) h += '<div class="bd-banner">🧩 بتجاوبوا على طلب تجميعة لحد ' + bdJD(bdAnswerFor.budget) + ' دينار' + (bdAnswerFor.mon ? ' مع شاشة' : '') + '. اكتبوا اسمكم تحت عشان ينكتب «جمّعها».</div>';
-  h += '<p class="bd-mini" style="margin:0 0 6px">اختاروا القطع من عروض الموقع أو اكتبوها، وشاركوا رابط واحد فيه القطع والمجموع وفحص التوافق.</p>' +
+  h += '<div class="tl-row">' + tlImg('builder', 80) + '<p class="bd-mini" style="margin:0">اختاروا القطع من عروض الموقع أو اكتبوها، وشاركوا رابط واحد فيه القطع والمجموع وفحص التوافق.</p></div>' +
     '<label for="bdT">اسم التجميعة</label><input id="bdT" maxlength="60" placeholder="مثلاً: جهاز ألعاب لحد 400" value="' + esc(bd.t) + '">' +
     '<div class="bd-two"><div><label for="bdB">الميزانية (اختياري)</label><input id="bdB" type="number" min="0" value="' + esc(bd.b) + '"></div>' +
     '<div><label for="bdH">اسمك (اختياري)</label><input id="bdH" maxlength="30" placeholder="بيظهر: جمّعها …" value="' + esc(bd.h) + '"></div></div>';
@@ -2694,7 +2737,7 @@ async function openBoard() {
     '<div class="feed-filters" style="margin-top:12px"><button class="filter-chip' + (bbSort === 'new' ? ' on' : '') + '" onclick="bbSetSort(\'new\')">الأحدث</button>' +
     '<button class="filter-chip' + (bbSort === 'unanswered' ? ' on' : '') + '" onclick="bbSetSort(\'unanswered\')">بدون رد</button></div>';
   h += rows.length ? '<div class="bb-grid">' + rows.map(bbCard).join('') + '</div>'
-    : '<div class="bd-mini" style="padding:16px 0">' + (bbSort === 'unanswered' ? 'كل الطلبات إلها ردود 👌' : 'لسا ما في طلبات. كونوا أول واحد.') + '</div>';
+    : '<div class="bd-mini tl-empty">' + (bbSort === 'unanswered' ? tlImg('deal', 80) + 'كل الطلبات إلها ردود 👌' : tlImg('empty', 120) + '<b style="color:#ffc94d">طلّوب زهقان… لسا ما حدا طلب تجميعة</b>كونوا أول واحد، وخلّوا أهل التجميعات يجاوبوكم.') + '</div>';
   bbShow(h);
 }
 function bbSetSort(s) { bbSort = s; openBoard(); }
@@ -2754,7 +2797,7 @@ async function openBuildRequest(id) {
     (r.have_parts ? '<span class="bb-have">عنده: ' + esc(r.have_parts) + '</span>' : '') +
     (r.notes ? '<span class="bb-have" style="color:#f3e9ff">' + esc(r.notes) + '</span>' : '') +
     '<span class="bb-foot"><span>' + (r.status === 'DONE' ? '✅ لقى تجميعته' : 'مفتوح للتجميعات') + '</span><span>' + timeAgo(r.created_at) + '</span></span></div>';
-  if(r.is_mine) h += '<p class="bd-mini">هاد طلبكم. لما تلاقوا التجميعة اللي بدكم إياها، اضغطوا «✅ هاي اللي بدي».</p>';
+  if(r.is_mine) h += '<div class="tl-row">' + (r.status === 'DONE' ? tlImg('deal', 80) : answers.length ? tlImg('wow', 80) : tlImg('hello', 80)) + '<p class="bd-mini" style="margin:0">' + (r.status === 'DONE' ? 'مبروك! لقيتوا تجميعتكم 🎉' : answers.length ? 'وصلتكم تجميعات! شوفوها تحت، ولما تلاقوا اللي بدكم إياها اضغطوا «✅ هاي اللي بدي».' : 'هاد طلبكم. طلّوب بيستنى معكم أول تجميعة، وشاركوا الطلب عشان توصل أسرع.') + '</p></div>';
   else if(r.status === 'OPEN') h += '<button class="btn primary" onclick="bbAnswer(' + (+r.id) + ',' + (+r.budget) + ',\'' + esc(r.use_case) + '\',' + (r.with_monitor ? 1 : 0) + ')">🧩 جاوبوا بتجميعة</button>';
   h += '<button class="btn share" onclick="bbShareReq(' + (+r.id) + ',' + (+r.budget) + ')">📤 شاركوا الطلب</button>';
   h += '<h4 class="rw-h">🧩 التجميعات (' + answers.length + ')</h4>';
@@ -3386,6 +3429,7 @@ rwCaptureRef();
 initRewards();
 bdCapture();
 bbCapture();
+fnInit();
 
 loadCategories();
 checkSellerDashboard();
@@ -3618,7 +3662,7 @@ wake();
     ov.innerHTML=
       '<div class="wz-card">'+
       '<button class="wz-x" type="button" aria-label="إغلاق" data-c="">×</button>'+
-      '<img class="wz-logo" src="logo.webp" alt="" onerror="this.style.display=\'none\'">'+
+      '<div class="tl-hi"><img class="wz-logo" src="logo.webp" alt="" onerror="this.style.display=\'none\'"><img class="tl" src="talloub-wave.gif" alt="" width="80" height="88" onerror="this.remove()"></div>'+
       '<h2>أهلا فيك 👋</h2><div class="wz-q">شو عبالك تعمل؟</div><div class="wz-s">اختار، وبتقدر تغيّر بأي وقت</div>'+
       '<button class="wz-b wz-g" type="button" data-c="hunt" aria-expanded="false"><i>🔍</i><div><b>بدور على قطعة</b><span>انشر طلبك وحط ميزانيتك</span></div></button>'+
       '<button class="wz-b wz-y" type="button" data-c="price" aria-expanded="false"><i>🚚</i><div><b>عندي قطعة بدي أبيعها</b><span>انشر عرضك بسعر الكاش</span></div></button>'+
