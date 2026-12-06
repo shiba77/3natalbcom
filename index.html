@@ -644,7 +644,7 @@ var DEFAULT_GPU_SCHEMA = [
   {key:'manufacturer', label:'المصنّع', type:'select', match:'exact'},
   {key:'vram_gb', label:'الذاكرة', type:'number', unit:'GB', match:'min'}
 ];
-var LOCK_FROM_MODEL = ['ram_type', 'form_factor', 'form', 'interface'];
+var LOCK_FROM_MODEL = ['ram_type', 'form_factor', 'form', 'interface', 'socket', 'cores', 'manufacturer']; // cpu-market-v1: a chosen model fills these itself
 var ALWAYS_ACTIVE_FACETS = ['stick_count', 'health', 'form', 'form_factor', 'capacity_gb', 'interface', 'ram_type'];
 
 // ============ OWNERSHIP HELPERS ============
@@ -2437,7 +2437,7 @@ function fnInit() {
 // ============ BUILD LINK (🧩 تجميعة) bd-build-v1 ============
 // A build lives entirely inside its link (?b=...). No database table. Offers picked from the site are read live.
 var BD_SLOTS = [
-  {k:'cpu', n:'المعالج', cat:null},
+  {k:'cpu', n:'المعالج', cat:15},
   {k:'mb', n:'اللوحة الأم', cat:17},
   {k:'ram', n:'الرام', cat:2},
   {k:'gpu', n:'كرت الشاشة', cat:1},
@@ -2457,7 +2457,7 @@ var bdOpenSlot = {};
 function bdJD(x) { return String(Math.round((+x || 0) * 10) / 10); }
 function bdOfferLabel(r) {
   var m = r && r.models;
-  var base = m ? [m.manufacturer, m.model].filter(Boolean).join(' ') : '';
+  var base = m ? [m.manufacturer, m.model, m.variant].filter(Boolean).join(' ') : '';
   return base || (r && r.custom_model_name) || 'عرض';
 }
 function bdRamType(r) {
@@ -2518,12 +2518,25 @@ function bdDDR(p) {
   var m = String(p.label).match(/DDR\s*([345])/i);
   return m ? 'DDR' + m[1] : null;
 }
+function bdAttr(p, k) {
+  if(!p || p.gone || !p.row) return null;
+  var a = p.row.attributes || {}, m = (p.row.models && p.row.models.attributes) || {};
+  return a[k] != null ? a[k] : (m[k] != null ? m[k] : null);
+}
 function bdCompat(parts) {
   var out = [];
   var mb = bdDDR(parts.mb), ram = bdDDR(parts.ram);
   if(mb && ram) out.push(mb === ram ? ['ok', 'الرام ' + ram + ' بتركب على اللوحة'] : ['bad', 'الرام ' + ram + ' ما بتركب. اللوحة بدها ' + mb]);
   else if(parts.mb && parts.ram) out.push(['warn', 'تأكدوا إن نوع الرام (DDR4 أو DDR5) نفس اللي بتدعمه اللوحة']);
-  if(parts.cpu && parts.mb) out.push(['warn', 'تأكدوا إن سوكيت المعالج نفس سوكيت اللوحة']);
+  // cpu-market-v1: socket, RAM type and integrated graphics come from the chosen models
+  var cs = bdAttr(parts.cpu, 'socket'), ms = bdAttr(parts.mb, 'socket');
+  if(cs && ms) out.push(cs === ms ? ['ok', 'المعالج واللوحة نفس السوكيت (' + cs + ')'] : ['bad', 'المعالج ' + cs + ' واللوحة ' + ms + '، ما بيركبوا على بعض']);
+  else if(parts.cpu && parts.mb) out.push(['warn', 'تأكدوا إن سوكيت المعالج نفس سوكيت اللوحة']);
+  var cr = bdAttr(parts.cpu, 'ram_type'), dr = mb || ram;
+  if(cr && dr && String(cr).toUpperCase().replace(/\s+/g, '').split('/').indexOf(dr) < 0)
+    out.push(['bad', 'المعالج بيدعم ' + cr + ' بس، و' + (mb ? 'اللوحة' : 'الرام') + ' ' + dr]);
+  if(parts.cpu && !parts.cpu.gone && bdAttr(parts.cpu, 'igpu') === false && !parts.gpu)
+    out.push(['bad', 'هالمعالج ما فيه كرت شاشة مدمج، لازم تضيفوا كرت شاشة']);
   if(parts.gpu && !parts.gpu.gone) {
     var g = (String(parts.gpu.label).match(/\b(\d{3,4})\b/) || [])[1];
     var need = g && BD_PSU[g];
