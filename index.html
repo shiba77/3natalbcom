@@ -441,7 +441,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 </div>
 </div>
 <button class="btn primary" onclick="castHunt()">📢 ارسال</button>
-<div style="text-align:center;font-size:11px;color:#666;margin-top:8px;">يبقى الطلب منشوراً لحد ما تحذفوه</div>
+<div style="text-align:center;font-size:11px;color:#666;margin-top:8px;">يبقى الطلب منشوراً لحد ما تحذفوه</div><div style="text-align:center;font-size:11px;color:#666;margin-top:4px;">بنشرك، إنت موافق على <a href="terms.html" style="color:#29f0ff">شروط الاستخدام</a></div>
 <div class="msg" id="huntMsg"></div>
 </div>
 
@@ -477,7 +477,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 </div>
 </div>
 <button class="btn primary" onclick="savePrice()">📸 ارسال</button>
-<div style="text-align:center;font-size:11px;color:#666;margin-top:8px;">يبقى العرض منشوراً لحد ما تحذفوه</div>
+<div style="text-align:center;font-size:11px;color:#666;margin-top:8px;">يبقى العرض منشوراً لحد ما تحذفوه</div><div style="text-align:center;font-size:11px;color:#666;margin-top:4px;">بنشرك، إنت موافق على <a href="terms.html" style="color:#29f0ff">شروط الاستخدام</a></div>
 <div class="msg" id="priceMsg"></div>
 </div>
 
@@ -532,6 +532,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <input id="authPhone" type="tel" placeholder="رقم الهاتف 079xxxxxxx" autocomplete="off">
 <input id="authCode" type="text" placeholder="كود الاسترجاع XXXXX-XXXXX" autocomplete="off" style="display:none;direction:ltr">
 <input id="authPin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="PIN ٤ أرقام" autocomplete="off">
+<label id="authTermsRow" style="display:none;align-items:flex-start;gap:8px;font-size:13px;line-height:1.7;color:#ddd;margin:2px 0 10px;cursor:pointer;text-align:start"><input type="checkbox" id="authTerms" style="width:auto;margin:5px 0 0;padding:0;flex:none"><span>قرأت <a href="terms.html" target="_blank" rel="noopener" style="color:#29f0ff">شروط الاستخدام</a> وموافق عليها. بفهم إن الموقع ما بيبيع ولا بيضمن القطع أو الصفقات أو المكافآت، وإن الاتفاق بيني وبين الطرف الثاني مباشرة.</span></label>
 <div class="auth-err" id="authErr"></div>
 <button class="btn primary" id="authSubmit" onclick="submitAuth()">دخول</button>
 <button class="auth-link" id="authForgot" onclick="openAuth('recover')" style="margin-top:10px">نسيتوا الـ PIN؟</button>
@@ -595,7 +596,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 </div>
 </div>
 
-<footer>عنّا طلبكم — السوق اللي بيلبّي الطلب.</footer>
+<footer>عنّا طلبكم — السوق اللي بيلبّي الطلب.<br><a href="how-it-works.html" style="color:#888">كيف يشتغل؟</a> · <a href="terms.html" style="color:#888">شروط الاستخدام</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
@@ -2768,6 +2769,7 @@ function bbNewForm() {
     '<div><label for="bbWa">واتساب (اختياري)</label><input id="bbWa" type="tel" placeholder="079xxxxxxx"></div></div>' +
     '<label for="bbNotes">ملاحظات (اختياري)</label><input id="bbNotes" maxlength="200" placeholder="مثلاً: بدي ألعب فالورانت وفورتنايت">' +
     '<p class="bd-mini">رقمكم ما بيظهر لحدا. بيوصل بس للي بيجاوبكم بتجميعة، عشان يقدر يحكي معكم.</p>' +
+    '<p class="bd-mini">بنشرك، إنت موافق على <a href="terms.html" style="color:#29f0ff">شروط الاستخدام</a>.</p>' +
     '<button class="btn primary" onclick="bbSubmit()">📢 انشروا الطلب</button><button class="btn share" onclick="openBoard()">↩️ رجوع</button>';
   bbShow(h);
 }
@@ -2939,6 +2941,8 @@ function openAuth(mode) {
   document.getElementById('tabLogin').className = mode === 'login' ? 'on' : '';
   document.getElementById('tabRegister').className = mode === 'register' ? 'on' : '';
   document.getElementById('authCode').style.display = rec ? '' : 'none';
+  document.getElementById('authTermsRow').style.display = mode === 'register' ? 'flex' : 'none'; // terms-v1
+  document.getElementById('authTerms').checked = false;
   document.getElementById('authForgot').style.display = mode === 'login' ? '' : 'none';
   document.getElementById('authPin').placeholder = rec ? 'PIN جديد ٤ أرقام' : 'PIN ٤ أرقام';
   document.getElementById('authSubmit').textContent = rec ? 'استرجاع' : (mode === 'register' ? 'إنشاء الحساب' : 'دخول');
@@ -2979,6 +2983,7 @@ async function submitAuth() {
   if(noDb()) { toast('⚠️ لا يوجد اتصال', 'err'); return; }
   var phone = val('authPhone').trim(), pin = val('authPin').trim(), err = document.getElementById('authErr');
   if(phone.replace(/\D/g, '').length < 9 || !/^\d{4}$/.test(pin)) { err.textContent = authErrText({error: 'invalid_input'}); return; }
+  if(authMode === 'register' && !document.getElementById('authTerms').checked) { err.textContent = 'لازم توافقوا على شروط الاستخدام عشان تسجّلوا.'; return; } // terms-v1
   err.textContent = '';
   var res;
   try {
@@ -2989,6 +2994,7 @@ async function submitAuth() {
   var r = res && res.data;
   if(res.error || !r || !r.ok) { err.textContent = authErrText(r); return; }
   applyAccount(r);
+  if(authMode === 'register') { lsSet('terms_v', '2026-12-06'); logEvent('terms_accepted', null, null, {v: '2026-12-06'}); }
   if(r.recovery_code) {
     document.getElementById('recoveryCode').textContent = r.recovery_code;
     document.getElementById('authForm').style.display = 'none';
