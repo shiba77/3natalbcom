@@ -236,6 +236,12 @@ footer{margin:30px 0 10px;text-align:center;color:#666;font-size:12px;line-heigh
 .bb-opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .bd-banner{background:#2a2000;color:#ffe14d;padding:8px 10px;margin-bottom:8px;font-size:13px;box-shadow:inset 0 0 0 1px #6b5a1d}
 #boardModal .modal-box{max-width:720px;width:96%}
+/* bb-place-v1 */
+.bb-strip{flex-basis:100%;display:flex;align-items:center;gap:12px;text-align:start;background:#0f2d3a;color:#f3e9ff;border:0;box-shadow:inset 0 0 0 3px #29f0ff,4px 4px 0 #ff2e88;padding:10px 14px;cursor:pointer;font-family:inherit;margin-bottom:4px}
+.bb-strip b{display:block;font-size:17px;color:#29f0ff;font-weight:900}
+.bb-strip small{display:block;font-size:12.5px;color:#d9cdf2;line-height:1.6;margin-top:2px}
+.bb-strip span{flex:1}.bb-strip i{font-style:normal;font-size:22px;color:#ffe14d}
+.bb-strip:active{transform:translate(2px,2px)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -318,6 +324,7 @@ html .wz-g,html .wz-g b{color:var(--px-cy)}
 html .wz-y,html .wz-y b{color:var(--px-yel)}
 html .wz-p,html .wz-p b{color:var(--px-mag)}
 html .wz-n,html .wz-n b{color:var(--px-mute)}
+html .wz-c,html .wz-c b{color:var(--px-cy)}
 html .wz-b span{color:var(--px-mute)}
 html .wz-card h2{font-weight:900;color:var(--px-yel);text-shadow:2px 2px 0 var(--px-mag)}
 html .wz-hint{background:var(--px-panel2);border:0;box-shadow:inset 0 0 0 2px var(--px-mag);color:var(--px-ink)}
@@ -351,6 +358,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 .wz-g{border-color:#4dffa0}.wz-g b{color:#4dffa0}
 .wz-y{border-color:#ffc94d}.wz-y b{color:#ffc94d}
 .wz-p{border-color:#d4a8ff}.wz-p b{color:#d4a8ff}
+.wz-c{border-color:#29f0ff}.wz-c b{color:#29f0ff}
 .wz-n{border-color:#3a4f85;border-style:dashed}.wz-n b{color:#cfe0ff}
 .wz-f{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-top:4px}
 .wz-f a,.wz-f button{background:none;border:0;color:#7da2ff;text-decoration:underline dashed;cursor:pointer;font:inherit;padding:4px}
@@ -381,7 +389,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <h1>عنّا طلبكم</h1>
 <div class="tagline">اطلبوا. وردّوا ع الطلب.</div>
 <div style="text-align:center;margin-top:10px;">
-<a href="how-it-works.html" style="color:#7dffa8;font-size:13px;text-decoration:none;border-bottom:1px dashed #7dffa8;padding-bottom:2px;">كيف يشتغل؟ →</a> <span style="color:#556">·</span> <button type="button" class="wz-reopen" onclick="showWelcome()">🧭 ساعدني أبدأ</button> <span style="color:#556">·</span> <button type="button" class="wz-reopen" onclick="openBoard()">🧩 سوق التجميعات</button>
+<a href="how-it-works.html" style="color:#7dffa8;font-size:13px;text-decoration:none;border-bottom:1px dashed #7dffa8;padding-bottom:2px;">كيف يشتغل؟ →</a> <span style="color:#556">·</span> <button type="button" class="wz-reopen" onclick="showWelcome()">🧭 ساعدني أبدأ</button>
 </div>
 <div class="auth-bar" id="authBar"></div>
 </div>
@@ -536,6 +544,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <div class="auth-err" id="authErr"></div>
 <button class="btn primary" id="authSubmit" onclick="submitAuth()">دخول</button>
 <button class="auth-link" id="authForgot" onclick="openAuth('recover')" style="margin-top:10px">نسيتوا الـ PIN؟</button>
+<p id="authHelp" style="display:none;font-size:12.5px;color:#aaa;text-align:center;line-height:1.8;margin:8px 0 0">ضايعين الـ PIN وكود الاسترجاع؟ <a href="https://m.me/61595250336882" target="_blank" rel="noopener" style="color:#29f0ff" onclick="logEvent('contact_click',null,null,{from:'auth'})">تواصلوا معنا على فيسبوك</a> واكتبوا رقمكم بالرسالة.</p>
 <button class="btn share" onclick="closeAuth()">إغلاق</button>
 </div>
 <div id="authDone" style="display:none">
@@ -596,7 +605,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 </div>
 </div>
 
-<footer>عنّا طلبكم — السوق اللي بيلبّي الطلب.<br><a href="how-it-works.html" style="color:#888">كيف يشتغل؟</a> · <a href="terms.html" style="color:#888">شروط الاستخدام</a></footer>
+<footer>عنّا طلبكم — السوق اللي بيلبّي الطلب.<br><a href="how-it-works.html" style="color:#888">كيف يشتغل؟</a> · <a href="terms.html" style="color:#888">شروط الاستخدام</a> · <a href="https://m.me/61595250336882" target="_blank" rel="noopener" style="color:#888" onclick="logEvent('contact_click',null,null,{from:'footer'})">تواصلوا معنا</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
@@ -1602,9 +1611,9 @@ toast('⚠️ خطأ في تحميل الأسواق', 'err');
 }
 
 function renderMarketStrip() {
-var html = '';
+var html = '<button type="button" class="bb-strip" onclick="logEvent(\'board_from_strip\',null,null,{});openBoard()"><img class="tl" src="talloub-builder.gif" alt="" width="56" height="62" onerror="this.remove()"><span><b>🧩 تجميعات · جهاز كامل</b><small>حط ميزانيتك واستقبل عروض</small></span><i>←</i></button>';
 allCategories.filter(function(c){return c.is_active;}).forEach(function(c) {
-html += '<button class="market-pill open'+(c.id===currentCategoryId?' active':'')+'" onclick="switchCategory('+c.id+')">'+esc(c.name)+' · مفتوح</button>';
+html += '<button class="market-pill open'+(c.id===currentCategoryId?' active':'')+'" onclick="switchCategory('+c.id+')">'+esc(c.name)+'</button>';
 });
 allCategories.filter(function(c){return !c.is_active;}).sort(function(a,b){return (lastCounts[b.id]||0)-(lastCounts[a.id]||0);}).forEach(function(c) {
 var cnt = lastCounts[c.id] || 0;
@@ -2746,7 +2755,7 @@ async function openBoard() {
   try { res = await db.rpc('list_build_requests', {p_sort: bbSort, p_limit: 40}); } catch(e) { res = {error: e}; }
   if(res.error) { bbShow('<p style="color:#ff8a8a">⚠️ ' + esc(errAr(res.error)) + '</p>'); return; }
   var rows = res.data || [];
-  var h = '<p class="bd-mini" style="margin:0 0 8px">اطلبوا تجميعة بميزانيتكم، واللي بيفهموا بالتجميعات بيجاوبوكم بتجميعات كاملة بأسعارها وفحص التوافق.</p>' +
+  var h = '<p class="bd-mini" style="margin:0 0 8px">اطلبوا تجميعة بميزانيتكم، واستقبلوا عروض تجميعات كاملة بأسعارها وفحص التوافق.</p>' +
     '<div class="bb-top"><button class="btn primary" onclick="bbNewForm()">📢 اطلبوا تجميعة</button><button class="btn share" onclick="closeBoard();openBuild()">🛠 اعملوا تجميعة</button></div>' +
     '<div class="feed-filters" style="margin-top:12px"><button class="filter-chip' + (bbSort === 'new' ? ' on' : '') + '" onclick="bbSetSort(\'new\')">الأحدث</button>' +
     '<button class="filter-chip' + (bbSort === 'unanswered' ? ' on' : '') + '" onclick="bbSetSort(\'unanswered\')">بدون رد</button></div>';
@@ -2816,7 +2825,7 @@ async function openBuildRequest(id) {
   else if(r.status === 'OPEN') h += '<button class="btn primary" onclick="bbAnswer(' + (+r.id) + ',' + (+r.budget) + ',\'' + esc(r.use_case) + '\',' + (r.with_monitor ? 1 : 0) + ')">🧩 جاوبوا بتجميعة</button>';
   h += '<button class="btn share" onclick="bbShareReq(' + (+r.id) + ',' + (+r.budget) + ')">📤 شاركوا الطلب</button>';
   h += '<h4 class="rw-h">🧩 التجميعات (' + answers.length + ')</h4>';
-  if(!answers.length) h += '<p class="bd-mini">لسا ما حدا جاوب. شاركوا الطلب بالجروبات عشان يوصل للي بيفهموا بالتجميعات.</p>';
+  if(!answers.length) h += '<p class="bd-mini">لسا ما حدا جاوب. شاركوا الطلب بالجروبات عشان يوصل لأكبر عدد.</p>';
   answers.forEach(function(a) {
     var o = bdClean(a.build) || {s: {}}, parts = bdParts(o, map), chosen = a.id === r.chosen_answer_id;
     h += '<div class="bb-ans' + (chosen ? ' chosen' : '') + '">' + (chosen ? '<div class="bb-pick">✅ اختارها صاحب الطلب</div>' : '') +
@@ -2944,6 +2953,7 @@ function openAuth(mode) {
   document.getElementById('authTermsRow').style.display = mode === 'register' ? 'flex' : 'none'; // terms-v1
   document.getElementById('authTerms').checked = false;
   document.getElementById('authForgot').style.display = mode === 'login' ? '' : 'none';
+  document.getElementById('authHelp').style.display = mode === 'register' ? 'none' : ''; // contact-v1
   document.getElementById('authPin').placeholder = rec ? 'PIN جديد ٤ أرقام' : 'PIN ٤ أرقام';
   document.getElementById('authSubmit').textContent = rec ? 'استرجاع' : (mode === 'register' ? 'إنشاء الحساب' : 'دخول');
   document.getElementById('authHint').textContent = mode === 'register'
@@ -3684,6 +3694,7 @@ wake();
       '<div class="tl-hi"><img class="wz-logo" src="logo.webp" alt="" onerror="this.style.display=\'none\'"><img class="tl" src="talloub-wave.gif" alt="" width="80" height="88" onerror="this.remove()"></div>'+
       '<h2>أهلا فيك 👋</h2><div class="wz-q">شو عبالك تعمل؟</div><div class="wz-s">اختار، وبتقدر تغيّر بأي وقت</div>'+
       '<button class="wz-b wz-g" type="button" data-c="hunt" aria-expanded="false" style="padding:15px 13px;box-shadow:inset 0 0 0 3px #4dffa0,4px 4px 0 #ff2e88"><i>📢</i><div><b>بدور على قطعة؟ اطلبها</b><span>انشر طلبك وميزانيتك، واللي عنده بيرد عليك</span></div></button>'+
+      '<button class="wz-b wz-c" type="button" data-c="build"><i>🧩</i><div><b>بدي جهاز كامل</b><span>حط ميزانيتك واستقبل عروض</span></div></button>'+
       '<button class="wz-b wz-y" type="button" data-c="price" aria-expanded="false"><i>🚚</i><div><b>عندي قطعة بدي أبيعها</b><span>انشر عرضك بسعر الكاش</span></div></button>'+
       '<button class="wz-b wz-p" type="button" data-c="trade" aria-expanded="false"><i>🔄</i><div><b>بدي أبدّل</b><span>قطعة بقطعة، والفرقية إذا في</span></div></button>'+
       '<button class="wz-b wz-n" type="button" data-c=""><i>👀</i><div><b>بس بتفرّج</b><span>شوف الطلبات والعروض</span></div></button>'+
@@ -3693,7 +3704,9 @@ wake();
     ov.addEventListener('click',function(e){
       if(e.target===ov){ close(null); return; }
       var b=e.target.closest('[data-c]');
-      if(b){ var c=b.getAttribute('data-c'); if(!c){ close(null); return; } togglePanel(b,c); return; }
+      if(b){ var c=b.getAttribute('data-c'); if(!c){ close(null); return; }
+        if(c==='build'){ close(null,true); logEvent('wizard_choice',null,null,{choice:'build'}); Promise.resolve(openBoard()).then(function(){ bbNewForm(); }); return; } // bb-place-v1
+        togglePanel(b,c); return; }
       if(e.target.closest('[data-login]')){ mark(); logEvent('wizard_choice',null,null,{choice:'login'}); ov.remove(); ov=null; document.removeEventListener('keydown',onKey); openAuth('login'); }
     });
     document.addEventListener('keydown',onKey);
