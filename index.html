@@ -63,6 +63,18 @@ select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;bac
 .msg{margin-top:10px;font-size:14px;color:#7dffa8;line-height:1.9}
 .msg a{display:inline-block;width:auto;padding:8px 12px;margin-top:6px}
 .feed-section{margin-top:22px;margin-bottom:24px}
+.add-wide{display:flex;align-items:center;gap:8px;width:100%;margin:2px 0 12px;padding:10px 12px;font:inherit;text-align:right;cursor:pointer;border:0;background:#1a0d2e;color:#f3e9ff;box-shadow:inset 0 0 0 2px var(--ac),3px 3px 0 #000}
+.add-wide b{flex:0 0 auto;color:var(--ac);font-size:15px;font-weight:900}.add-wide span{flex:1;font-size:12px;color:#c9b8ec;line-height:1.5}
+.add-wide:active{transform:translate(2px,2px)}
+.city-tag{font-size:11px;color:#29f0ff;white-space:nowrap}
+#tlBar{position:fixed;left:10px;right:10px;bottom:10px;z-index:90;display:none;align-items:center;gap:10px;padding:10px 12px;background:#0f2d3a;box-shadow:inset 0 0 0 3px #29f0ff,4px 4px 0 #ff2e88;transform:translateY(140%);transition:transform .35s ease}
+#tlBar.on{transform:none}
+#tlBar .tl{flex:0 0 auto;image-rendering:pixelated}
+#tlBar .q{flex:1;min-width:0}#tlBar .q b{display:block;font-size:14px;color:#29f0ff;line-height:1.5}
+#tlBar .bs{display:flex;gap:6px;margin-top:6px}
+#tlBar .bs button{flex:1;font:inherit;font-weight:900;font-size:14px;padding:8px 4px;border:0;cursor:pointer;color:#fff;background:#ff2e88;box-shadow:3px 3px 0 #000}
+#tlBar .bs button.s{background:#1f7a46}
+#tlBar .x{position:absolute;top:2px;left:4px;background:none;border:0;color:#a796cc;font-size:18px;padding:4px 8px;cursor:pointer}
 .feed-section h2{font-size:17px;color:#ffc94d;margin-bottom:10px}
 .row{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:8px 0;border-bottom:1px solid #2a2a2a;flex-wrap:wrap;gap:8px}
 .row.mine{border-inline-start:3px solid #d4a8ff;padding-inline-start:8px}
@@ -409,12 +421,14 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <div class="market-strip" id="marketStrip"></div>
 
 <div class="feed-section">
-  <h2>🟢 العروض <button class="add-btn" onclick="scrollToForm('price')"><span class="add-btn-plus">＋</span><span class="add-btn-label">إضافة عرض</span></button></h2>
+  <h2>🟢 العروض</h2>
+  <button type="button" class="add-wide" style="--ac:#5dff8f" onclick="postClick('price','add')"><b>＋ إضافة عرض</b><span>عندك قطعة؟ اعرضها بسعرك</span></button><!-- add-wide-v1 -->
   <div class="feed-filters" id="priceFilters"></div>
   <div id="priceFeed"></div>
 </div>
 <div class="feed-section">
-  <h2>🔥 الطلبات <button class="add-btn" onclick="scrollToForm('hunt')"><span class="add-btn-plus">＋</span><span class="add-btn-label">إضافة طلب</span></button></h2>
+  <h2>🔥 الطلبات</h2>
+  <button type="button" class="add-wide" style="--ac:#ff6bb0" onclick="postClick('hunt','add')"><b>＋ إضافة طلب</b><span>حط طلبك وميزانيتك واستقبل عروض</span></button>
   <div class="feed-filters" id="huntFilters"></div>
   <div id="huntFeed"></div>
 </div>
@@ -428,7 +442,8 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <label>الحالة</label>
 <select id="huntCond"><option value="any">غير محدد</option><option value="used">مستعمل</option><option value="new">جديد</option></select>
 <div class="facet-row" id="huntFacets"></div>
-<label>أقصى ميزانية (دينار)</label><input id="huntPrice" type="number" placeholder="210">
+<label>أقصى ميزانية (دينار)</label><input id="huntPrice" type="number" placeholder="مثلاً 250">
+<label for="huntCity">📍 المدينة (اختياري)</label><select id="huntCity" class="city-sel"></select><!-- city-v1 -->
 <label>واتساب ضروري للتواصل</label><input id="huntWa" type="tel" placeholder="079xxxxxxx"><div class="wa-notice" id="huntWaNotice" style="display:none" aria-live="polite"></div><div class="rw-pick" id="huntReward"><div class="rw-q">🎁 مكافأة لمين يلاقيلك بائع؟ <span style="color:#999;font-weight:400">(اختياري)</span></div><div class="rw-chips"><button type="button" class="rw-chip on" data-p="" onclick="rwSetPick('hunt',null)">بدون</button><button type="button" class="rw-chip" data-p="5" onclick="rwSetPick('hunt',5)">5%</button><button type="button" class="rw-chip" data-p="10" onclick="rwSetPick('hunt',10)">10%</button><button type="button" class="rw-chip" data-p="15" onclick="rwSetPick('hunt',15)">15%</button></div><div class="rw-amt" id="huntRewardAmt"></div><div class="rw-note">بتدفعوها إنتو مباشرة للي جابلكم البائع، وبس إذا تمّت الصفقة. الموقع ما بياخد شي.</div></div>
 <div class="trade-box" id="huntTradeBox" style="display:none">
 <div style="display:flex;align-items:center;gap:8px"><label class="trade-toggle"><input type="checkbox" id="huntTradeOn" onchange="toggleTrade('hunt')"> 🔄 هل تقبل البدل؟</label><button type="button" class="trade-help-btn" onclick="toggleTradeHelp('hunt')">؟</button></div>
@@ -465,6 +480,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <div class="facet-row" id="priceFacets"></div>
 <label>سعر الكاش (دينار)</label><input id="cashPrice" type="number" placeholder="210">
 <label>سعر البدل (اختياري)</label><input id="tradePrice" type="number" placeholder="220">
+<label for="priceCity">📍 المدينة (اختياري)</label><select id="priceCity" class="city-sel"></select>
 <label>واتساب ضروري للتواصل</label><input id="priceWa" type="tel" placeholder="079xxxxxxx"><div class="wa-notice" id="priceWaNotice" style="display:none" aria-live="polite"></div><div class="rw-pick" id="priceReward"><div class="rw-q">🎁 مكافأة لمين يجيبلك مشتري؟ <span style="color:#999;font-weight:400">(اختياري)</span></div><div class="rw-chips"><button type="button" class="rw-chip on" data-p="" onclick="rwSetPick('price',null)">بدون</button><button type="button" class="rw-chip" data-p="5" onclick="rwSetPick('price',5)">5%</button><button type="button" class="rw-chip" data-p="10" onclick="rwSetPick('price',10)">10%</button><button type="button" class="rw-chip" data-p="15" onclick="rwSetPick('price',15)">15%</button></div><div class="rw-amt" id="priceRewardAmt"></div><div class="rw-note">بتدفعوها إنتو مباشرة للي جابلكم المشتري، وبس إذا تمّت الصفقة. الموقع ما بياخد شي.</div></div>
 <div class="trade-box" id="priceTradeBox" style="display:none">
 <div style="display:flex;align-items:center;gap:8px"><label class="trade-toggle"><input type="checkbox" id="priceTradeOn" onchange="toggleTrade('price')"> 🔄 هل تقبل البدل؟</label><button type="button" class="trade-help-btn" onclick="toggleTradeHelp('price')">؟</button></div>
@@ -1627,7 +1643,7 @@ if(reached) {
   html += '<button class="market-pill vote" onclick="voteForCategory('+c.id+')">'+esc(c.name)+' · '+cnt+'/'+THRESHOLD+' تصويت</button>';
 }
 });
-html += '<div class="mk-note">مو لاقيين سوقكم؟ اقترحوا اسمه، وبنفتحه لما يوصل ' + THRESHOLD + ' صوت.</div><div class="freeform"><input id="newMarketName" placeholder="اقترحوا سوق جديد (مثلاً: كيبوردات)…"><button class="market-pill new-market" onclick="submitFreeformVote()">+ اقتراح</button></div>';
+html += '<div class="mk-note">مو لاقيين سوقكم؟ اقترحوا اسمه، وبنفتحه لما يوصل ' + THRESHOLD + ' صوت.</div><div class="freeform"><input id="newMarketName" placeholder="اقترحوا سوق جديد (مثلاً: باور سبلاي)…"><button class="market-pill new-market" onclick="submitFreeformVote()">+ اقتراح</button></div>';
 document.getElementById('marketStrip').innerHTML = html;
 }
 
@@ -1762,6 +1778,7 @@ feedData.hunt = [];
 }
 
 await rwLoadRewards();
+await cityLoad();
 renderFilters('price');
 renderFilters('hunt');
 renderFeed('price');
@@ -1853,7 +1870,7 @@ function renderRow(r, kind) {
   var cls = 'row' + (mine ? ' mine' : '') + (expired ? ' expired' : '');
 
   return '<div class="' + cls + '" id="row-' + kind + '-' + r.id + '">' +
-    '<span>' + label + ' <span class="tag">' + (condLabel[r.condition] || esc(r.condition)) + '</span> <span style="color:#666;font-size:11px;">' + timeAgo(r.created_at) + '</span></span>' +
+    '<span>' + label + ' <span class="tag">' + (condLabel[r.condition] || esc(r.condition)) + '</span>' + (cityMap[kind + '_' + r.id] ? ' <span class="city-tag">📍 ' + esc(cityMap[kind + '_' + r.id]) + '</span>' : '') + ' <span style="color:#666;font-size:11px;">' + timeAgo(r.created_at) + '</span></span>' +
     '<div class="row-actions">' + priceBit + actionBtns + '</div>' +
     tradeLine(r, kind) +
     tradeActions(r, kind) +
@@ -1974,6 +1991,7 @@ resetTrade('price');
 
 var msg = '✅ عرضكم نزل.';
 msg += await rwApplyAfterCreate('price', priceId, cash);
+msg += await cityApplyAfterCreate('price', priceId);
 rwLogHuntLeads();
 var {data: rpcMatch} = await db.rpc('match_price_to_hunts', {p_price_id: priceId});
 if(rpcMatch && rpcMatch.length) {
@@ -2052,6 +2070,7 @@ resetTrade('hunt');
 var code = 'CM-' + Math.floor(1000 + Math.random() * 9000);
 var msg = '✅ طلبكم انعرض.';
 msg += await rwApplyAfterCreate('hunt', huntId, budget);
+msg += await cityApplyAfterCreate('hunt', huntId);
 
 var {data: rpcMatch} = await db.rpc('match_hunt_to_prices', {p_hunt_id: huntId});
 if(rpcMatch && rpcMatch.length) {
@@ -2133,6 +2152,35 @@ function rwUpdateAmt(kind) {
   var price = +val(kind === 'price' ? 'cashPrice' : 'huntPrice');
   var pct = rwPick[kind];
   el.textContent = pct ? (price ? '= ' + rwAmount(price, pct) + ' دينار' : 'اكتبوا السعر لنحسبها') : '';
+}
+
+// ============ CITY (city-v1) ============
+var JO_CITIES = ['عمّان','إربد','الزرقاء','السلط','مادبا','الكرك','الطفيلة','معان','العقبة','جرش','عجلون','المفرق'];
+var cityMap = {};
+function cityFill(sel) {
+  var el = typeof sel === 'string' ? document.getElementById(sel) : sel;
+  if(!el || el.options.length) return;
+  var saved = lsGet('city_v') || '';
+  el.innerHTML = '<option value="">—</option>' + JO_CITIES.map(function(c) { return '<option' + (c === saved ? ' selected' : '') + '>' + c + '</option>'; }).join('');
+  el.addEventListener('change', function() { lsSet('city_v', el.value); });
+}
+async function cityApplyAfterCreate(kind, id) {
+  var c = val(kind === 'price' ? 'priceCity' : 'huntCity');
+  if(!c || !id) return '';
+  try {
+    var res = await db.rpc('set_post_city', {p_kind: kind, p_post_id: id, p_user_token: myToken(), p_city: c});
+    if(res.error) return ' <span style="color:#ff8a8a">⚠️ المدينة ما انحفظت.</span>';
+  } catch(e) { return ' <span style="color:#ff8a8a">⚠️ المدينة ما انحفظت.</span>'; }
+  cityMap[kind + '_' + id] = c;
+  logEvent('city_set', kind, id, {city: c});
+  return '';
+}
+async function cityLoad() {
+  cityMap = {};
+  try {
+    var res = await db.rpc('get_post_cities', {p_category_id: currentCategoryId});
+    (res.data || []).forEach(function(x) { cityMap[x.post_kind + '_' + x.post_id] = x.city; });
+  } catch(e) {}
 }
 
 async function rwApplyAfterCreate(kind, id, price) {
@@ -2774,13 +2822,13 @@ function bbNewForm() {
     Object.keys(BB_USE).map(function(k) { return '<button type="button" class="filter-chip' + (k === 'gaming' ? ' on' : '') + '" data-v="' + k + '" onclick="bbPickUse(\'' + k + '\')">' + BB_USE[k] + '</button>'; }).join('') + '</div>' +
     '<label class="trade-toggle" style="margin-top:10px"><input type="checkbox" id="bbMon"> 🖥 بدي شاشة مع الجهاز</label>' +
     '<label for="bbHave">شو عندكم أصلاً؟ (اختياري)</label><input id="bbHave" maxlength="120" placeholder="مثلاً: كيبورد وماوس، كيس">' +
-    '<div class="bd-two"><div><label for="bbCity">المدينة</label><input id="bbCity" maxlength="30" placeholder="عمّان"></div>' +
+    '<div class="bd-two"><div><label for="bbCity">المدينة</label><select id="bbCity" class="city-sel"></select></div>' +
     '<div><label for="bbWa">واتساب (اختياري)</label><input id="bbWa" type="tel" placeholder="079xxxxxxx"></div></div>' +
     '<label for="bbNotes">ملاحظات (اختياري)</label><input id="bbNotes" maxlength="200" placeholder="مثلاً: بدي ألعب فالورانت وفورتنايت">' +
     '<p class="bd-mini">رقمكم ما بيظهر لحدا. بيوصل بس للي بيجاوبكم بتجميعة، عشان يقدر يحكي معكم.</p>' +
     '<p class="bd-mini">بنشرك، إنت موافق على <a href="terms.html" style="color:#29f0ff">شروط الاستخدام</a>.</p>' +
     '<button class="btn primary" onclick="bbSubmit()">📢 انشروا الطلب</button><button class="btn share" onclick="openBoard()">↩️ رجوع</button>';
-  bbShow(h);
+  bbShow(h); cityFill('bbCity');
 }
 function bbPickBudget(v) {
   document.getElementById('bbBudget').value = v;
@@ -2907,6 +2955,42 @@ function bbCapture() {
     setTimeout(function() { openBuildRequest(+id); }, 500);
   } catch(e) {}
 }
+
+// add-wide-v1 + nudge-bar-v1: clear post buttons, and one reminder bar after 25s for visitors who are only browsing
+function postClick(kind, src) {
+  logEvent(src === 'bar' ? 'nudge_click' : 'add_click', 'category', currentCategoryId, {market: marketName(), kind: kind});
+  if(src === 'bar') nudgeHide();
+  scrollToForm(kind);
+  setTimeout(function() { var s = document.getElementById(kind === 'price' ? 'priceSearch' : 'huntSearch'); if(s) { try { s.focus({preventScroll: true}); } catch(e) { s.focus(); } } }, 700);
+}
+var nudgeStarted = false;
+document.addEventListener('DOMContentLoaded', function() { cityFill('huntCity'); cityFill('priceCity'); });
+function nudgeHide(byUser) {
+  var b = document.getElementById('tlBar'); if(!b) return;
+  b.classList.remove('on'); setTimeout(function() { b.style.display = 'none'; }, 400);
+  if(byUser) logEvent('nudge_dismiss', 'category', currentCategoryId, {market: marketName()});
+}
+(function() {
+  ['huntFormCard', 'priceFormCard'].forEach(function(id) {
+    var c = document.getElementById(id); if(c) c.addEventListener('focusin', function() { nudgeStarted = true; nudgeHide(); });
+  });
+  // the 25s start once the welcome screen is closed, so time spent reading it doesn't count
+  (function waitWelcome() {
+    if(document.querySelector('.wz-ov')) { setTimeout(waitWelcome, 1000); return; }
+    setTimeout(nudgeTry, 25000);
+  })();
+  function nudgeTry() {
+    try { if(sessionStorage.getItem('nudge_seen')) return; } catch(e) {}
+    if(nudgeStarted || !currentCategoryId) return;
+    var busy = [].some.call(document.querySelectorAll('.modal-overlay'), function(m) { return getComputedStyle(m).display !== 'none'; })
+      || !!document.querySelector('.wz-ov');
+    if(busy) { setTimeout(nudgeTry, 5000); return; }
+    var b = document.getElementById('tlBar'); if(!b) return;
+    try { sessionStorage.setItem('nudge_seen', '1'); } catch(e) {}
+    b.style.display = 'flex'; requestAnimationFrame(function() { requestAnimationFrame(function() { b.classList.add('on'); }); });
+    logEvent('nudge_shown', 'category', currentCategoryId, {market: marketName()});
+  }
+})();
 
 // ============ INIT ============
 function scrollToForm(type) {
@@ -3716,5 +3800,11 @@ wake();
   setTimeout(open, 900);
 })();
 </script>
+<div id="tlBar" role="dialog" aria-label="تذكير"><!-- nudge-bar-v1 -->
+<button type="button" class="x" aria-label="إغلاق" onclick="nudgeHide(true)">✕</button>
+<img class="tl" src="talloub-hunter.gif" alt="" width="48" height="53" onerror="this.remove()">
+<div class="q"><b>ما لقيت اللي بدك؟ أو عندك قطعة؟</b>
+<div class="bs"><button type="button" onclick="postClick('hunt','bar')">📢 اطلب</button><button type="button" class="s" onclick="postClick('price','bar')">🚚 اعرض</button></div></div>
+</div>
 </body>
 </html>
