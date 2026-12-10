@@ -2917,7 +2917,7 @@ async function openBuildRequest(id) {
 function bbReqLink(id) { return location.origin + location.pathname + '?req=' + id; }
 function bbShareReq(id, budget) {
   logEvent('build_request_share', 'build_req', id, {});
-  window.open('https://wa.me/?text=' + encodeURIComponent('🧩 مطلوب تجميعة بحدود ' + bdJD(budget) + ' دينار. اللي بيفهم بالتجميعات يجاوب هون: ' + bbReqLink(id)));
+   window.open('https://wa.me/?text=' + encodeURIComponent('🧩 مطلوب تجميعة بحدود ' + bdJD(budget) + ' دينار. عندك تجميعة بتناسبه؟ جاوب هون: ' + bbReqLink(id)));
 }
 async function bbChoose(aid) {
   try {
