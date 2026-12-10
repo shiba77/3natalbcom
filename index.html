@@ -2518,8 +2518,10 @@ var BD_SLOTS = [
   {k:'ssd', n:'التخزين', cat:3},
   {k:'psu', n:'مزوّد الطاقة', cat:null},
   {k:'case', n:'الكيس', cat:null},
+  {k:'cool', n:'التبريد', cat:null}, // cooling-v1
   {k:'mon', n:'الشاشة', cat:4}
 ];
+var BD_HINT = {cpu:'مثلاً Ryzen 5 5600', mb:'مثلاً B550M', ram:'مثلاً 16GB DDR4 3200', gpu:'مثلاً RTX 3060', ssd:'مثلاً 1TB NVMe', psu:'مثلاً Corsair 650W', 'case':'مثلاً Lian Li 215', cool:'هوائي AK400 أو مائي 240mm', mon:'مثلاً 24" 165Hz'};
 var BD_PSU = {'570':450,'580':450,'590':500,'1060':400,'1070':450,'1080':500,'1650':400,'1660':450,'2060':500,'2070':550,'2080':650,'3050':450,'3060':550,'3070':650,'3080':750,'3090':850,
   '4060':550,'4070':650,'4080':750,'4090':850,'5060':550,'5070':650,'5080':850,'6600':500,'6650':500,'6700':650,'6750':650,
   '6800':750,'6900':850,'7600':550,'7700':650,'7800':700,'7900':800,'9060':550,'9070':700};
@@ -2711,7 +2713,7 @@ function bdSiteList(sl) {
   return h + '<button type="button" class="bd-b" onclick="bdMode(\'' + sl.k + '\',\'hand\')">✏️ مش موجودة؟ اكتبوها</button></div>';
 }
 function bdHandForm(sl) {
-  return '<div class="bd-two"><div><input id="bdN-' + sl.k + '" maxlength="60" placeholder="الموديل، مثلاً ' + (sl.k === 'psu' ? 'Corsair 650W' : 'Ryzen 5 5600') + '"></div>' +
+  return '<div class="bd-two"><div><input id="bdN-' + sl.k + '" maxlength="60" placeholder="' + esc(BD_HINT[sl.k] || 'الموديل') + '"></div>' +
     '<div style="flex:0 0 96px"><input id="bdP-' + sl.k + '" type="number" min="0" placeholder="السعر"></div></div>' +
     '<button type="button" class="bd-b" onclick="bdHand(\'' + sl.k + '\')">✅ تم</button>';
 }
