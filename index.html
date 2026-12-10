@@ -2492,6 +2492,19 @@ function fnInit() {
       try { if(type === 'hunt' || type === 'price') logEvent('post_ok', type, id, {market: mk()}); } catch(e) {}
       return _smp.apply(this, arguments);
     };
+    // post-busy-v1: a second tap while a post is still sending is ignored (Dec 10: a double tap showed «انعمل من قبل» right after a successful post)
+    var postBusy = {};
+    [['castHunt', 'hunt'], ['savePrice', 'price']].forEach(function(x) {
+      var name = x[0], key = x[1], inner = window[name];
+      window[name] = async function() {
+        if(postBusy[key]) return;
+        postBusy[key] = true;
+        var b = document.querySelector('button[onclick="' + name + '()"]'), lbl = b ? b.innerHTML : '';
+        if(b) { b.disabled = true; b.innerHTML = '⏳ لحظة…'; }
+        try { return await inner.apply(this, arguments); }
+        finally { postBusy[key] = false; if(b) { b.disabled = false; b.innerHTML = lbl; } }
+      };
+    });
   } catch(e) {}
 }
 
