@@ -2662,6 +2662,8 @@ function bdRenderEdit() {
     '<label for="bdT">اسم التجميعة</label><input id="bdT" maxlength="60" placeholder="مثلاً: جهاز ألعاب لحد 400" value="' + esc(bd.t) + '">' +
     '<div class="bd-two"><div><label for="bdB">الميزانية (اختياري)</label><input id="bdB" type="number" min="0" value="' + esc(bd.b) + '"></div>' +
     '<div><label for="bdH">اسمك (اختياري)</label><input id="bdH" maxlength="30" placeholder="بيظهر: جمّعها …" value="' + esc(bd.h) + '"></div></div>';
+  if(bdAnswerFor) h += '<label for="bdWa">واتساب (اختياري)</label><input id="bdWa" type="tel" inputmode="tel" maxlength="20" placeholder="079xxxxxxx" value="' + esc(bdWaVal) + '">' +
+    '<p class="bd-mini" style="margin:4px 0 0">بيشوفه بس صاحب الطلب، إذا اختار تجميعتك.</p>'; // helper-wa-v1
   BD_SLOTS.forEach(function(sl) {
     var p = parts[sl.k], mode = bdOpenSlot[sl.k];
     h += '<div class="bd-slot"><div class="bd-row"><b>' + sl.n + '</b>';
@@ -2690,6 +2692,8 @@ function bdRenderEdit() {
       '<button class="btn share" style="color:#ffa8a8" onclick="bdReset()">🗑 تجميعة جديدة</button>'
     : '<p class="bd-mini">اختاروا قطعة وحدة على الأقل.</p>';
   document.getElementById('buildBody').innerHTML = h;
+  var waEl = document.getElementById('bdWa');
+  if(waEl) waEl.addEventListener('input', function() { bdWaVal = waEl.value.slice(0, 20); });
   ['bdT', 'bdB', 'bdH'].forEach(function(id) {
     var el = document.getElementById(id);
     el.addEventListener('input', function() {
@@ -2794,7 +2798,7 @@ function bdCapture() {
 
 // ============ BUILDS BOARD (سوق التجميعات) bb-board-v1 ============
 var BB_USE = {gaming:'🎮 ألعاب', study:'📚 دراسة وشغل', design:'🎨 تصميم ومونتاج', other:'🧰 غيره'};
-var bbSort = 'new', bbCur = null, bbUse = 'gaming', bdAnswerFor = null;
+var bbSort = 'new', bbCur = null, bbUse = 'gaming', bdAnswerFor = null, bdWaVal = '';
 
 function bbShow(html) {
   document.getElementById('boardBody').innerHTML = html;
@@ -2884,6 +2888,8 @@ async function openBuildRequest(id) {
   var answers = r.answers || [], ids = [];
   answers.forEach(function(a) { var s = (a.build && a.build.s) || {}; Object.keys(s).forEach(function(k) { if(s[k] && s[k].o) ids.push(+s[k].o); }); });
   var map = bdMap(ids.length ? await bdLoadOffers(ids) : []);
+  var helperWa = null;
+  if(r.is_mine && r.chosen_answer_id) { try { var hw = await db.rpc('get_chosen_helper_whatsapp', {p_request_id: id, p_viewer_token: myToken()}); helperWa = hw && !hw.error ? hw.data : null; } catch(e) {} }
   var h = '<div class="bb-card bb-static' + (r.status === 'DONE' ? ' done' : '') + '"><span class="bb-budget">' + bdJD(r.budget) + ' <small>دينار</small></span>' + bbChips(r) +
     (r.have_parts ? '<span class="bb-have">عنده: ' + esc(r.have_parts) + '</span>' : '') +
     (r.notes ? '<span class="bb-have" style="color:#f3e9ff">' + esc(r.notes) + '</span>' : '') +
@@ -2896,6 +2902,7 @@ async function openBuildRequest(id) {
   answers.forEach(function(a) {
     var o = bdClean(a.build) || {s: {}}, parts = bdParts(o, map), chosen = a.id === r.chosen_answer_id;
     h += '<div class="bb-ans' + (chosen ? ' chosen' : '') + '">' + (chosen ? '<div class="bb-pick">✅ اختارها صاحب الطلب</div>' : '') +
+      (chosen && r.is_mine ? (helperWa ? '<a class="btn green" target="_blank" rel="noopener" style="margin:6px 0" href="' + waLink(helperWa, 'مرحبا! اخترت التجميعة تبعك على عنّا طلبكم: ' + bbReqLink(r.id)) + '">💬 احكوا مع اللي جمّعها</a>' : '<p class="bd-mini">ما ترك رقم واتساب. احكوا معه بالتعليقات تحت 👇</p>') : '') +
       '<div class="bd-row"><b>' + (a.helper_name ? 'جمّعها: ' + esc(a.helper_name) : 'تجميعة') + (a.is_mine ? ' <span class="bd-tag">(إنتو)</span>' : '') + '</b><span class="bd-mini">' + timeAgo(a.created_at) + '</span></div>';
     BD_SLOTS.forEach(function(sl) {
       var p = parts[sl.k]; if(!p) return;
@@ -2917,7 +2924,7 @@ async function openBuildRequest(id) {
 function bbReqLink(id) { return location.origin + location.pathname + '?req=' + id; }
 function bbShareReq(id, budget) {
   logEvent('build_request_share', 'build_req', id, {});
-   window.open('https://wa.me/?text=' + encodeURIComponent('🧩 مطلوب تجميعة بحدود ' + bdJD(budget) + ' دينار. عندك تجميعة بتناسبه؟ جاوب هون: ' + bbReqLink(id)));
+  window.open('https://wa.me/?text=' + encodeURIComponent('🧩 مطلوب تجميعة بحدود ' + bdJD(budget) + ' دينار. عندك تجميعة بتناسبه؟ جاوب هون: ' + bbReqLink(id)));
 }
 async function bbChoose(aid) {
   try {
@@ -2953,11 +2960,16 @@ async function bdSendAnswer() {
   if(!bdAnswerFor) return;
   var o = bdClean(bd);
   if(!Object.keys(o.s).length) { toast('اختاروا قطعة وحدة على الأقل', 'err'); return; }
+  var hwa = (bdWaVal || '').replace(/[^\d+ ]/g, '').trim(), hwaDigits = hwa.replace(/\D/g, '');
+  if(hwaDigits.length > 0 && hwaDigits.length < 9) { toast('⚠️ رقم الواتساب غير مكتمل. اكتبوه كامل (مثلاً 079xxxxxxx).', 'err'); var we = document.getElementById('bdWa'); if(we) we.focus(); return; }
   try {
     var res = await db.rpc('answer_build_request', {p_request_id: bdAnswerFor.id, p_build: o, p_helper_name: o.h, p_user_token: myToken()});
     if(res.error) { toast('⚠️ ' + errAr(res.error), 'err'); return; }
-    var id = bdAnswerFor.id, wa = res.data && res.data.whatsapp;
-    logEvent('build_answer', 'build_req', id, {n: Object.keys(o.s).length});
+    var id = bdAnswerFor.id, wa = res.data && res.data.whatsapp, aid = res.data && res.data.answer_id;
+    if(aid && hwaDigits.length >= 9) {
+      try { var sw = await db.rpc('set_answer_whatsapp', {p_answer_id: aid, p_user_token: myToken(), p_whatsapp: hwa}); if(sw.error) toast('⚠️ رقمكم ما انحفظ، بس التجميعة وصلت.', 'err'); } catch(e) {}
+    }
+    logEvent('build_answer', 'build_req', id, {n: Object.keys(o.s).length, wa: hwaDigits.length >= 9 ? 1 : 0});
     closeBuild();
     await openBuildRequest(id);
     toast('✅ تجميعتكم وصلت لصاحب الطلب', 'ok');
