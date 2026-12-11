@@ -67,6 +67,32 @@ select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;bac
 .add-wide b{flex:0 0 auto;color:var(--ac);font-size:15px;font-weight:900}.add-wide span{flex:1;font-size:12px;color:#c9b8ec;line-height:1.5}
 .add-wide:active{transform:translate(2px,2px)}
 .city-sel.need{box-shadow:inset 0 0 0 2px #ff6b8a!important;outline:2px solid #ff6b8a}
+.mw-box{margin:0 0 18px;padding:12px 14px;background:#2a0f1f;box-shadow:inset 0 0 0 3px #ff6b8a,4px 4px 0 #000}
+.mw-box h3{margin:0 0 6px;font-size:16px;color:#ff6b8a}
+.mw-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 0;border-top:1px dotted #5b2a45}.mw-row:first-of-type{border-top:0}
+.mw-n{flex:0 0 18px;font-weight:900;color:#ffe14d}.mw-l{flex:1 1 calc(100% - 30px);direction:ltr;text-align:right;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mw-row .mw-b{flex:1 1 40%;padding:8px 6px;font-size:14px}
+.mw-h{background:#c2185b!important}
+.mw-b{font:inherit;font-size:13px;font-weight:800;padding:6px 10px;border:0;cursor:pointer;background:#1f7a46;color:#fff;box-shadow:2px 2px 0 #000}
+.poll-opts{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.poll-opt{font:inherit;font-weight:800;font-size:16px;text-align:right;padding:10px 12px;border:0;cursor:pointer;background:#24123f;color:#f3e9ff;box-shadow:inset 0 0 0 2px #5b3a8c;position:relative;overflow:hidden;direction:ltr}
+.poll-opt i{position:absolute;inset:0 auto 0 0;background:rgba(255,225,77,.18);font-style:normal}
+.poll-opt span{position:relative}.poll-opt.me{box-shadow:inset 0 0 0 3px #ffe14d}
+.poll-opt small{position:relative;float:left;color:#ffe14d}
+.poll-sep{border-top:2px dotted #3a1f63;margin:12px 0 6px}
+.pv-row{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.pv-tick{min-width:0;height:38px;overflow:hidden;white-space:nowrap;background:#140a24;box-shadow:inset 0 0 0 2px #3a1f63;cursor:pointer;display:flex;align-items:center;direction:rtl}
+.pv-tick-in{display:inline-block;padding-right:100%;animation:pvt 40s linear infinite;animation-delay:-9s;font-size:14px;font-weight:700;color:#f3e9ff}
+.pv-tick-in span{margin:0 18px}.pv-tick-in b{color:#ffe14d}
+@keyframes pvt{from{transform:translateX(0)}to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.pv-tick-in{animation:none;padding-right:0}}
+.pv-btn{font:inherit;font-weight:900;font-size:15px;padding:9px 12px;border:0;cursor:pointer;background:#ffe14d;color:#1a0d2e;box-shadow:3px 3px 0 #ff2e88}
+.pv-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.pv-tab{font:inherit;font-size:14px;font-weight:800;padding:7px 11px;border:0;cursor:pointer;background:#24123f;color:#f3e9ff;box-shadow:inset 0 0 0 2px #5b3a8c}
+.pv-tab.on{background:#ffe14d;color:#1a0d2e;box-shadow:none}
+.pv-h{font-size:16px;color:#29f0ff;margin:18px 0 8px}
+#pvMarkets .market-pill{margin:0 4px 6px 0}
+.wz-v,.wz-v b{color:#ffe14d}
 .city-tag{font-size:11px;color:#29f0ff;white-space:nowrap}
 #tlBar{position:fixed;left:10px;right:10px;bottom:10px;z-index:90;display:none;align-items:center;gap:10px;padding:10px 12px;background:#0f2d3a;box-shadow:inset 0 0 0 3px #29f0ff,4px 4px 0 #ff2e88;transform:translateY(140%);transition:transform .35s ease}
 #tlBar.on{transform:none}
@@ -420,6 +446,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 </div>
 
 <div class="market-strip" id="marketStrip"></div>
+<div class="pv-row solo" id="pvRow"><div class="pv-tick" id="pvTick" hidden onclick="openPolls()" role="button" aria-label="نتائج التصويت"></div><button type="button" class="pv-btn" onclick="openPolls()">📊 شارك معرفتك بالسوق وصوّت</button></div><!-- polls-page-v1 -->
 
 <div class="feed-section">
   <h2>🟢 العروض</h2>
@@ -611,6 +638,20 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <h3 id="boardTitle">🧩 سوق التجميعات</h3>
 <div id="boardBody"></div>
 <button class="btn share" onclick="closeBoard()">إغلاق</button>
+</div>
+</div>
+
+<div class="modal-overlay" id="pollsModal"><!-- polls-page-v1 -->
+<div class="modal-box">
+<h3>📊 شارك معرفتك بالسوق وصوّت</h3>
+<p class="bd-mini" style="margin:0 0 10px">بدون اسم وبدون رقم. رأيكم بيساعد غيركم يعرف شو مطلوب وكم بسوى.</p>
+<div class="pv-tabs" id="pvTabs"></div>
+<div class="mw-box" id="mostWanted" hidden></div>
+<div class="poll-card" id="pollCard" hidden></div>
+<h4 class="pv-h">🗳 أسواق جديدة</h4>
+<div id="pvMarkets"></div>
+<button class="btn green" onclick="pvShare()">💬 شاركوا الصفحة</button>
+<button class="btn share" onclick="closePolls()">إغلاق</button>
 </div>
 </div>
 
@@ -1632,6 +1673,12 @@ var html = '<button type="button" class="bb-strip" onclick="logEvent(\'board_fro
 allCategories.filter(function(c){return c.is_active;}).forEach(function(c) {
 html += '<button class="market-pill open'+(c.id===currentCategoryId?' active':'')+'" onclick="switchCategory('+c.id+')">'+esc(c.name)+'</button>';
 });
+document.getElementById('marketStrip').innerHTML = html;
+renderVoteMarkets();
+}
+function renderVoteMarkets() { // polls-page-v1: market voting + suggestions live on the polls page
+var box = document.getElementById('pvMarkets'); if(!box) return;
+var html = '';
 allCategories.filter(function(c){return !c.is_active;}).sort(function(a,b){return (lastCounts[b.id]||0)-(lastCounts[a.id]||0);}).forEach(function(c) {
 var cnt = lastCounts[c.id] || 0;
 var reached = cnt >= THRESHOLD;
@@ -1645,7 +1692,7 @@ if(reached) {
 }
 });
 html += '<div class="mk-note">مو لاقيين سوقكم؟ اقترحوا اسمه، وبنفتحه لما يوصل ' + THRESHOLD + ' صوت.</div><div class="freeform"><input id="newMarketName" placeholder="اقترحوا سوق جديد (مثلاً: باور سبلاي)…"><button class="market-pill new-market" onclick="submitFreeformVote()">+ اقتراح</button></div>';
-document.getElementById('marketStrip').innerHTML = html;
+box.innerHTML = html;
 }
 
 function categoryFromHash() {
@@ -1780,6 +1827,7 @@ feedData.hunt = [];
 
 await rwLoadRewards();
 await cityLoad();
+tickerLoad();
 renderFilters('price');
 renderFilters('hunt');
 renderFeed('price');
@@ -2184,6 +2232,166 @@ async function cityLoad() {
     var res = await db.rpc('get_post_cities', {p_category_id: currentCategoryId});
     (res.data || []).forEach(function(x) { cityMap[x.post_kind + '_' + x.post_id] = x.city; });
   } catch(e) {}
+}
+
+// ============ POLLS (polls-v1) ============
+var pollData = null, pollStep = null;
+async function pollLoad() {
+  var el = document.getElementById('pollCard'); if(!el) return;
+  var cat = pvCat;
+  try {
+    var res = await db.rpc('get_market_polls', {p_category_id: cat, p_user_token: myToken()});
+    if(res.error || !res.data || cat !== pvCat) { el.hidden = true; return; }
+    pollData = res.data; pollStep = null; pollRender();
+    mwLoad(cat);
+    logEvent('poll_shown', 'category', cat, {market: pvMarketName(), price: pollData.price ? 1 : 0});
+  } catch(e) { el.hidden = true; }
+}
+function pollRender() {
+  var el = document.getElementById('pollCard'), d = pollData; if(!el || !d) return;
+  var pr = d.price, tx = d.text, h = '<h3>📊 سؤال الأسبوع</h3>';
+  var ch = d.choice;
+  var step = pollStep || (ch && ch.mine == null ? 'choice' : (pr && pr.mine == null ? 'price' : (tx && !tx.answered ? 'text' : 'done')));
+  if(ch && ch.mine != null) {
+    var tot = 0; ch.options.forEach(function(o) { tot += +((ch.votes || {})[o.id] || 0); });
+    h += '<div class="poll-q">' + esc(ch.question) + '</div><div class="poll-opts">' + ch.options.map(function(o) {
+      var v = +((ch.votes || {})[o.id] || 0), pc = tot ? Math.round(v * 100 / tot) : 0;
+      return '<div class="poll-opt' + (+o.id === +ch.mine ? ' me' : '') + '"><i style="width:' + pc + '%"></i><span>' + esc(o.label) + '</span><small>' + pc + '%</small></div>';
+    }).join('') + '</div><p class="bd-mini" style="margin:6px 0 0">' + tot + ' صوت</p><div class="poll-sep"></div>';
+  }
+  if(step === 'choice' && ch) {
+    h += '<div class="poll-q">' + esc(ch.question) + '</div><div class="poll-opts">' + ch.options.map(function(o) {
+      return '<button type="button" class="poll-opt" onclick="pollSendChoice(' + (+o.id) + ')"><span>' + esc(o.label) + '</span></button>';
+    }).join('') + '</div>';
+    el.innerHTML = h + pollFeatHtml(tx); el.hidden = false; return;
+  }
+  if(step === 'price' && pr) {
+    h += '<div class="poll-q">' + esc(pr.question) + '</div>' +
+      '<div class="poll-row"><input id="pollPrice" type="number" inputmode="numeric" min="1" max="10000" placeholder="بالدينار"><button type="button" onclick="pollSendPrice()">إرسال</button></div>' +
+      '<button type="button" class="poll-skip" onclick="pollStep=\'text\';pollRender();logEvent(\'poll_skip\',\'category\',pvCat,{})">ما بعرف، تخطّى</button>';
+  } else {
+    if(pr && pr.mine != null) {
+      var r = pr.result || {};
+      h += '<div class="poll-res">' + esc(pr.question) + '<br>' + (r.mid
+        ? 'رأي الزوار (' + (+r.n) + '): <b>بين ' + (+r.low) + ' و ' + (+r.high) + ' دينار</b>، وإنتو قلتوا ' + (+pr.mine)
+        : 'شكراً! 👌 النتيجة بتظهر لما يجاوب ٥ زوار.') + '</div>';
+      if(step !== 'done' || (tx && !tx.answered)) h += '<div class="poll-sep"></div>';
+    }
+    if(tx && !tx.answered && step !== 'done') {
+      h += '<div class="poll-q">' + esc(tx.question) + '</div>' +
+        '<div class="poll-row"><input id="pollText" maxlength="120" placeholder="اكتبوا بكلماتكم…"><button type="button" onclick="pollSendText()">إرسال</button></div>' +
+        '<p class="bd-mini" style="margin:6px 0 0">بدون اسم وبدون رقم. بس رأيكم.</p>';
+    } else if(tx && tx.answered) {
+      h += '<div class="poll-res">شكراً! 👌 رأيكم وصل.</div>' +
+        (pollStep === 'thanks' ? '<button type="button" class="poll-btn" onclick="pollToRequest()">📢 بدكم نحوّلها لطلب؟</button>' : '');
+    }
+  }
+  el.innerHTML = h + pollFeatHtml(tx); el.hidden = false;
+}
+function pollFeatHtml(tx) {
+  if(!tx || !tx.featured || !tx.featured.length) return '';
+  return '<div class="poll-sep"></div><div class="bd-mini">من أجوبة الزوار:</div><ul class="poll-feat">' +
+    tx.featured.map(function(a) { return '<li>«' + esc(a) + '»</li>'; }).join('') + '</ul>';
+}
+async function pollSendChoice(id) {
+  try {
+    var res = await db.rpc('answer_poll', {p_poll_id: pollData.choice.poll_id, p_user_token: myToken(), p_price: null, p_answer: null, p_choice: id});
+    if(res.error) { toast('⚠️ ' + errAr(res.error), 'err'); return; }
+    logEvent('poll_choice', 'category', pvCat, {market: pvMarketName(), model_id: id});
+    await pollLoad(); tickerLoad();
+  } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
+}
+async function mwLoad(cat) {
+  var el = document.getElementById('mostWanted'); if(!el) return;
+  try {
+    var res = await db.rpc('get_most_wanted', {p_category_id: cat});
+    var rows = (res && !res.error && res.data) || [];
+    if(cat !== pvCat || rows.length < 3) { el.hidden = true; return; }
+    el.innerHTML = '<h3>🔥 الأكثر طلباً ب' + esc(pvMarketName()) + '</h3>' + rows.slice(0, 3).map(function(r, i) {
+      return '<div class="mw-row"><span class="mw-n">' + (i + 1) + '</span><span class="mw-l">' + esc(r.label) + '</span>' +
+        '<button type="button" class="mw-b mw-h" onclick="mwGo(' + (+r.model_id) + ',\'hunt\')">📢 مطلوب</button>' +
+        '<button type="button" class="mw-b" onclick="mwGo(' + (+r.model_id) + ',\'price\')">🚚 عندي</button></div>';
+    }).join('') + '<p class="bd-mini" style="margin:6px 0 0">من طلبات الموقع وتصويت الزوار، آخر 60 يوم.</p>';
+    el.hidden = false; el._rows = rows;
+  } catch(e) { el.hidden = true; }
+}
+function mwGo(id, kind) { // most-wanted-2btn: «مطلوب» opens the request form, «عندي» the offer form, model filled in
+  var el = document.getElementById('mostWanted'), r = (el._rows || []).filter(function(x) { return +x.model_id === +id; })[0];
+  logEvent('most_wanted_click', 'category', pvCat, {market: pvMarketName(), model_id: id, kind: kind});
+  closePolls(); if(pvCat !== currentCategoryId) switchCategory(pvCat);
+  postClick(kind, 'wanted');
+  setTimeout(function() { var s = document.getElementById(kind === 'hunt' ? 'huntSearch' : 'priceSearch'); if(s && r) { s.value = r.label; s.dispatchEvent(new Event('input', {bubbles: true})); } }, 750);
+}
+
+var pollLastText = '';
+async function pollSendPrice() {
+  var v = +val('pollPrice');
+  if(!v || v <= 0 || v > 10000) { toast('اكتبوا سعر بالدينار', 'err'); return; }
+  try {
+    var res = await db.rpc('answer_poll', {p_poll_id: pollData.price.poll_id, p_user_token: myToken(), p_price: v, p_answer: null});
+    if(res.error) { toast('⚠️ ' + errAr(res.error), 'err'); return; }
+    logEvent('poll_price', 'category', pvCat, {market: pvMarketName(), model_id: pollData.price.model_id, price: v});
+    tickerLoad(); var keep = pollData.text; await pollLoad(); if(pollData && keep) pollData.text.featured = pollData.text.featured || keep.featured;
+  } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
+}
+async function pollSendText() {
+  var t = val('pollText').trim().slice(0, 120);
+  if(!t) { toast('اكتبوا جوابكم', 'err'); return; }
+  try {
+    var res = await db.rpc('answer_poll', {p_poll_id: pollData.text.poll_id, p_user_token: myToken(), p_price: null, p_answer: t});
+    if(res.error) { toast('⚠️ ' + errAr(res.error), 'err'); return; }
+    logEvent('poll_text', 'category', pvCat, {market: pvMarketName()});
+    pollLastText = t; pollData.text.answered = true; pollStep = 'thanks'; pollRender();
+  } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
+}
+function pollToRequest() {
+  logEvent('poll_to_request', 'category', pvCat, {market: pvMarketName()});
+  closePolls(); if(pvCat !== currentCategoryId) switchCategory(pvCat);
+  postClick('hunt', 'poll');
+  setTimeout(function() { var s = document.getElementById('huntSearch'); if(s && pollLastText) { s.value = pollLastText.slice(0, 60); s.dispatchEvent(new Event('input', {bubbles: true})); } }, 750);
+}
+
+// ============ POLLS PAGE + TICKER (polls-page-v1) ============
+var pvCat = null;
+function pvMarketName() { var c = allCategories.find(function(x) { return x.id === pvCat; }); return c ? c.name : ''; }
+function openPolls(cat) {
+  var open = allCategories.filter(function(c) { return c.is_active; });
+  pvCat = cat || currentCategoryId || (open[0] && open[0].id);
+  document.getElementById('pollsModal').style.display = 'flex';
+  pvRender();
+  logEvent('polls_open', 'category', pvCat, {market: pvMarketName()});
+}
+function closePolls() { document.getElementById('pollsModal').style.display = 'none'; }
+function pvRender() {
+  var open = allCategories.filter(function(c) { return c.is_active; });
+  document.getElementById('pvTabs').innerHTML = open.map(function(c) {
+    return '<button type="button" class="pv-tab' + (c.id === pvCat ? ' on' : '') + '" onclick="pvCat=' + c.id + ';pvRender()">' + esc(c.name) + '</button>';
+  }).join('');
+  document.getElementById('mostWanted').hidden = true;
+  document.getElementById('pollCard').hidden = true;
+  pollLoad();
+  renderVoteMarkets();
+}
+function pvShare() {
+  var link = location.origin + location.pathname + '?polls';
+  logEvent('polls_share', null, null, {});
+  window.open('https://wa.me/?text=' + encodeURIComponent('📊 شارك معرفتك بالسوق وصوّت: شو الناس بتدوّر عليه، وكم بتسوى القطع؟ ' + link));
+}
+async function tickerLoad() {
+  var row = document.getElementById('pvRow'), el = document.getElementById('pvTick'); if(!row || !el) return;
+  var items = [];
+  try { var res = await db.rpc('get_poll_ticker'); items = (res && !res.error && res.data) || []; } catch(e) {}
+  var parts = items.map(function(x) {
+    if(x.t === 'wanted') return '🔥 الأكثر طلباً ب' + esc(x.market) + ': <b>' + esc(x.label) + '</b>';
+    if(x.t === 'price') return '💬 رأي الزوار: ' + esc(x.label) + ' مستعمل <b>بين ' + (+x.low) + ' و ' + (+x.high) + ' دينار</b>';
+    if(x.t === 'choice') return '📊 <b>' + (+x.pct) + '%</b> بدّورو على ' + esc(x.label);
+    return '';
+  }).filter(Boolean);
+  if(parts.length) { el.innerHTML = '<span class="pv-tick-in">' + parts.map(function(s) { return '<span>' + s + '</span>'; }).join('·') + '</span>'; el.hidden = false; row.classList.remove('solo'); }
+  else { el.hidden = true; row.classList.add('solo'); }
+}
+function pvCapture() {
+  try { if(new URLSearchParams(location.search).has('polls')) { lsSet('wz_seen', '1'); setTimeout(function() { openPolls(); }, 900); } } catch(e) {}
 }
 
 async function rwApplyAfterCreate(kind, id, price) {
@@ -3573,6 +3781,7 @@ rwCaptureRef();
 initRewards();
 bdCapture();
 bbCapture();
+pvCapture();
 fnInit();
 
 loadCategories();
@@ -3813,6 +4022,7 @@ wake();
       '<button class="wz-b wz-y" type="button" data-c="price" aria-expanded="false"><i>🚚</i><div><b>عندي قطعة بدي أبيعها</b><span>انشر عرضك بسعر الكاش</span></div></button>'+
       '<button class="wz-b wz-p" type="button" data-c="trade" aria-expanded="false"><i>🔄</i><div><b>بدي أبدّل</b><span>قطعة بقطعة، والفرقية إذا في</span></div></button>'+
       '<button class="wz-b wz-n" type="button" data-c=""><i>👀</i><div><b>بس بتفرّج</b><span>شوف الطلبات والعروض</span></div></button>'+
+      '<button class="wz-b wz-v" type="button" data-c="polls"><i>📊</i><div><b>شارك معرفتك بالسوق وصوّت</b><span>شو الناس بتدوّر عليه، وكم بتسوى القطع</span></div></button>'+
       '<div class="wz-f">'+(isLoggedIn()?'<span></span>':'<button type="button" data-login>عندي حساب؟ دخول</button>')+'<a href="how-it-works.html">كيف يشتغل الموقع؟ ←</a></div>'+
       '</div>';
     document.body.appendChild(ov);
@@ -3820,6 +4030,7 @@ wake();
       if(e.target===ov){ close(null); return; }
       var b=e.target.closest('[data-c]');
       if(b){ var c=b.getAttribute('data-c'); if(!c){ close(null); return; }
+        if(c==='polls'){ close(null,true); logEvent('wizard_choice',null,null,{choice:'polls'}); setTimeout(function(){ openPolls(); }, 300); return; } // polls-page-v1
         if(c==='build'){ close(null,true); logEvent('wizard_choice',null,null,{choice:'build'}); Promise.resolve(openBoard()).then(function(){ bbNewForm(); }); return; } // bb-place-v1
         togglePanel(b,c); return; }
       if(e.target.closest('[data-login]')){ mark(); logEvent('wizard_choice',null,null,{choice:'login'}); ov.remove(); ov=null; document.removeEventListener('keydown',onKey); openAuth('login'); }
