@@ -93,6 +93,12 @@ select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;bac
 .pv-h{font-size:16px;color:#29f0ff;margin:18px 0 8px}
 #pvMarkets .market-pill{margin:0 4px 6px 0}
 .wz-v,.wz-v b{color:#ffe14d}
+.posted > *:not(h2):not(.msg){display:none!important}
+.posted .msg{font-size:15px}
+.done-h{font-size:22px;font-weight:900;color:#5dff8f;margin:4px 0 10px}
+.done-row{display:flex;gap:8px;margin:0 0 12px}.done-row button{flex:1;font:inherit;font-weight:900;font-size:15px;padding:11px 8px;border:0;cursor:pointer;box-shadow:3px 3px 0 #000}
+.done-see{background:#29f0ff;color:#0d0518}.done-new{background:#24123f;color:#f3e9ff;box-shadow:inset 0 0 0 2px #5b3a8c,3px 3px 0 #000!important}
+.row-flash{animation:rowfl 1.6s ease 2}@keyframes rowfl{50%{box-shadow:inset 0 0 0 3px #5dff8f}}
 .city-tag{font-size:11px;color:#29f0ff;white-space:nowrap}
 #tlBar{position:fixed;left:10px;right:10px;bottom:10px;z-index:90;display:none;align-items:center;gap:10px;padding:10px 12px;background:#0f2d3a;box-shadow:inset 0 0 0 3px #29f0ff,4px 4px 0 #ff2e88;transform:translateY(140%);transition:transform .35s ease}
 #tlBar.on{transform:none}
@@ -713,7 +719,7 @@ var DEFAULT_GPU_SCHEMA = [
   {key:'vram_gb', label:'الذاكرة', type:'number', unit:'GB', match:'min'}
 ];
 var LOCK_FROM_MODEL = ['ram_type', 'form_factor', 'form', 'interface', 'socket', 'cores', 'manufacturer']; // cpu-market-v1: a chosen model fills these itself
-var ALWAYS_ACTIVE_FACETS = ['stick_count', 'health', 'form', 'form_factor', 'capacity_gb', 'interface', 'ram_type'];
+var ALWAYS_ACTIVE_FACETS = ['stick_count', 'health', 'form', 'form_factor', 'capacity_gb', 'interface', 'ram_type', 'board_maker']; // board-maker-v1: the card maker stays free after picking a model
 
 // ============ OWNERSHIP HELPERS ============
 function myPosts() {
@@ -2039,7 +2045,7 @@ if(insertErr) { toast('⚠️ ' + errAr(insertErr), 'err'); return; }
 saveMyPost('price', priceId);
 resetTrade('price');
 
-var msg = '✅ عرضكم نزل.';
+var msg = '<div class="done-h">✅ عرضكم نزل!</div>';
 msg += await rwApplyAfterCreate('price', priceId, cash);
 msg += await cityApplyAfterCreate('price', priceId);
 rwLogHuntLeads();
@@ -2065,6 +2071,7 @@ msg += ' <a class="btn share" onclick="logEvent(\'share_market\', null, null, {m
 msg += ' <button class="btn share" style="background:#4d1d1d;color:#ffa8a8;border-color:#6b2a2a;" onclick="cancelPrice(' + priceId + ')">❌ احذف العرض</button>';
 msg += accountNudge();
 document.getElementById('priceMsg').innerHTML = msg;
+postDone('price', priceId);
 loadFeeds();
 } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
 }
@@ -2119,7 +2126,7 @@ saveMyPost('hunt', huntId);
 resetTrade('hunt');
 
 var code = 'CM-' + Math.floor(1000 + Math.random() * 9000);
-var msg = '✅ طلبكم انعرض.';
+var msg = '<div class="done-h">✅ طلبكم نزل!</div>';
 msg += await rwApplyAfterCreate('hunt', huntId, budget);
 msg += await cityApplyAfterCreate('hunt', huntId);
 
@@ -2141,6 +2148,7 @@ msg += ' <a class="btn share" onclick="logEvent(\'share_market\', null, null, {m
 msg += ' <button class="btn share" style="background:#4d1d1d;color:#ffa8a8;border-color:#6b2a2a;" onclick="cancelHunt(' + huntId + ')">❌ احذف الطلب</button>';
 msg += accountNudge();
 document.getElementById('huntMsg').innerHTML = msg;
+postDone('hunt', huntId);
 loadFeeds();
 } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
 }
@@ -2203,6 +2211,42 @@ function rwUpdateAmt(kind) {
   var price = +val(kind === 'price' ? 'cashPrice' : 'huntPrice');
   var pct = rwPick[kind];
   el.textContent = pct ? (price ? '= ' + rwAmount(price, pct) + ' دينار' : 'اكتبوا السعر لنحسبها') : '';
+}
+
+// ============ AFTER POSTING (post-done-v1) ============
+// the form folds away; a clear «✅ نزل!» with «👀 شوفه» and «➕ أضف ثاني» (Dec 11: a seller re-tapped «ارسال» on the empty form)
+function postDone(kind, id) {
+  var card = document.getElementById(kind === 'price' ? 'priceFormCard' : 'huntFormCard');
+  var box = document.getElementById(kind === 'price' ? 'priceMsg' : 'huntMsg');
+  if(!card || !box) return;
+  var h = box.querySelector('.done-h');
+  var row = document.createElement('div'); row.className = 'done-row';
+  row.innerHTML = '<button type="button" class="done-see" onclick="postSee(\'' + kind + '\',' + (+id) + ')">👀 ' + (kind === 'price' ? 'شوفوا عرضكم' : 'شوفوا طلبكم') + '</button>' +
+    '<button type="button" class="done-new" onclick="postAgain(\'' + kind + '\')">➕ ' + (kind === 'price' ? 'ضيفوا عرض ثاني' : 'ضيفوا طلب ثاني') + '</button>';
+  if(h) h.insertAdjacentElement('afterend', row); else box.insertBefore(row, box.firstChild);
+  card.classList.add('posted');
+  setTimeout(function() { try { card.scrollIntoView({behavior: 'smooth', block: 'start'}); } catch(e) {} }, 100);
+}
+function postSee(kind, id) {
+  logEvent('post_see', kind, id, {});
+  var el = document.getElementById('row-' + kind + '-' + id);
+  if(!el) { setTimeout(function() { postSee2(kind, id); }, 900); return; }
+  postSee2(kind, id);
+}
+function postSee2(kind, id) {
+  var el = document.getElementById('row-' + kind + '-' + id); if(!el) return;
+  el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.classList.remove('row-flash'); void el.offsetWidth; el.classList.add('row-flash');
+}
+function postAgain(kind) {
+  logEvent('post_again', kind, null, {});
+  var card = document.getElementById(kind === 'price' ? 'priceFormCard' : 'huntFormCard');
+  var box = document.getElementById(kind === 'price' ? 'priceMsg' : 'huntMsg');
+  if(box) box.innerHTML = ''; if(card) card.classList.remove('posted');
+  // a fresh form for the next item; city and WhatsApp stay
+  if(kind === 'price') { priceSelectedModelId = null; ['priceSearch', 'cashPrice', 'tradePrice'].forEach(function(i) { var e = document.getElementById(i); if(e) e.value = ''; }); }
+  else { huntSelectedModelId = null; ['huntSearch', 'huntPrice'].forEach(function(i) { var e = document.getElementById(i); if(e) e.value = ''; }); }
+  try { renderFacets(kind); } catch(e) {}
+  postClick(kind, 'again');
 }
 
 // ============ CITY (city-v1) ============
