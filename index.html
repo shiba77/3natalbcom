@@ -102,6 +102,16 @@ select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;bac
 .need-dir{box-shadow:0 0 0 3px #ff6b8a;padding:4px}
 .need-dir::after{content:'👆 مين بيدفع الفرق؟';display:block;color:#ff6b8a;font-size:13px;font-weight:800;margin-top:4px}
 .x-mkt{margin-bottom:8px}
+.sw-line{display:block;width:100%;margin:-8px 0 16px;padding:9px 12px;font:inherit;font-size:14px;font-weight:800;text-align:right;border:0;cursor:pointer;background:#122a1d;color:#5dff8f;box-shadow:inset 0 0 0 2px #5dff8f}
+.sw-line b{color:#ffe14d}
+.sw-post{display:flex;gap:8px;margin:0 0 12px}.sw-pb{flex:1;font:inherit;font-weight:900;font-size:14px;padding:10px 6px;border:0;cursor:pointer;background:#ff2e88;color:#fff;box-shadow:3px 3px 0 #000}.sw-pb.s{background:#1f7a46}
+.sw-row{padding:12px 0;border-top:2px dotted #3a1f63;font-size:14px;line-height:1.7}.sw-row:first-child{border-top:0}
+.sw-row .t{font-size:15px}.sw-row b{color:#ffe14d;direction:ltr;unicode-bidi:isolate}
+.sw-row .i{color:#5dff8f}.sw-row .m{font-size:12px;color:#a796cc}
+.sw-x{display:inline-block;font-size:11px;font-weight:800;padding:1px 6px;margin-inline-start:6px;background:#5dff8f;color:#0d0518}
+.sw-acts{display:flex;gap:8px;margin-top:6px}.sw-acts button{flex:1;font:inherit;font-size:13px;font-weight:800;padding:8px 6px;border:0;cursor:pointer;box-shadow:2px 2px 0 #000}
+.sw-of{background:#5b2a7a;color:#fff}.sw-see{background:#24123f;color:#f3e9ff}
+.sw-empty{color:#a796cc;font-size:14px;padding:14px 0;text-align:center}
 .x-box{margin:0 0 22px;padding:12px 14px;background:#122a1d;box-shadow:inset 0 0 0 3px #5dff8f,4px 4px 0 #ff2e88}
 .x-box h3{margin:0 0 4px;font-size:16px;color:#5dff8f}
 .x-row{padding:10px 0;border-top:1px dotted #2f6b48;font-size:14px;line-height:1.7}.x-row:first-of-type{border-top:0}
@@ -462,6 +472,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 
 <div class="market-strip" id="marketStrip"></div>
 <div class="pv-row solo" id="pvRow"><div class="pv-tick" id="pvTick" hidden onclick="openPolls()" role="button" aria-label="نتائج التصويت"></div><button type="button" class="pv-btn" onclick="openPolls()">📊 شارك معرفتك بالسوق وصوّت</button></div><!-- polls-page-v1 -->
+<button type="button" class="sw-line" id="swLine" hidden onclick="openSwaps(currentCategoryId,'line')"></button><!-- swaps-page-v1 -->
 
 <div class="feed-section">
   <h2>🟢 العروض</h2>
@@ -657,6 +668,18 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <h3 id="boardTitle">🧩 سوق التجميعات</h3>
 <div id="boardBody"></div>
 <button class="btn share" onclick="closeBoard()">إغلاق</button>
+</div>
+</div>
+
+<div class="modal-overlay" id="swapsModal"><!-- swaps-page-v1 -->
+<div class="modal-box">
+<h3>🔄 سوق البدل</h3>
+<p class="bd-mini" style="margin:0 0 10px">كل البدلات على الموقع: من نفس السوق ومن أسواق ثانية. لاقوا اللي بدّه اللي معكم، أو اللي معه اللي بدكم إياه.</p>
+<div class="sw-post"><button type="button" class="sw-pb" onclick="swPost('hunt')">📢 بدّي أبدّل قطعتي</button><button type="button" class="sw-pb s" onclick="swPost('price')">🚚 بعرض قطعتي للبدل</button></div>
+<div class="pv-tabs" id="swTabs"></div>
+<div id="swBody"></div>
+<button class="btn green" onclick="swShare()">💬 شاركوا سوق البدل</button>
+<button class="btn share" onclick="closeSwaps()">إغلاق</button>
 </div>
 </div>
 
@@ -1857,6 +1880,7 @@ await rwLoadRewards();
 await cityLoad();
 tickerLoad();
 xTradesLoad(currentCategoryId);
+swLineLoad(currentCategoryId);
 renderFilters('price');
 renderFilters('hunt');
 renderFeed('price');
@@ -2299,6 +2323,84 @@ function xOpen(cat, kind, id) {
     if(el) { el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.classList.remove('row-flash'); void el.offsetWidth; el.classList.add('row-flash'); return; }
     if(++tries < 25) setTimeout(look, 250);
   })();
+}
+
+// ============ SWAPS PAGE (swaps-page-v1) ============
+var swCat = 0, swRows = {};
+function openSwaps(cat, from) {
+  swCat = cat || 0;
+  document.getElementById('swapsModal').style.display = 'flex';
+  swRender();
+  logEvent('swaps_open', 'category', swCat || null, {from: from || ''});
+}
+function closeSwaps() { document.getElementById('swapsModal').style.display = 'none'; }
+function swRender() {
+  var open = allCategories.filter(function(c) { return c.is_active; });
+  document.getElementById('swTabs').innerHTML = '<button type="button" class="pv-tab' + (!swCat ? ' on' : '') + '" onclick="swCat=0;swRender()">الكل</button>' +
+    open.map(function(c) { return '<button type="button" class="pv-tab' + (c.id === swCat ? ' on' : '') + '" onclick="swCat=' + c.id + ';swRender()">' + esc(c.name) + '</button>'; }).join('');
+  swLoad();
+}
+function swDelta(d) { d = +d || 0; return d > 0 ? 'بدّه منك ' + d + ' فرق' : (d < 0 ? 'بيدفعلك ' + (-d) + ' فرق' : 'راس براس'); }
+async function swLoad() {
+  var body = document.getElementById('swBody'), cat = swCat;
+  body.innerHTML = '<div class="sw-empty">جاري التحميل…</div>';
+  var rows = [];
+  try { var r = await db.rpc('get_swaps', {p_category_id: cat || null}); rows = (r && !r.error && r.data) || []; } catch(e) {}
+  if(cat !== swCat) return;
+  if(!rows.length) { body.innerHTML = '<div class="sw-empty">ما في بدلات هون لسا. كونوا أول واحد 👆</div>'; return; }
+  body.innerHTML = rows.map(function(x) {
+    swRows[x.kind + '_' + x.post_id] = x;
+    var mine = !!(feedRows[(x.kind === 'hunt' ? 'hunt' : 'price') + '_' + x.post_id] || {}).is_mine;
+    var head = x.kind === 'hunt' ? '📢 بدّه <b>' + esc(x.post_label) + '</b>' : '🚚 بيبيع <b>' + esc(x.post_label) + '</b>';
+    var item = x.item_label
+      ? '<div class="i">🔄 ' + (x.kind === 'hunt' ? 'عارض عليه: ' : 'بيقبل بدل بـ: ') + '<b>' + esc(x.item_label) + '</b>' + (x.is_cross && x.item_market ? ' <span class="m">(' + esc(x.item_market) + ')</span>' : '') + '</div>'
+      : '<div class="i">🔄 مفتوح للبدل</div>';
+    var meta = esc(x.post_market) + (x.is_cross ? '<span class="sw-x">🔀 بين سوقين</span>' : '') + ' · ' + swDelta(x.cash_delta) + (x.city ? ' · 📍 ' + esc(x.city) : '') + ' · ' + timeAgo(x.created_at);
+    return '<div class="sw-row"><div class="t">' + head + '</div>' + item + '<div class="m">' + meta + '</div><div class="sw-acts">' +
+      (mine ? '' : '<button type="button" class="sw-of" onclick="swOffer(\'' + x.kind + '\',' + (+x.post_id) + ')">🔄 قدّم بدل</button>') +
+      '<button type="button" class="sw-see" onclick="closeSwaps();xOpen(' + (+x.post_category_id) + ',\'' + x.kind + '\',' + (+x.post_id) + ')">👀 شوف المنشور</button></div></div>';
+  }).join('');
+}
+async function swOffer(kind, id) {
+  var x = swRows[kind + '_' + id]; if(!x) return;
+  var key = kind + '_' + id;
+  if(!feedRows[key]) feedRows[key] = {id: id, custom_model_name: x.post_label, trade_intent: {accepted: true}};
+  closeSwaps();
+  openOfferModal(kind, id);
+  // the offerer gives what the post wants: a request wants its own item; an offer wants the swap item
+  var give = kind === 'hunt' ? x.post_category_id : (x.item_category_id || x.post_category_id);
+  if(give && give !== currentCategoryId) {
+    var sel = document.getElementById('offerTradeMkt');
+    if(sel) { sel.value = String(give); await xMktChange('offer'); }
+  }
+  logEvent('swaps_offer_open', kind, id, {cross: x.is_cross ? 1 : 0});
+}
+function swPost(kind) {
+  closeSwaps();
+  if(swCat && swCat !== currentCategoryId) switchCategory(swCat);
+  setTimeout(function() {
+    var on = document.getElementById(kind + 'TradeOn');
+    if(on && !on.checked) { on.checked = true; toggleTrade(kind); }
+    postClick(kind, 'swaps');
+  }, swCat && swCat !== currentCategoryId ? 900 : 50);
+  logEvent('swaps_post', null, null, {kind: kind, cat: swCat || null});
+}
+function swShare() {
+  logEvent('swaps_share', null, null, {});
+  window.open('https://wa.me/?text=' + encodeURIComponent('🔄 سوق البدل على عنّا طلبكم: بدّل قطعتك بقطعة ثانية، من نفس السوق أو من سوق ثاني: ' + location.origin + location.pathname + '?swaps'));
+}
+async function swLineLoad(cat) {
+  var el = document.getElementById('swLine'); if(!el) return;
+  try {
+    var r = await db.rpc('get_swaps', {p_category_id: cat});
+    var n = ((r && !r.error && r.data) || []).length;
+    if(cat !== currentCategoryId || !n) { el.hidden = true; return; }
+    el.innerHTML = '🔄 في <b>' + (n >= 60 ? '60+' : n) + '</b> ' + (n === 1 ? 'بدل بيخصّ' : 'بدلات بتخصّ') + ' سوق ' + esc(marketName()) + '، شوفوها ←';
+    el.hidden = false;
+  } catch(e) { el.hidden = true; }
+}
+function swCapture() {
+  try { if(new URLSearchParams(location.search).has('swaps')) { lsSet('wz_seen', '1'); setTimeout(function() { openSwaps(0, 'link'); }, 900); } } catch(e) {}
 }
 
 // ============ FORM HINTS (form-hints-v1) ============
@@ -3940,6 +4042,7 @@ initRewards();
 bdCapture();
 bbCapture();
 pvCapture();
+swCapture();
 fnInit();
 
 loadCategories();
@@ -4178,7 +4281,7 @@ wake();
       '<button class="wz-b wz-g" type="button" data-c="hunt" aria-expanded="false" style="padding:15px 13px;box-shadow:inset 0 0 0 3px #4dffa0,4px 4px 0 #ff2e88"><i>📢</i><div><b>بدور على قطعة؟ اطلبها</b><span>انشر طلبك وميزانيتك، واللي عنده بيرد عليك</span></div></button>'+
       '<button class="wz-b wz-c" type="button" data-c="build"><i>🧩</i><div><b>بدي جهاز كامل</b><span>حط ميزانيتك واستقبل عروض</span></div></button>'+
       '<button class="wz-b wz-y" type="button" data-c="price" aria-expanded="false"><i>🚚</i><div><b>عندي قطعة بدي أبيعها</b><span>انشر عرضك بسعر الكاش</span></div></button>'+
-      '<button class="wz-b wz-p" type="button" data-c="trade" aria-expanded="false"><i>🔄</i><div><b>بدي أبدّل</b><span>قطعة بقطعة، والفرقية إذا في</span></div></button>'+
+      '<button class="wz-b wz-p" type="button" data-c="trade" aria-expanded="false"><i>🔄</i><div><b>بدي أبدّل</b><span>شوف كل البدلات، من نفس السوق ومن أسواق ثانية</span></div></button>'+
       '<button class="wz-b wz-n" type="button" data-c=""><i>👀</i><div><b>بس بتفرّج</b><span>شوف الطلبات والعروض</span></div></button>'+
       '<button class="wz-b wz-v" type="button" data-c="polls"><i>📊</i><div><b>شارك معرفتك بالسوق وصوّت</b><span>شو الناس بتدوّر عليه، وكم بتسوى القطع</span></div></button>'+
       '<div class="wz-f">'+(isLoggedIn()?'<span></span>':'<button type="button" data-login>عندي حساب؟ دخول</button>')+'<a href="how-it-works.html">كيف يشتغل الموقع؟ ←</a></div>'+
@@ -4188,6 +4291,7 @@ wake();
       if(e.target===ov){ close(null); return; }
       var b=e.target.closest('[data-c]');
       if(b){ var c=b.getAttribute('data-c'); if(!c){ close(null); return; }
+        if(c==='trade'){ close(null,true); logEvent('wizard_choice',null,null,{choice:'trade'}); setTimeout(function(){ openSwaps(currentCategoryId,'welcome'); }, 300); return; } // swaps-page-v1
         if(c==='polls'){ close(null,true); logEvent('wizard_choice',null,null,{choice:'polls'}); setTimeout(function(){ openPolls(); }, 300); return; } // polls-page-v1
         if(c==='build'){ close(null,true); logEvent('wizard_choice',null,null,{choice:'build'}); Promise.resolve(openBoard()).then(function(){ bbNewForm(); }); return; } // bb-place-v1
         togglePanel(b,c); return; }
