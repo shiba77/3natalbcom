@@ -101,6 +101,12 @@ select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;bac
 .need{box-shadow:0 0 0 3px #ff6b8a!important}
 .need-dir{box-shadow:0 0 0 3px #ff6b8a;padding:4px}
 .need-dir::after{content:'👆 مين بيدفع الفرق؟';display:block;color:#ff6b8a;font-size:13px;font-weight:800;margin-top:4px}
+.x-mkt{margin-bottom:8px}
+.x-box{margin:0 0 22px;padding:12px 14px;background:#122a1d;box-shadow:inset 0 0 0 3px #5dff8f,4px 4px 0 #ff2e88}
+.x-box h3{margin:0 0 4px;font-size:16px;color:#5dff8f}
+.x-row{padding:10px 0;border-top:1px dotted #2f6b48;font-size:14px;line-height:1.7}.x-row:first-of-type{border-top:0}
+.x-row b{color:#ffe14d}.x-row .x-m{font-size:12px;color:#a796cc}
+.x-row button{font:inherit;font-size:13px;font-weight:800;margin-top:6px;padding:7px 10px;border:0;cursor:pointer;background:#1f7a46;color:#fff;box-shadow:2px 2px 0 #000}
 .row-flash{animation:rowfl 1.6s ease 2}@keyframes rowfl{50%{box-shadow:inset 0 0 0 3px #5dff8f}}
 .city-tag{font-size:11px;color:#29f0ff;white-space:nowrap}
 #tlBar{position:fixed;left:10px;right:10px;bottom:10px;z-index:90;display:none;align-items:center;gap:10px;padding:10px 12px;background:#0f2d3a;box-shadow:inset 0 0 0 3px #29f0ff,4px 4px 0 #ff2e88;transform:translateY(140%);transition:transform .35s ease}
@@ -469,6 +475,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
   <div class="feed-filters" id="huntFilters"></div>
   <div id="huntFeed"></div>
 </div>
+<div class="x-box" id="xTrades" hidden></div><!-- cross-trade-v1 -->
 <div class="card" id="huntFormCard">
 <h2>📢 طلباتكم؟</h2>
 <div class="search-wrapper" id="huntSearchWrapper">
@@ -487,12 +494,13 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <div class="trade-nudge" id="huntTradeNudge" style="display:none">💡 لتتابعوا عروض البدل على منشوراتكم من أي جهاز، سجّلوا حساب بسيط.<button type="button" class="trade-nudge-btn" onclick="openAuth('register')">تسجيل سريع</button></div>
 <div class="trade-help" id="huntTradeHelp" style="display:none">بتقدروا تبدلوا بموديل ثاني: اختاروه أو اكتبوا مواصفاته.<br>الفرقية هي المبلغ اللي بيندفع فوق البدل، وحددوا مين بيدفعه.</div>
 <div id="huntTradeFields" style="display:none">
+<label>من أي سوق؟</label><select id="huntTradeMkt" class="x-mkt" onchange="xMktChange('hunt')"></select><!-- cross-trade-v1 -->
 <label>اختاروا اللي عندكم للبدل</label>
 <div class="search-wrapper"><input id="huntTradeSearch" type="text" placeholder="ابحث عن الموديل اللي عندكم…" autocomplete="off"><div class="suggestions" id="huntTradeSug"></div></div>
-<label>أو اكتبوا المواصفات</label>
-<input id="huntTradeNotes" type="text" maxlength="100" placeholder="مثال: 8GB DDR4">
+<label>ما لقيتوها بالقائمة؟ اكتبوا الموديل والمواصفات</label>
+<input id="huntTradeNotes" type="text" maxlength="100" placeholder="الموديل والمواصفات"><!-- swap-same-market-v1 -->
 <label>الفرقية (اختياري)</label>
-<input id="huntTradeAmt" type="number" min="0" max="100000" placeholder="220">
+<input id="huntTradeAmt" type="number" min="0" max="100000" placeholder="مثلاً 50">
 <div class="trade-dir" id="huntTradeDir">
 <label><input type="radio" name="huntTradeDirR" value="in"> بتدفعلي</label>
 <label><input type="radio" name="huntTradeDirR" value="out"> بدفعلك</label>
@@ -524,12 +532,13 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <div class="trade-nudge" id="priceTradeNudge" style="display:none">💡 لتتابعوا عروض البدل على منشوراتكم من أي جهاز، سجّلوا حساب بسيط.<button type="button" class="trade-nudge-btn" onclick="openAuth('register')">تسجيل سريع</button></div>
 <div class="trade-help" id="priceTradeHelp" style="display:none">بتقدروا تبدلوا بموديل ثاني: اختاروه أو اكتبوا مواصفاته.<br>الفرقية هي المبلغ اللي بيندفع فوق البدل، وحددوا مين بيدفعه.</div>
 <div id="priceTradeFields" style="display:none">
+<label>من أي سوق؟</label><select id="priceTradeMkt" class="x-mkt" onchange="xMktChange('price')"></select><!-- cross-trade-v1 -->
 <label>اختاروا البدل المطلوب</label>
 <div class="search-wrapper"><input id="priceTradeSearch" type="text" placeholder="ابحث عن الموديل اللي بدكم إياه…" autocomplete="off"><div class="suggestions" id="priceTradeSug"></div></div>
-<label>أو اكتبوا المواصفات</label>
-<input id="priceTradeNotes" type="text" maxlength="100" placeholder="مثال: 16GB أو أعلى">
+<label>ما لقيتوها بالقائمة؟ اكتبوا الموديل والمواصفات</label>
+<input id="priceTradeNotes" type="text" maxlength="100" placeholder="مثلاً 16GB أو أعلى">
 <label>الفرقية (اختياري)</label>
-<input id="priceTradeAmt" type="number" min="0" max="100000" placeholder="220">
+<input id="priceTradeAmt" type="number" min="0" max="100000" placeholder="مثلاً 50">
 <div class="trade-dir" id="priceTradeDir">
 <label><input type="radio" name="priceTradeDirR" value="in"> بتدفعلي</label>
 <label><input type="radio" name="priceTradeDirR" value="out"> بدفعلك</label>
@@ -556,12 +565,13 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <div class="modal-box">
 <h3>🔄 قدّم عرض بدل</h3>
 <p id="offerTargetLabel" style="color:#d4a8ff;"></p>
+<label>من أي سوق؟</label><select id="offerTradeMkt" class="x-mkt" onchange="xMktChange('offer')"></select><!-- cross-trade-v1 -->
 <label>اللي عندك للبدل</label>
 <div class="search-wrapper"><input id="offerSearch" type="text" placeholder="ابحث عن الموديل…" autocomplete="off"><div class="suggestions" id="offerSug"></div></div>
-<label>أو اكتبوا المواصفات</label>
-<input id="offerNotes" type="text" maxlength="100" placeholder="مثال: 8GB DDR4">
+<label>ما لقيتوها بالقائمة؟ اكتبوا الموديل والمواصفات</label>
+<input id="offerNotes" type="text" maxlength="100" placeholder="الموديل والمواصفات">
 <label>الفرقية (اختياري)</label>
-<input id="offerAmt" type="number" min="0" max="100000" placeholder="220">
+<input id="offerAmt" type="number" min="0" max="100000" placeholder="مثلاً 50">
 <div class="trade-dir">
 <label><input type="radio" name="offerDirR" value="in"> بتدفعلي</label>
 <label><input type="radio" name="offerDirR" value="out"> بدفعلك</label>
@@ -1846,6 +1856,7 @@ feedData.hunt = [];
 await rwLoadRewards();
 await cityLoad();
 tickerLoad();
+xTradesLoad(currentCategoryId);
 renderFilters('price');
 renderFilters('hunt');
 renderFeed('price');
@@ -2223,6 +2234,71 @@ function rwUpdateAmt(kind) {
   var price = +val(kind === 'price' ? 'cashPrice' : 'huntPrice');
   var pct = rwPick[kind];
   el.textContent = pct ? (price ? '= ' + rwAmount(price, pct) + ' دينار' : 'اكتبوا السعر لنحسبها') : '';
+}
+
+// ============ CROSS-MARKET SWAPS (cross-trade-v1) ============
+var xCat = {hunt: null, price: null, offer: null}, xModels = {}, xLabels = {};
+function xMktName(id) { var c = allCategories.find(function(x) { return x.id === id; }); return c ? c.name : ''; }
+function xForeign(p) { return xCat[p] && xCat[p] !== currentCategoryId; }
+function xMktFill(p, reset) {
+  var sel = document.getElementById(p + 'TradeMkt'); if(!sel) return;
+  if(reset) xCat[p] = null;
+  var open = allCategories.filter(function(c) { return c.is_active; });
+  var cur = currentCategoryId;
+  sel.innerHTML = open.map(function(c) {
+    return '<option value="' + c.id + '"' + ((xCat[p] || cur) === c.id ? ' selected' : '') + '>' + esc(c.name) + (c.id === cur ? ' (نفس السوق)' : '') + '</option>';
+  }).join('');
+}
+async function xMktChange(p) {
+  var sel = document.getElementById(p + 'TradeMkt'); var id = +sel.value;
+  xCat[p] = id === currentCategoryId ? null : id;
+  var s = document.getElementById(p === 'offer' ? 'offerSearch' : p + 'TradeSearch'); if(s) s.value = '';
+  if(p === 'offer') offerModelId = null; else tradeModelId[p] = null;
+  if(xCat[p] && !xModels[id]) {
+    try { var r = await db.from('models').select('*').eq('category_id', id).order('manufacturer').order('model'); xModels[id] = (r && r.data) || []; } catch(e) { xModels[id] = []; }
+  }
+  logEvent('cross_market_pick', 'form', null, {form: p, cat: id});
+}
+function xPool(p) { return xForeign(p) ? (xModels[xCat[p]] || []) : (window.models || []); }
+function xLabel(p, m) { return xForeign(p) ? [m.manufacturer, m.model, m.variant].filter(Boolean).join(' ') : rawLabelOf(m); }
+async function xEnsureLabels(ids) {
+  var miss = (ids || []).filter(function(id) { return id && !getModelById(id) && !xLabels[id]; });
+  if(!miss.length) return;
+  try { var r = await db.rpc('get_model_labels', {p_ids: miss}); ((r && r.data) || []).forEach(function(x) { xLabels[x.id] = x; }); } catch(e) {}
+}
+function xItemLabel(id) {
+  var m = getModelById(id); if(m) return rawLabelOf(m);
+  var x = xLabels[id]; return x ? x.label + ' (' + x.market + ')' : 'قطعة';
+}
+// «🔄 بدّل اللي معك بقطع من هالسوق»: swaps in other markets that involve this market
+async function xTradesLoad(cat) {
+  xMktFill('hunt'); xMktFill('price');
+  var el = document.getElementById('xTrades'); if(!el) return;
+  try {
+    var r = await db.rpc('get_cross_trades', {p_category_id: cat});
+    var rows = (r && !r.error && r.data) || [];
+    if(cat !== currentCategoryId || !rows.length) { el.hidden = true; return; }
+    var dl = function(d) { d = +d || 0; return d > 0 ? 'بدّه منك ' + d + ' فرق' : (d < 0 ? 'بيدفعلك ' + (-d) + ' فرق' : 'راس براس'); };
+    el.innerHTML = '<h3>🔄 بدّل اللي معك بقطع من هالسوق</h3><p class="bd-mini" style="margin:0 0 6px">ناس بأسواق ثانية عارضين أو طالبين قطع من سوق ' + esc(xMktName(cat)) + ' بالبدل.</p>' +
+      rows.slice(0, 6).map(function(x) {
+        var line = x.kind === 'hunt'
+          ? 'حدا بدّه <b>' + esc(x.post_label) + '</b> وعارض عليه <b>' + esc(x.item_label) + '</b>'
+          : 'حدا بيبيع <b>' + esc(x.post_label) + '</b> وبيقبل بدل بـ <b>' + esc(x.item_label) + '</b>';
+        return '<div class="x-row">' + line + '<div class="x-m">' + esc(x.post_market) + ' · ' + dl(x.cash_delta) + (x.city ? ' · 📍 ' + esc(x.city) : '') + '</div>' +
+          '<button type="button" onclick="xOpen(' + (+x.post_category_id) + ',\'' + (x.kind === 'hunt' ? 'hunt' : 'price') + '\',' + (+x.post_id) + ')">👀 ' + (x.kind === 'hunt' ? 'شوف الطلب' : 'شوف العرض') + '</button></div>';
+      }).join('');
+    el.hidden = false;
+  } catch(e) { el.hidden = true; }
+}
+function xOpen(cat, kind, id) {
+  logEvent('cross_trade_open', kind, id, {from: currentCategoryId, to: cat});
+  if(cat !== currentCategoryId) switchCategory(cat);
+  var tries = 0;
+  (function look() {
+    var el = document.getElementById('row-' + kind + '-' + id);
+    if(el) { el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.classList.remove('row-flash'); void el.offsetWidth; el.classList.add('row-flash'); return; }
+    if(++tries < 25) setTimeout(look, 250);
+  })();
 }
 
 // ============ FORM HINTS (form-hints-v1) ============
@@ -3508,16 +3584,16 @@ function setupTradeSearch(p) {
     tradeModelId[p] = null;
     var q = normalizeCustomName(input.value);
     if(q.length < 2) { sug.style.display = 'none'; return; }
-    var matches = (window.models || []).filter(function(m) {
-      return normalizeCustomName(rawLabelOf(m)).indexOf(q) >= 0;
+    var matches = xPool(p).filter(function(m) {
+      return normalizeCustomName(xLabel(p, m)).indexOf(q) >= 0;
     }).slice(0, 8);
     if(!matches.length) { sug.style.display = 'none'; return; }
-    sug.innerHTML = matches.map(function(m) { return '<div class="suggestion" data-id="' + m.id + '">' + labelOf(m) + '</div>'; }).join('');
+    sug.innerHTML = matches.map(function(m) { return '<div class="suggestion" data-id="' + m.id + '">' + esc(xLabel(p, m)) + '</div>'; }).join('');
     sug.style.display = 'block';
     sug.querySelectorAll('.suggestion').forEach(function(el) {
       el.onclick = function() {
         var m = matches.find(function(x) { return x.id == el.dataset.id; });
-        input.value = rawLabelOf(m);
+        input.value = xLabel(p, m);
         tradeModelId[p] = m.id;
         sug.style.display = 'none';
       };
@@ -3534,6 +3610,7 @@ function resetTrade(p) {
   if(!on) return;
   on.checked = false;
   ['TradeSearch', 'TradeNotes', 'TradeAmt'].forEach(function(k) { document.getElementById(p + k).value = ''; });
+  xMktFill(p, true);
   document.getElementById(p + 'TradeSug').style.display = 'none';
   document.getElementById(p + 'TradeFields').style.display = 'none';
   var ev = document.querySelector('input[name="' + p + 'TradeDirR"][value="even"]');
@@ -3554,6 +3631,7 @@ function collectTrade(p) {
   var t = {accepted: true};
   if(amt > 0) t.cash_delta = dir === 'in' ? amt : -amt;
   if(tradeModelId[p]) t.for_model_id = tradeModelId[p];
+  else if(xForeign(p)) t.for_category_id = xCat[p];
   if(notes) t.for_notes = notes;
   return t;
 }
@@ -3574,10 +3652,15 @@ function tradeSummary(r, type) {
   if(t.for_model_id) {
     var m = getModelById(t.for_model_id);
     if(m) target.push(rawLabelOf(m));
+    else if(t.for_label) target.push(t.for_label); // cross-trade-v1: model from another market
   }
-  if(t.for_notes) target.push(t.for_notes);
+  if(t.for_notes) {
+    // swap-same-market-v1: notes that only repeat the chosen model (e.g. «4gb» on a GTX 1650 4GB) are not a second item
+    var nz = function(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); };
+    if(!(target.length && nz(target[0]).indexOf(nz(t.for_notes)) >= 0)) target.push(t.for_notes);
+  }
   var head = target.length
-    ? (type === 'price' ? 'للبدل بـ ' : 'عندي للبدل ') + target.join(' · ')
+    ? (type === 'price' ? 'للبدل بـ ' : 'عندي للبدل ') + (t.for_market ? 'من ' + t.for_market + ': ' : '') + (type === 'price' ? target.join(' · ') : (target.length > 1 ? target[0] + ' (' + target[1] + ')' : target[0])) // cross-trade-v1 + swap-same-market-v1
     : (type === 'price' ? 'مفتوح للبدل' : 'عندي شي للبدل');
   var hasDelta = t.cash_delta != null && +t.cash_delta !== 0;
   return head + (hasDelta ? ' — ' + tradeDeltaText(t.cash_delta) : (target.length ? ' — راس براس' : ''));
@@ -3615,6 +3698,7 @@ function openOfferModal(type, id) {
   document.getElementById('offerTargetLabel').textContent = 'على: ' + label;
   document.getElementById('offerSearch').value = '';
   document.getElementById('offerNotes').value = '';
+  xMktFill('offer', true);
   document.getElementById('offerAmt').value = '';
   document.getElementById('offerPhone').value = val('huntWa') || val('priceWa') || '';
   document.getElementById('offerSug').style.display = 'none';
@@ -3639,16 +3723,16 @@ function setupOfferSearch() {
     offerModelId = null;
     var q = normalizeCustomName(input.value);
     if(q.length < 2) { sug.style.display = 'none'; return; }
-    var matches = (window.models || []).filter(function(m) {
-      return normalizeCustomName(rawLabelOf(m)).indexOf(q) >= 0;
+    var matches = xPool('offer').filter(function(m) {
+      return normalizeCustomName(xLabel('offer', m)).indexOf(q) >= 0;
     }).slice(0, 8);
     if(!matches.length) { sug.style.display = 'none'; return; }
-    sug.innerHTML = matches.map(function(m) { return '<div class="suggestion" data-id="' + m.id + '">' + labelOf(m) + '</div>'; }).join('');
+    sug.innerHTML = matches.map(function(m) { return '<div class="suggestion" data-id="' + m.id + '">' + esc(xLabel('offer', m)) + '</div>'; }).join('');
     sug.style.display = 'block';
     sug.querySelectorAll('.suggestion').forEach(function(el) {
       el.onclick = function() {
         var m = matches.find(function(x) { return x.id == el.dataset.id; });
-        input.value = rawLabelOf(m);
+        input.value = xLabel('offer', m);
         offerModelId = m.id;
         sug.style.display = 'none';
       };
@@ -3662,6 +3746,7 @@ function setupOfferSearch() {
 async function submitOffer() {
   if(noDb()) { document.getElementById('offerErr').textContent = 'لا يوجد اتصال.'; return; }
   var notes = document.getElementById('offerNotes').value.trim().slice(0, 100);
+  if(notes && !offerModelId && xForeign('offer')) notes = ('من ' + xMktName(xCat.offer) + ': ' + notes).slice(0, 100);
   var amt = +document.getElementById('offerAmt').value || 0;
   var dirEl = document.querySelector('input[name="offerDirR"]:checked');
   var dir = dirEl ? dirEl.value : 'even';
@@ -3688,7 +3773,8 @@ async function submitOffer() {
       p_cash_delta: delta
     });
     if(res.error) { err.textContent = '⚠️ ' + errAr(res.error); return; }
-    logEvent('offer_submitted', offerTargetType, offerTargetId, {});
+    if(!offerModelId && xForeign('offer') && res.data) { try { await db.rpc('set_offer_market', {p_offer_id: res.data, p_offerer_token: myToken(), p_category_id: xCat.offer}); } catch(e2) {} }
+    logEvent('offer_submitted', offerTargetType, offerTargetId, {cross: xForeign('offer') ? xCat.offer : 0});
     rwLogLead(offerTargetType, offerTargetId);
     toast('✅ تم إرسال عرض البدل', 'ok');
     var offerKind = offerTargetType;
@@ -3732,16 +3818,14 @@ async function loadOffersList(type, id) {
       body.innerHTML = '<div style="color:#888;font-size:13px;padding:12px 0;">لا عروض بدل بعد.</div>';
       return;
     }
+    await xEnsureLabels(offers.map(function(o) { return o.offered_model_id; }));
     body.innerHTML = offers.map(function(o) { return renderOfferRow(o, type); }).join('');
   } catch(e) { body.innerHTML = '<div style="color:#ff6b6b;font-size:12px;">خطأ في التحميل.</div>'; }
 }
 
 function renderOfferRow(o, type) {
   var itemParts = [];
-  if(o.offered_model_id) {
-    var m = getModelById(o.offered_model_id);
-    if(m) itemParts.push(rawLabelOf(m));
-  }
+  if(o.offered_model_id) itemParts.push(xItemLabel(o.offered_model_id));
   if(o.offered_notes) itemParts.push(o.offered_notes);
   var item = itemParts.length ? itemParts.join(' · ') : 'بدون تفاصيل';
   var delta = '';
@@ -3830,12 +3914,10 @@ async function loadOffersDashboard(token) {
     if(res.error) { box.innerHTML = '<div class="lead-row" style="color:#ff8a8a;">خطأ: ' + esc(errAr(res.error)) + '</div>'; return; }
     var offers = res.data || [];
     if(!offers.length) { box.innerHTML = '<div class="lead-row" style="color:#888;">لا عروض بدل على منشوراتكم بعد.</div>'; return; }
+    await xEnsureLabels(offers.map(function(o) { return o.offered_model_id; }));
     box.innerHTML = offers.map(function(o) {
       var itemParts = [];
-      if(o.offered_model_id) {
-        var m = getModelById(o.offered_model_id);
-        if(m) itemParts.push(rawLabelOf(m));
-      }
+      if(o.offered_model_id) itemParts.push(xItemLabel(o.offered_model_id));
       if(o.offered_notes) itemParts.push(o.offered_notes);
       var item = itemParts.length ? itemParts.join(' · ') : 'بدون تفاصيل';
       var delta = (o.cash_delta != null && +o.cash_delta !== 0) ? tradeDeltaText(o.cash_delta) : 'راس براس';
