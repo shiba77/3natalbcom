@@ -104,6 +104,7 @@ select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;bac
 .x-mkt{margin-bottom:8px}
 .sw-line[hidden]{display:none!important}.sw-line{display:block;width:100%;margin:-8px 0 16px;padding:9px 12px;font:inherit;font-size:14px;font-weight:800;text-align:right;border:0;cursor:pointer;background:#122a1d;color:#5dff8f;box-shadow:inset 0 0 0 2px #5dff8f}
 .sw-line b{color:#ffe14d}
+.sw-line .sw-t{margin-left:4px}.sw-line .sw-c{display:inline-block;margin:3px 0 3px 6px;padding:3px 9px;background:#0d0518;box-shadow:inset 0 0 0 2px #2f8a55;color:#f3e9ff;font-size:14px;white-space:nowrap}.sw-line .sw-c.me{box-shadow:inset 0 0 0 2px #ffe14d}.sw-line .sw-a{white-space:nowrap}
 .sw-post{display:flex;gap:8px;margin:0 0 12px}.sw-pb{flex:1;font:inherit;font-weight:900;font-size:14px;padding:10px 6px;border:0;cursor:pointer;background:#ff2e88;color:#fff;box-shadow:3px 3px 0 #000}.sw-pb.s{background:#1f7a46}
 .sw-row{padding:12px 0;border-top:2px dotted #3a1f63;font-size:14px;line-height:1.7}.sw-row:first-child{border-top:0}
 .sw-row .t{font-size:15px}.sw-row b{color:#ffe14d;direction:ltr;unicode-bidi:isolate}
@@ -472,7 +473,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 
 <div class="market-strip" id="marketStrip"></div>
 <div class="pv-row solo" id="pvRow"><div class="pv-tick" id="pvTick" hidden onclick="openPolls()" role="button" aria-label="نتائج التصويت"></div><button type="button" class="pv-btn" onclick="openPolls()">📊 شارك معرفتك بالسوق وصوّت</button></div><!-- polls-page-v1 -->
-<button type="button" class="sw-line" id="swLine" hidden onclick="openSwaps(currentCategoryId,'line')"></button><!-- swaps-page-v1 -->
+<button type="button" class="sw-line" id="swLine" hidden onclick="swLineTap(event)"></button><!-- swaps-page-v1 + swaps-summary-v1 -->
 
 <div class="feed-section">
   <h2>🟢 العروض</h2>
@@ -2281,7 +2282,7 @@ async function xMktChange(p) {
   if(xCat[p] && !xModels[id]) {
     try { var r = await db.from('models').select('*').eq('category_id', id).order('manufacturer').order('model'); xModels[id] = (r && r.data) || []; } catch(e) { xModels[id] = []; }
   }
-  logEvent('cross_market_pick', 'form', null, {form: p, cat: id});
+  logEvent('cross_market_pick', 'form', null, {form: p, cat: id, n: (xCat[p] ? (xModels[id] || []) : (window.models || [])).length}); // offer-track-v1
 }
 function xPool(p) { return xForeign(p) ? (xModels[xCat[p]] || []) : (window.models || []); }
 function xLabel(p, m) { return xForeign(p) ? [m.manufacturer, m.model, m.variant].filter(Boolean).join(' ') : rawLabelOf(m); }
@@ -2389,15 +2390,36 @@ function swShare() {
   logEvent('swaps_share', null, null, {});
   window.open('https://wa.me/?text=' + encodeURIComponent('🔄 سوق البدل على عنّا طلبكم: بدّل قطعتك بقطعة ثانية، من نفس السوق أو من سوق ثاني: ' + location.origin + location.pathname + '?swaps'));
 }
+// swaps-summary-v1: «طلبات بدل نشطة» with a count for every market that has swaps (a swap between two markets counts in both)
 async function swLineLoad(cat) {
   var el = document.getElementById('swLine'); if(!el) return;
   try {
-    var r = await db.rpc('get_swaps', {p_category_id: cat});
-    var n = ((r && !r.error && r.data) || []).length;
-    if(cat !== currentCategoryId || !n) { el.hidden = true; return; }
-    el.innerHTML = '🔄 في <b>' + (n >= 60 ? '60+' : n) + '</b> ' + (n === 1 ? 'بدل بيخصّ' : 'بدلات بتخصّ') + ' سوق ' + esc(marketName()) + '، شوفوها ←';
+    var r = await db.rpc('get_swaps', {p_category_id: null});
+    var rows = (r && !r.error && r.data) || [];
+    if(cat !== currentCategoryId) return;
+    var cnt = {};
+    rows.forEach(function(x) {
+      var seen = {};
+      [x.post_category_id, x.item_category_id].forEach(function(c) { if(c && !seen[c]) { seen[c] = 1; cnt[c] = (cnt[c] || 0) + 1; } });
+    });
+    var list = Object.keys(cnt).map(function(k) { return {id: +k, n: cnt[k]}; })
+      .filter(function(m) { return xMktName(m.id); })
+      .sort(function(a, b) { return (b.n - a.n) || ((b.id === cat) - (a.id === cat)); });
+    if(!list.length) { el.hidden = true; return; }
+    var shown = list.slice(0, 3), more = list.length - shown.length;
+    if(more > 0 && !shown.some(function(m) { return m.id === cat; })) {
+      var mine = list.find(function(m) { return m.id === cat; });
+      if(mine) { shown[2] = mine; more = list.length - 3; }
+    }
+    el.innerHTML = '<span class="sw-t">🔄 طلبات بدل نشطة:</span> ' +
+      shown.map(function(m) { return '<span class="sw-c' + (m.id === cat ? ' me' : '') + '" data-cat="' + m.id + '"><bdi>' + esc(xMktName(m.id)) + '</bdi> <b>' + (m.n >= 60 ? '60+' : m.n) + '</b></span>'; }).join('') +
+      (more > 0 ? '<span class="sw-c" data-cat="0"><bdi dir="ltr">+' + more + '</bdi></span>' : '') + ' <span class="sw-a">←</span>';
     el.hidden = false;
   } catch(e) { el.hidden = true; }
+}
+function swLineTap(e) {
+  var c = e.target.closest('[data-cat]');
+  openSwaps(c ? +c.getAttribute('data-cat') : 0, 'line');
 }
 function swCapture() {
   try { if(new URLSearchParams(location.search).has('swaps')) { lsSet('wz_seen', '1'); setTimeout(function() { openSwaps(0, 'link'); }, 900); } } catch(e) {}
@@ -3811,7 +3833,20 @@ function openOfferModal(type, id) {
   logEvent('offer_modal_open', type, id, {});
 }
 
-function closeOfferModal() {
+// offer-track-v1: what the swap offer window held when the visitor closed it or left the app
+function offerState() {
+  var g = function(id) { var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; };
+  return {cross: xForeign('offer') ? xCat.offer : 0, model: !!offerModelId, typed: g('offerSearch').length > 0, notes: g('offerNotes').length > 0, amt: +g('offerAmt') || 0, phone: g('offerPhone').length > 0, err: ((document.getElementById('offerErr') || {}).textContent || '').slice(0, 60)};
+}
+var offerAwayLogged = null;
+document.addEventListener('visibilitychange', function() {
+  if(document.visibilityState !== 'hidden' || !offerTargetType) return;
+  var m = document.getElementById('offerModal'); if(!m || m.style.display === 'none') return;
+  var key = offerTargetType + offerTargetId; if(offerAwayLogged === key) return; offerAwayLogged = key;
+  try { logEvent('offer_away', offerTargetType, offerTargetId, offerState()); } catch(e) {}
+});
+function closeOfferModal(sent) {
+  if(!sent && offerTargetType) { try { logEvent('offer_abandon', offerTargetType, offerTargetId, offerState()); } catch(e) {} } // offer-track-v1
   document.getElementById('offerModal').style.display = 'none';
   offerTargetType = null;
   offerTargetId = null;
@@ -3854,11 +3889,13 @@ async function submitOffer() {
   var dir = dirEl ? dirEl.value : 'even';
   var phone = document.getElementById('offerPhone').value.trim();
   var err = document.getElementById('offerErr');
+  function oFail(m) { err.textContent = m; logEvent('offer_error', offerTargetType, offerTargetId, {msg: String(m).slice(0, 80)}); } // offer-track-v1
+  logEvent('offer_send_tap', offerTargetType, offerTargetId, {cross: xForeign('offer') ? xCat.offer : 0, model: !!offerModelId, notes: !!notes, amt: amt, dir: dir, phone: !!phone});
 
-  if(!offerModelId && !notes) { err.textContent = 'اختاروا الموديل أو اكتبوا المواصفات.'; return; }
-  if(amt < 0 || amt > 100000) { err.textContent = 'الفرقية غير صحيحة.'; return; }
-  if(amt > 0 && dir === 'even') { err.textContent = 'اختاروا مين بيدفع الفرق.'; return; }
-  if(amt === 0 && dir !== 'even') { err.textContent = 'اكتبوا مبلغ الفرقية أو اختاروا راس براس.'; return; }
+  if(!offerModelId && !notes) { oFail('اختاروا الموديل أو اكتبوا المواصفات.'); return; }
+  if(amt < 0 || amt > 100000) { oFail('الفرقية غير صحيحة.'); return; }
+  if(amt > 0 && dir === 'even') { oFail('اختاروا مين بيدفع الفرق.'); return; }
+  if(amt === 0 && dir !== 'even') { oFail('اكتبوا مبلغ الفرقية أو اختاروا راس براس.'); return; }
   err.textContent = '';
 
   var delta = null;
@@ -3874,16 +3911,16 @@ async function submitOffer() {
       p_offered_notes: notes || null,
       p_cash_delta: delta
     });
-    if(res.error) { err.textContent = '⚠️ ' + errAr(res.error); return; }
+    if(res.error) { oFail('⚠️ ' + errAr(res.error)); return; }
     if(!offerModelId && xForeign('offer') && res.data) { try { await db.rpc('set_offer_market', {p_offer_id: res.data, p_offerer_token: myToken(), p_category_id: xCat.offer}); } catch(e2) {} }
     logEvent('offer_submitted', offerTargetType, offerTargetId, {cross: xForeign('offer') ? xCat.offer : 0});
     rwLogLead(offerTargetType, offerTargetId);
     toast('✅ تم إرسال عرض البدل', 'ok');
     var offerKind = offerTargetType;
-    closeOfferModal();
+    closeOfferModal(true);
     await loadOfferCounts();
     renderFeed(offerKind === 'hunt' ? 'hunt' : 'price');
-  } catch(e) { err.textContent = 'في مشكلة تقنية.'; }
+  } catch(e) { oFail('في مشكلة تقنية.'); }
 }
 
 // --- offers list modal ---
