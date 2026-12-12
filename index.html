@@ -81,7 +81,7 @@ select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;bac
 .poll-opt small{position:relative;float:left;color:#ffe14d}
 .poll-sep{border-top:2px dotted #3a1f63;margin:12px 0 6px}
 .pv-row{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
-.pv-tick{min-width:0;height:38px;overflow:hidden;white-space:nowrap;background:#140a24;box-shadow:inset 0 0 0 2px #3a1f63;cursor:pointer;display:flex;align-items:center;direction:rtl}
+.pv-tick[hidden]{display:none!important}.pv-tick{min-width:0;height:38px;overflow:hidden;white-space:nowrap;background:#140a24;box-shadow:inset 0 0 0 2px #3a1f63;cursor:pointer;display:flex;align-items:center;direction:rtl}
 .pv-tick-in{display:inline-block;padding-right:100%;animation:pvt 40s linear infinite;animation-delay:-9s;font-size:14px;font-weight:700;color:#f3e9ff}
 .pv-tick-in span{margin:0 18px}.pv-tick-in b{color:#ffe14d}
 @keyframes pvt{from{transform:translateX(0)}to{transform:translateX(100%)}}
@@ -102,7 +102,7 @@ select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;bac
 .need-dir{box-shadow:0 0 0 3px #ff6b8a;padding:4px}
 .need-dir::after{content:'👆 مين بيدفع الفرق؟';display:block;color:#ff6b8a;font-size:13px;font-weight:800;margin-top:4px}
 .x-mkt{margin-bottom:8px}
-.sw-line{display:block;width:100%;margin:-8px 0 16px;padding:9px 12px;font:inherit;font-size:14px;font-weight:800;text-align:right;border:0;cursor:pointer;background:#122a1d;color:#5dff8f;box-shadow:inset 0 0 0 2px #5dff8f}
+.sw-line[hidden]{display:none!important}.sw-line{display:block;width:100%;margin:-8px 0 16px;padding:9px 12px;font:inherit;font-size:14px;font-weight:800;text-align:right;border:0;cursor:pointer;background:#122a1d;color:#5dff8f;box-shadow:inset 0 0 0 2px #5dff8f}
 .sw-line b{color:#ffe14d}
 .sw-post{display:flex;gap:8px;margin:0 0 12px}.sw-pb{flex:1;font:inherit;font-weight:900;font-size:14px;padding:10px 6px;border:0;cursor:pointer;background:#ff2e88;color:#fff;box-shadow:3px 3px 0 #000}.sw-pb.s{background:#1f7a46}
 .sw-row{padding:12px 0;border-top:2px dotted #3a1f63;font-size:14px;line-height:1.7}.sw-row:first-child{border-top:0}
