@@ -113,6 +113,7 @@ select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;bac
 .sw-acts{display:flex;gap:8px;margin-top:6px}.sw-acts button{flex:1;font:inherit;font-size:13px;font-weight:800;padding:8px 6px;border:0;cursor:pointer;box-shadow:2px 2px 0 #000}
 .sw-of{background:#5b2a7a;color:#fff}
 .sl{color:#ffe14d;font-weight:900;white-space:nowrap}
+.sw-own{margin:-4px 0 12px;padding:10px;background:#122a1d;box-shadow:inset 0 0 0 2px #5dff8f}.sw-own[hidden]{display:none}.sw-own .q{font-weight:900;color:#5dff8f;margin-bottom:6px}.sw-own .pv-tab{margin:3px}
 .sw-hint{display:none;font-weight:900;color:#5dff8f;margin:0 0 6px}#swapsModal .sw-hint.on{display:block}.sw-post.hot .sw-pb{font-size:16px;padding:14px 8px;box-shadow:4px 4px 0 #000,0 0 0 2px #ffe14d}
 .sw-out{display:block;width:100%;margin:0 0 12px;padding:10px;font:inherit;font-size:14px;font-weight:800;border:0;cursor:pointer;background:#122a1d;color:#5dff8f;box-shadow:inset 0 0 0 2px #5dff8f}.sw-see{background:#24123f;color:#f3e9ff}
 .sw-empty{color:#a796cc;font-size:14px;padding:14px 0;text-align:center}
@@ -680,7 +681,8 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <div class="modal-box">
 <h3>🔄 سوق البدل</h3>
 <p class="bd-mini" style="margin:0 0 10px">كل البدلات على الموقع: من نفس السوق ومن أسواق ثانية. لاقوا اللي بدّه اللي معكم، أو اللي معه اللي بدكم إياه.</p>
-<div class="sw-hint">عندك قطعة بدك تبدّلها؟ ابدأ من هون 👇</div><div class="sw-post"><button type="button" class="sw-pb" onclick="swPost('hunt')">📢 بدّي أبدّل قطعتي</button><button type="button" class="sw-pb s" onclick="swPost('price')">🚚 بعرض قطعتي للبدل</button></div>
+<div class="sw-post"><button type="button" class="sw-pb s" onclick="swOwnToggle()">🔄 عندي قطعة وبدي أبدّلها</button></div>
+<div class="sw-own" id="swOwn" hidden><div class="q">شو القطعة اللي عندك؟</div><div id="swOwnC"></div></div><!-- swap-own-v1 -->
 <div class="pv-tabs" id="swTabs"></div>
 <div id="swBody"></div>
 <button class="btn green" onclick="swShare()">💬 شاركوا سوق البدل</button>
@@ -2338,7 +2340,7 @@ function openSwaps(cat, from) {
   swRender();
   logEvent('swaps_open', 'category', swCat || null, {from: from || ''});
 }
-function closeSwaps() { document.getElementById('swapsModal').style.display = 'none'; }
+function closeSwaps() { document.getElementById('swapsModal').style.display = 'none'; var o = document.getElementById('swOwn'); if(o) o.hidden = true; }
 function swRender() {
   var open = allCategories.filter(function(c) { return c.is_active; });
   document.getElementById('swTabs').innerHTML = '<button type="button" class="pv-tab' + (!swCat ? ' on' : '') + '" onclick="swCat=0;swRender()">الكل</button>' +
@@ -2367,7 +2369,7 @@ async function swLoad() {
   var rows = [];
   try { var r = await db.rpc('get_swaps', {p_category_id: cat || null}); rows = (r && !r.error && r.data) || []; } catch(e) {}
   if(cat !== swCat) return;
-  var sp = document.querySelector('#swapsModal .sw-post'); if(sp) { sp.classList.toggle('hot', rows.length < 5); var sh = document.querySelector('#swapsModal .sw-hint'); if(sh) sh.classList.toggle('on', rows.length < 5); }
+  var sp = document.querySelector('#swapsModal .sw-post'); if(sp) sp.classList.toggle('hot', rows.length < 5);
   if(!rows.length) { body.innerHTML = '<div class="sw-empty">ما في بدلات هون لسا. كونوا أول واحد 👆</div>'; return; }
   body.innerHTML = rows.map(function(x) {
     swRows[x.kind + '_' + x.post_id] = x;
@@ -2395,16 +2397,35 @@ async function swOffer(kind, id) {
 }
 function offerToOwnSwap() {
   logEvent('offer_to_own_swap', offerTargetType, offerTargetId, {});
-  closeOfferModal(); swCat = 0; swPost('price');
+  closeOfferModal(); openSwaps(swCat, 'own'); swOwnToggle(true);
+}
+// swap-own-v1: one way in for anyone who has something to swap: pick the market of your item, then its sell form opens with swap on
+function swOwnToggle(force) {
+  var box = document.getElementById('swOwn'); if(!box) return;
+  var on = force === true ? true : box.hidden;
+  if(on) {
+    document.getElementById('swOwnC').innerHTML = allCategories.filter(function(c) { return c.is_active; }).map(function(c) {
+      return '<button type="button" class="pv-tab" onclick="swOwnPick(' + c.id + ')">' + esc(c.name) + '</button>';
+    }).join('');
+    logEvent('swaps_own_open', null, null, {});
+  }
+  box.hidden = !on;
+  if(on) box.scrollIntoView({block: 'nearest'});
+}
+function swOwnPick(cat) {
+  logEvent('swaps_own_pick', 'category', cat, {});
+  document.getElementById('swOwn').hidden = true;
+  swCat = cat; swPost('price');
 }
 function swPost(kind) {
   closeSwaps();
-  if(swCat && swCat !== currentCategoryId) switchCategory(swCat);
+  var move = !!(swCat && swCat !== currentCategoryId); // decided before switching (swap-own-v1)
+  if(move) switchCategory(swCat);
   setTimeout(function() {
     var on = document.getElementById(kind + 'TradeOn');
     if(on && !on.checked) { on.checked = true; toggleTrade(kind); }
     postClick(kind, 'swaps');
-  }, swCat && swCat !== currentCategoryId ? 900 : 50);
+  }, move ? 900 : 50);
   logEvent('swaps_post', null, null, {kind: kind, cat: swCat || null});
 }
 function swShare() {
