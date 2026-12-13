@@ -111,7 +111,10 @@ select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;bac
 .sw-row .i{color:#5dff8f}.sw-row .m{font-size:12px;color:#a796cc}
 .sw-x{display:inline-block;font-size:11px;font-weight:800;padding:1px 6px;margin-inline-start:6px;background:#5dff8f;color:#0d0518}
 .sw-acts{display:flex;gap:8px;margin-top:6px}.sw-acts button{flex:1;font:inherit;font-size:13px;font-weight:800;padding:8px 6px;border:0;cursor:pointer;box-shadow:2px 2px 0 #000}
-.sw-of{background:#5b2a7a;color:#fff}.sw-see{background:#24123f;color:#f3e9ff}
+.sw-of{background:#5b2a7a;color:#fff}
+.sl{color:#ffe14d;font-weight:900;white-space:nowrap}
+.sw-hint{display:none;font-weight:900;color:#5dff8f;margin:0 0 6px}#swapsModal .sw-hint.on{display:block}.sw-post.hot .sw-pb{font-size:16px;padding:14px 8px;box-shadow:4px 4px 0 #000,0 0 0 2px #ffe14d}
+.sw-out{display:block;width:100%;margin:0 0 12px;padding:10px;font:inherit;font-size:14px;font-weight:800;border:0;cursor:pointer;background:#122a1d;color:#5dff8f;box-shadow:inset 0 0 0 2px #5dff8f}.sw-see{background:#24123f;color:#f3e9ff}
 .sw-empty{color:#a796cc;font-size:14px;padding:14px 0;text-align:center}
 .x-box{margin:0 0 22px;padding:12px 14px;background:#122a1d;box-shadow:inset 0 0 0 3px #5dff8f,4px 4px 0 #ff2e88}
 .x-box h3{margin:0 0 4px;font-size:16px;color:#5dff8f}
@@ -575,8 +578,9 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 
 <div class="modal-overlay" id="offerModal">
 <div class="modal-box">
-<h3>🔄 قدّم عرض بدل</h3>
+<h3>🤝 عندك طلبه؟</h3>
 <p id="offerTargetLabel" style="color:#d4a8ff;"></p>
+<button type="button" class="sw-out" onclick="offerToOwnSwap()">مش مهتم بالعرض؟ اعرض اللي عندك للبدل ←</button><!-- swap-wording-v1 -->
 <label>من أي سوق؟</label><select id="offerTradeMkt" class="x-mkt" onchange="xMktChange('offer')"></select><!-- cross-trade-v1 -->
 <label>اللي عندك للبدل</label>
 <div class="search-wrapper"><input id="offerSearch" type="text" placeholder="ابحث عن الموديل…" autocomplete="off"><div class="suggestions" id="offerSug"></div></div>
@@ -676,7 +680,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <div class="modal-box">
 <h3>🔄 سوق البدل</h3>
 <p class="bd-mini" style="margin:0 0 10px">كل البدلات على الموقع: من نفس السوق ومن أسواق ثانية. لاقوا اللي بدّه اللي معكم، أو اللي معه اللي بدكم إياه.</p>
-<div class="sw-post"><button type="button" class="sw-pb" onclick="swPost('hunt')">📢 بدّي أبدّل قطعتي</button><button type="button" class="sw-pb s" onclick="swPost('price')">🚚 بعرض قطعتي للبدل</button></div>
+<div class="sw-hint">عندك قطعة بدك تبدّلها؟ ابدأ من هون 👇</div><div class="sw-post"><button type="button" class="sw-pb" onclick="swPost('hunt')">📢 بدّي أبدّل قطعتي</button><button type="button" class="sw-pb s" onclick="swPost('price')">🚚 بعرض قطعتي للبدل</button></div>
 <div class="pv-tabs" id="swTabs"></div>
 <div id="swBody"></div>
 <button class="btn green" onclick="swShare()">💬 شاركوا سوق البدل</button>
@@ -2341,6 +2345,21 @@ function swRender() {
     open.map(function(c) { return '<button type="button" class="pv-tab' + (c.id === swCat ? ' on' : '') + '" onclick="swCat=' + c.id + ';swRender()">' + esc(c.name) + '</button>'; }).join('');
   swLoad();
 }
+// swap-wording-v1
+function swNoun(cat, label) {
+  var n = String(xMktName(cat) || ''), l = String(label || '');
+  var w = /كروت/.test(n) ? 'كرت' : /رام/.test(n) ? 'رام' : /معالج/.test(n) ? 'معالج' : /شاش/.test(n) ? 'شاشة' : /mother|لوح/i.test(n) ? 'لوحة أم' : '';
+  if(w && l.indexOf(w) === 0) { l = l.slice(w.length).trim(); }
+  return (w ? w + ' ' : '') + '<span class="sl"><bdi>' + esc(l) + '</bdi></span>';
+}
+function swSentence(kind, postLabel, postCat, itemLabel, itemCat, d) {
+  var post = swNoun(postCat, postLabel), item = itemLabel ? swNoun(itemCat || postCat, itemLabel) : '';
+  var line = kind === 'hunt'
+    ? (item ? 'عارض ' + item + ' مقابل ' + post : 'بدّه ' + post + ' وعارض بدل')
+    : (item ? 'عارض ' + post + ' مقابل ' + item : 'عارض ' + post + ' للبدل');
+  d = +d || 0;
+  return line + (d < 0 ? '، وبيدفع ' + (-d) + ' فرقية' : (d > 0 ? '، وبدّه ' + d + ' فرقية' : ''));
+}
 function swDelta(d) { d = +d || 0; return d > 0 ? 'بدّه منك ' + d + ' فرق' : (d < 0 ? 'بيدفعلك ' + (-d) + ' فرق' : 'راس براس'); }
 async function swLoad() {
   var body = document.getElementById('swBody'), cat = swCat;
@@ -2348,17 +2367,15 @@ async function swLoad() {
   var rows = [];
   try { var r = await db.rpc('get_swaps', {p_category_id: cat || null}); rows = (r && !r.error && r.data) || []; } catch(e) {}
   if(cat !== swCat) return;
+  var sp = document.querySelector('#swapsModal .sw-post'); if(sp) { sp.classList.toggle('hot', rows.length < 5); var sh = document.querySelector('#swapsModal .sw-hint'); if(sh) sh.classList.toggle('on', rows.length < 5); }
   if(!rows.length) { body.innerHTML = '<div class="sw-empty">ما في بدلات هون لسا. كونوا أول واحد 👆</div>'; return; }
   body.innerHTML = rows.map(function(x) {
     swRows[x.kind + '_' + x.post_id] = x;
     var mine = !!(feedRows[(x.kind === 'hunt' ? 'hunt' : 'price') + '_' + x.post_id] || {}).is_mine;
-    var head = x.kind === 'hunt' ? '📢 بدّه <b>' + esc(x.post_label) + '</b>' : '🚚 بيبيع <b>' + esc(x.post_label) + '</b>';
-    var item = x.item_label
-      ? '<div class="i">🔄 ' + (x.kind === 'hunt' ? 'عارض عليه: ' : 'بيقبل بدل بـ: ') + '<b>' + esc(x.item_label) + '</b>' + (x.is_cross && x.item_market ? ' <span class="m">(' + esc(x.item_market) + ')</span>' : '') + '</div>'
-      : '<div class="i">🔄 مفتوح للبدل</div>';
-    var meta = esc(x.post_market) + (x.is_cross ? '<span class="sw-x">🔀 بين سوقين</span>' : '') + ' · ' + swDelta(x.cash_delta) + (x.city ? ' · 📍 ' + esc(x.city) : '') + ' · ' + timeAgo(x.created_at);
-    return '<div class="sw-row"><div class="t">' + head + '</div>' + item + '<div class="m">' + meta + '</div><div class="sw-acts">' +
-      (mine ? '' : '<button type="button" class="sw-of" onclick="swOffer(\'' + x.kind + '\',' + (+x.post_id) + ')">🔄 قدّم بدل</button>') +
+    var head = '🔄 ' + swSentence(x.kind, x.post_label, x.post_category_id, x.item_label, x.item_category_id, x.cash_delta);
+    var meta = esc(x.post_market) + (x.is_cross ? '<span class="sw-x">🔀 بين سوقين</span>' : '') + (x.city ? ' · 📍 ' + esc(x.city) : '') + ' · ' + timeAgo(x.created_at);
+    return '<div class="sw-row"><div class="t">' + head + '</div><div class="m">' + meta + '</div><div class="sw-acts">' +
+      (mine ? '' : '<button type="button" class="sw-of" onclick="swOffer(\'' + x.kind + '\',' + (+x.post_id) + ')">🤝 عندك طلبه؟</button>') +
       '<button type="button" class="sw-see" onclick="closeSwaps();xOpen(' + (+x.post_category_id) + ',\'' + x.kind + '\',' + (+x.post_id) + ')">👀 شوف المنشور</button></div></div>';
   }).join('');
 }
@@ -2375,6 +2392,10 @@ async function swOffer(kind, id) {
     if(sel) { sel.value = String(give); await xMktChange('offer'); }
   }
   logEvent('swaps_offer_open', kind, id, {cross: x.is_cross ? 1 : 0});
+}
+function offerToOwnSwap() {
+  logEvent('offer_to_own_swap', offerTargetType, offerTargetId, {});
+  closeOfferModal(); swCat = 0; swPost('price');
 }
 function swPost(kind) {
   closeSwaps();
@@ -3803,7 +3824,7 @@ function tradeActions(r, type) {
   var cnt = tradeOfferCounts[type][r.id] || 0;
   var parts = [];
   if(!mine) {
-    parts.push('<button class="offer-btn" onclick="openOfferModal(\'' + type + '\',' + r.id + ')">🔄 قدّم بدل</button>');
+    parts.push('<button class="offer-btn" onclick="openOfferModal(\'' + type + '\',' + r.id + ')">🤝 عندك طلبه؟</button>');
   }
   if(cnt > 0 || mine) {
     parts.push('<button class="offers-badge" onclick="openOffersList(\'' + type + '\',' + r.id + ')">📩 ' + (mine ? 'عروض البدل ' : '') + '(' + cnt + ')</button>');
@@ -3819,7 +3840,10 @@ function openOfferModal(type, id) {
   offerModelId = null;
   var r = feedRows[type + '_' + id] || {};
   var label = type === 'hunt' ? rawHuntLabel(r) : rawPriceLabel(r);
-  document.getElementById('offerTargetLabel').textContent = 'على: ' + label;
+  var sx = swRows[type + '_' + id], ti = r.trade_intent || {}, sent;
+  if(sx) sent = swSentence(type, sx.post_label, sx.post_category_id, sx.item_label, sx.item_category_id, sx.cash_delta);
+  else sent = swSentence(type, label, r.category_id || currentCategoryId, ti.for_label || (ti.for_model_id ? xItemLabel(ti.for_model_id) : (ti.for_notes || '')), ti.for_category_id || r.category_id || currentCategoryId, ti.cash_delta);
+  document.getElementById('offerTargetLabel').innerHTML = '🔄 ' + sent + '<br><span style="font-size:13px;color:#a796cc">إذا معك اللي بدّه، عبّوا تحت 👇</span>';
   document.getElementById('offerSearch').value = '';
   document.getElementById('offerNotes').value = '';
   xMktFill('offer', true);
