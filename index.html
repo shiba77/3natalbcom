@@ -92,6 +92,8 @@ select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;bac
 .pv-tab.on{background:#ffe14d;color:#1a0d2e;box-shadow:none}
 .pv-h{font-size:16px;color:#29f0ff;margin:18px 0 8px}
 #pvMarkets .market-pill{margin:0 4px 6px 0}
+.poll-row{display:flex;gap:8px;align-items:stretch;margin-top:8px}.poll-row input{flex:1 1 auto;min-width:0;margin:0}.poll-row button{flex:none;font:inherit;font-size:15px;font-weight:900;padding:0 16px;border:0;cursor:pointer;background:#ffe14d;color:#1a0d2e;box-shadow:3px 3px 0 #ff2e88}.poll-row button:active{transform:translate(2px,2px);box-shadow:none} /* poll-row-style-v1 */
+.mk-more{display:block;width:100%;margin:8px 0 0;padding:9px 12px;font:inherit;font-size:14px;font-weight:700;text-align:right;border:0;cursor:pointer;background:transparent;color:#a796cc;box-shadow:inset 0 0 0 2px #3a1f63}.mk-more b{color:#29f0ff}
 .wz-v,.wz-v b{color:#ffe14d}
 .posted > *:not(h2):not(.msg){display:none!important}
 .posted .msg{font-size:15px}
@@ -1731,8 +1733,14 @@ var html = '<button type="button" class="bb-strip" onclick="logEvent(\'board_fro
 allCategories.filter(function(c){return c.is_active;}).forEach(function(c) {
 html += '<button class="market-pill open'+(c.id===currentCategoryId?' active':'')+'" onclick="switchCategory('+c.id+')">'+esc(c.name)+'</button>';
 });
+html += '<button type="button" class="mk-more" onclick="openMarketVotes()">مو لاقيين سوقكم؟ <b>صوّتوا أو اقترحوا سوق جديد ←</b></button>'; // market-votes-link-v1
 document.getElementById('marketStrip').innerHTML = html;
 renderVoteMarkets();
+}
+function openMarketVotes() { // market-votes-link-v1: the market voting lives on the polls page; jump straight to it
+  logEvent('market_votes_open', null, null, {from: 'strip'});
+  openPolls();
+  setTimeout(function() { var m = document.getElementById('pvMarkets'); if(m) m.scrollIntoView({block: 'start', behavior: 'smooth'}); }, 400);
 }
 function renderVoteMarkets() { // polls-page-v1: market voting + suggestions live on the polls page
 var box = document.getElementById('pvMarkets'); if(!box) return;
@@ -1827,6 +1835,7 @@ toast('✅ سوق جديد مقترح', 'ok');
 async function loadModelsForCategory(catId) {
 var myLoad = ++loadCounter;
 if(noDb()) { window.models = []; toast('⚠️ لا يوجد اتصال', 'err'); return; }
+var feedsP = fetchFeeds(catId); // fast-switch-v1: the market's posts load at the same time as its models
 try {
 var {data, error} = await db.from('models').select('*').eq('category_id', catId).order('manufacturer').order('family').order('vram_gb');
 if(myLoad !== loadCounter) return;
@@ -1836,7 +1845,10 @@ window.models = data || [];
 if(myLoad !== loadCounter) return;
 renderFacets('hunt');
 renderFacets('price');
-loadFeeds();
+var got = await feedsP;
+if(myLoad !== loadCounter || catId !== currentCategoryId) return;
+applyFeeds(got);
+await finishFeeds(got.rewards);
 }
 
 // ============ FEEDS ============
@@ -1853,46 +1865,46 @@ async function loadOfferCounts() {
   } catch(e) {}
 }
 
+// fast-switch-v1: every request for a market runs at the same time (they used to wait for each other, about 7 in a row)
+function fetchFeeds(cat) {
+  var safe = function(q) { return Promise.resolve(q).then(function(r) { return r || {}; }, function() { return {}; }); };
+  return Promise.all([
+    safe(db.from('comment_counts').select('*')),
+    safe(db.rpc('get_target_offer_counts', {p_category_id: cat, p_kind: 'hunt'})),
+    safe(db.rpc('get_target_offer_counts', {p_category_id: cat, p_kind: 'price'})),
+    safe(db.from('public_prices').select('*, models(*)').eq('status', 'ACTIVE').eq('category_id', cat).order('boost_count', {ascending: false}).order('created_at', {ascending: false}).limit(20)),
+    safe(db.from('public_hunts').select('*').eq('status', 'OPEN').eq('category_id', cat).order('boost_count', {ascending: false}).limit(20)),
+    safe(db.rpc('get_post_cities', {p_category_id: cat})),
+    safe(db.rpc('get_rewards', {p_category_id: cat}))
+  ]).then(function(r) { return {cc: r[0], oh: r[1], op: r[2], p: r[3], h: r[4], city: r[5], rewards: r[6]}; });
+}
+function applyFeeds(g) {
+  feedRows = {};
+  commentCounts = {}; (g.cc.data || []).forEach(function(c) { commentCounts[c.target_type + '_' + c.target_id] = c.count; });
+  tradeOfferCounts = {hunt: {}, price: {}};
+  (g.oh.data || []).forEach(function(x) { tradeOfferCounts.hunt[x.target_id] = x.cnt; });
+  (g.op.data || []).forEach(function(x) { tradeOfferCounts.price[x.target_id] = x.cnt; });
+  feedData.price = g.p.data || [];
+  feedData.hunt = g.h.data || [];
+  cityMap = {}; (g.city.data || []).forEach(function(x) { cityMap[x.post_kind + '_' + x.post_id] = x.city; });
+}
+async function finishFeeds(rewards) {
+  await rwLoadRewards(rewards);
+  tickerLoad();
+  xTradesLoad(currentCategoryId);
+  swLineLoad(currentCategoryId);
+  renderFilters('price');
+  renderFilters('hunt');
+  renderFeed('price');
+  renderFeed('hunt');
+  rwFocusDeep();
+}
 async function loadFeeds() {
-feedRows = {};
-await loadCommentCounts();
-await loadOfferCounts();
-
-try {
-var p = await db.from('public_prices')
-.select('*, models(*)')
-.eq('status', 'ACTIVE')
-.eq('category_id', currentCategoryId)
-.order('boost_count', {ascending: false})
-.order('created_at', {ascending: false})
-.limit(20);
-feedData.price = p.data || [];
-} catch(e) {
-feedData.price = [];
-}
-
-try {
-var h = await db.from('public_hunts')
-.select('*')
-.eq('status', 'OPEN')
-.eq('category_id', currentCategoryId)
-.order('boost_count', {ascending: false})
-.limit(20);
-feedData.hunt = h.data || [];
-} catch(e) {
-feedData.hunt = [];
-}
-
-await rwLoadRewards();
-await cityLoad();
-tickerLoad();
-xTradesLoad(currentCategoryId);
-swLineLoad(currentCategoryId);
-renderFilters('price');
-renderFilters('hunt');
-renderFeed('price');
-renderFeed('hunt');
-rwFocusDeep();
+  var cat = currentCategoryId;
+  var got = await fetchFeeds(cat);
+  if(cat !== currentCategoryId) return;
+  applyFeeds(got);
+  await finishFeeds(got.rewards);
 }
 
 function renderFilters(kind) {
@@ -2725,10 +2737,10 @@ async function rwApplyAfterCreate(kind, id, price) {
     ' <button class="btn share" style="width:auto;display:inline-block;padding:8px 12px;margin-top:6px;font-size:13px" onclick="openRewards()">🎁 تابعوا مين جابلكم</button>';
 }
 
-async function rwLoadRewards() {
+async function rwLoadRewards(pre) {
   rewardMap = {};
   try {
-    var res = await db.rpc('get_rewards', {p_category_id: currentCategoryId});
+    var res = pre || await db.rpc('get_rewards', {p_category_id: currentCategoryId});
     (res.data || []).forEach(function(x) { rewardMap[x.post_kind + '_' + x.post_id] = x.reward_pct; });
   } catch(e) {}
   if(rwPendingOpen) {
