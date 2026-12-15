@@ -3031,6 +3031,53 @@ function fnInit() {
       try { if(type === 'hunt' || type === 'price') logEvent('post_ok', type, id, {market: mk()}); } catch(e) {}
       return _smp.apply(this, arguments);
     };
+    // form-fields-v1: which field people reach, and what was filled when they left without sending (no values are logged)
+    var FF = {
+      hunt:  {huntSearch: 'model', huntSuggestions: 'model', huntCond: 'cond', huntFacets: 'specs', huntPrice: 'budget', huntCity: 'city', huntWa: 'wa', huntReward: 'reward', huntRewardAmt: 'reward', huntTradeBox: 'swap'},
+      price: {priceSearch: 'model', priceSuggestions: 'model', priceCond: 'cond', priceFacets: 'specs', cashPrice: 'price', tradePrice: 'swap_price', priceCity: 'city', priceWa: 'wa', priceReward: 'reward', priceRewardAmt: 'reward', priceTradeBox: 'swap'}
+    };
+    var ffSeen = {hunt: {}, price: {}}, ffLast = {}, ffOpen = {}, ffSent = {};
+    function ffVal(id) { var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; }
+    function ffState(f) {
+      var filled = [], empty = [];
+      var chk = {
+        model: !!selectedModelId(f) || ffVal(f + 'Search').length > 0,
+        specs: !![].slice.call(document.querySelectorAll('#' + f + 'Facets select, #' + f + 'Facets input')).some(function(e) { return e.value && !e.disabled; }),
+        city: ffVal(f + 'City').length > 0,
+        wa: ffVal(f + 'Wa').replace(/\D/g, '').length >= 9
+      };
+      chk[f === 'hunt' ? 'budget' : 'price'] = +ffVal(f === 'hunt' ? 'huntPrice' : 'cashPrice') > 0;
+      var t = document.getElementById(f + 'TradeOn'); if(t && t.checked) chk.swap = true;
+      Object.keys(chk).forEach(function(k) { (chk[k] ? filled : empty).push(k); });
+      return {form: f, market: mk(), filled: filled.join(','), empty: empty.join(','), last: ffLast[f] || null};
+    }
+    function ffTouch(f, target) {
+      var el = target, key = null;
+      while(el && el.id !== f + 'FormCard') { if(el.id && FF[f][el.id]) { key = FF[f][el.id]; break; } if(el.id && el.id.indexOf(f + 'Trade') === 0) { key = 'swap'; break; } el = el.parentElement; }
+      if(!key) return;
+      ffOpen[f] = true; ffSent[f] = false; ffLast[f] = key;
+      if(ffSeen[f][key]) return; ffSeen[f][key] = 1;
+      logEvent('f_' + key, null, null, {form: f, market: mk()});
+    }
+    function ffLeave(f, why) {
+      if(!ffOpen[f] || ffSent[f]) return;
+      ffOpen[f] = false;
+      var st = ffState(f); st.why = why;
+      logEvent('form_left', null, null, st);
+    }
+    ['hunt', 'price'].forEach(function(f) {
+      var card = document.getElementById(f + 'FormCard'); if(!card) return;
+      card.addEventListener('focusin', function(e) { ffTouch(f, e.target); });
+      card.addEventListener('click', function(e) { ffTouch(f, e.target); });
+    });
+    document.addEventListener('visibilitychange', function() { if(document.visibilityState === 'hidden') { ffLeave('hunt', 'away'); ffLeave('price', 'away'); } });
+    var _swc = window.switchCategory;
+    window.switchCategory = function(id) {
+      if(id !== currentCategoryId) { ffLeave('hunt', 'market'); ffLeave('price', 'market'); ffSeen = {hunt: {}, price: {}}; started = {}; }
+      return _swc.apply(this, arguments);
+    };
+    var _smp2 = window.saveMyPost;
+    window.saveMyPost = function(type) { if(type === 'hunt' || type === 'price') { ffSent[type] = true; ffOpen[type] = false; } return _smp2.apply(this, arguments); };
     // post-busy-v1: a second tap while a post is still sending is ignored (Dec 10: a double tap showed «انعمل من قبل» right after a successful post)
     var postBusy = {};
     [['castHunt', 'hunt'], ['savePrice', 'price']].forEach(function(x) {
