@@ -95,6 +95,8 @@ select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;bac
 .poll-row{display:flex;gap:8px;align-items:stretch;margin-top:8px}.poll-row input{flex:1 1 auto;min-width:0;margin:0}.poll-row button{flex:none;font:inherit;font-size:15px;font-weight:900;padding:0 16px;border:0;cursor:pointer;background:#ffe14d;color:#1a0d2e;box-shadow:3px 3px 0 #ff2e88}.poll-row button:active{transform:translate(2px,2px);box-shadow:none} /* poll-row-style-v1 */
 .poll-skip{display:block;margin:10px 0 0 auto;padding:7px 14px;font:inherit;font-size:14px;font-weight:800;border:0;cursor:pointer;background:#1a0d2e;color:#a796cc;box-shadow:inset 0 0 0 2px #5b3a8c}.poll-btn{display:block;width:100%;margin-top:10px;padding:11px;font:inherit;font-size:16px;font-weight:900;border:0;cursor:pointer;background:#ff2e88;color:#fff;box-shadow:4px 4px 0 #000}.poll-skip:active,.poll-btn:active{transform:translate(2px,2px);box-shadow:none} /* poll-buttons-style-v1 */
 .vl-box{text-align:center}.vl-tag{display:inline-block;font-size:13px;font-weight:900;color:#0d0518;background:#29f0ff;padding:3px 10px;box-shadow:3px 3px 0 #000}.vl-name{font-size:30px;margin:14px 0 6px;color:#ffe14d;text-shadow:3px 3px 0 #ff2e88}.vl-blurb{font-size:15px;color:#d4c8ec;line-height:1.6;margin:0 0 14px}.vl-track{height:20px;background:#0d0518;box-shadow:inset 0 0 0 2px #5b3a8c;overflow:hidden}.vl-track i{display:block;height:100%;width:0;margin-left:auto;background:repeating-linear-gradient(90deg,#5dff8f 0 12px,#3fd06e 12px 16px);transition:width .6s}.vl-count{font-size:15px;font-weight:900;margin:6px 0 14px;color:#5dff8f}.vl-btn{display:block;width:100%;padding:14px;font:inherit;font-size:19px;font-weight:900;border:0;cursor:pointer;background:#ff2e88;color:#fff;box-shadow:4px 4px 0 #000}.vl-btn.s{background:#29f0ff;color:#0d0518;margin-top:10px}.vl-btn:active{transform:translate(2px,2px);box-shadow:none}.vl-ok{font-size:20px;font-weight:900;color:#5dff8f}.vl-sub{font-size:14px;color:#a796cc;margin-top:4px}.vl-skip{margin-top:14px;font:inherit;font-size:14px;font-weight:800;border:0;background:none;color:#a796cc;cursor:pointer}
+.mk-row{margin-top:8px;width:100%;flex:0 0 100%;box-sizing:border-box;padding:6px 10px 8px;box-shadow:inset 0 0 0 2px #3a1f63;font-size:14px;font-weight:700;color:#a796cc}.mk-row .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mk-row .t{white-space:nowrap}.mk-track{position:relative;margin-top:6px;height:34px;overflow:hidden}.mk-run{position:absolute;top:0;bottom:0;right:0;display:flex;align-items:center;gap:8px}.mk-run.scroll{right:auto;left:0;direction:ltr;flex-direction:row-reverse;animation:mkrun 14s linear infinite;will-change:transform}.mk-track:active .mk-run.scroll,.mk-track:hover .mk-run.scroll{animation-play-state:paused}@keyframes mkrun{from{transform:translateX(-50%)}to{transform:translateX(0)}}@media (prefers-reduced-motion:reduce){.mk-run.scroll{animation:none}.mk-track{overflow-x:auto}}.mk-row .mk-lead{display:inline-block;width:auto;margin:0;padding:4px 8px;font-size:13px;white-space:nowrap}.mk-row .mk-lead .n{padding:0 5px;margin:0 0 0 2px}.mk-sug{flex:none;font:inherit;font-size:13px;font-weight:800;border:0;background:#0d0518;padding:4px 8px;color:#29f0ff;cursor:pointer;white-space:nowrap;box-shadow:inset 0 0 0 2px #29f0ff}.mk-row .mk-lead{flex:none;direction:rtl}
+.mk-lead{display:block;width:100%;margin:6px 0 0;padding:7px 10px;font:inherit;font-size:14px;font-weight:800;text-align:right;border:0;cursor:pointer;background:#122a1d;color:#f3e9ff;box-shadow:inset 0 0 0 2px #5dff8f}.mk-lead b{color:#ffe14d}.mk-lead .n{display:inline-block;margin:0 4px;padding:0 7px;background:#5dff8f;color:#0d0518;font-weight:900;direction:ltr}.mk-lead .go{color:#5dff8f;white-space:nowrap} /* vote-leader-v1 */
 .mk-more{display:block;width:100%;margin:8px 0 0;padding:9px 12px;font:inherit;font-size:14px;font-weight:700;text-align:right;border:0;cursor:pointer;background:transparent;color:#a796cc;box-shadow:inset 0 0 0 2px #3a1f63}.mk-more b{color:#29f0ff}
 .wz-v,.wz-v b{color:#ffe14d}
 .posted > *:not(h2):not(.msg){display:none!important}
@@ -1787,9 +1789,31 @@ var html = '<button type="button" class="bb-strip" onclick="logEvent(\'board_fro
 allCategories.filter(function(c){return c.is_active;}).forEach(function(c) {
 html += '<button class="market-pill open'+(c.id===currentCategoryId?' active':'')+'" onclick="switchCategory('+c.id+')">'+esc(c.name)+'</button>';
 });
-html += '<button type="button" class="mk-more" onclick="openMarketVotes()">مو لاقيين سوقكم؟ <b>صوّتوا أو اقترحوا سوق جديد ←</b></button>'; // market-votes-link-v1
+var mkMore = '<button type="button" class="mk-more" onclick="openMarketVotes()">مو لاقيين سوقكم؟ <b>صوّتوا أو اقترحوا سوق جديد ←</b></button>'; // market-votes-link-v1
+var leads = allCategories.filter(function(c) { return !c.is_active; }).sort(function(a, b) { return ((lastCounts[b.id] || 0) - (lastCounts[a.id] || 0)) || ((a.sort_order || 999) - (b.sort_order || 999)); }); // vote-leader-v1: every upcoming market, most votes first
+if(!leads.length) html += mkMore;
+else {
+  var chips = leads.map(function(c) {
+    return '<button type="button" class="mk-lead" onclick="voteLeadOpen(' + c.id + ')" aria-label="صوّت لـ' + esc(c.name) + '"><b>' + esc(c.name) + '</b> <span class="n">' + Math.min(lastCounts[c.id] || 0, THRESHOLD) + '/' + THRESHOLD + '</span></button>';
+  }).join('');
+  // vote-ticker-v2: fixed phrase + «اقترحوا» on top; the markets below stand still while they fit, and scroll once they don't
+  html += '<div class="mk-row"><div class="top"><span class="t">مو لاقيين سوقكم؟ صوّتوا 👇 أو</span><button type="button" class="mk-sug" onclick="openMarketVotes()">+ اقترحوا سوق</button></div><div class="mk-track"><div class="mk-run">' + chips + '</div></div></div>';
+  setTimeout(mkFit, 0);
+}
 document.getElementById('marketStrip').innerHTML = html;
 renderVoteMarkets();
+}
+function mkFit() {
+  var tr = document.querySelector('#marketStrip .mk-track'), run = tr && tr.querySelector('.mk-run'); if(!run) return;
+  if(run.classList.contains('scroll')) { run.classList.remove('scroll'); run.innerHTML = run.getAttribute('data-one') || run.innerHTML; }
+  run.setAttribute('data-one', run.innerHTML);
+  if(run.scrollWidth > tr.clientWidth + 2) { run.innerHTML = run.innerHTML + run.innerHTML; run.classList.add('scroll'); }
+}
+window.addEventListener('resize', function() { clearTimeout(window.__mkFitT); window.__mkFitT = setTimeout(mkFit, 200); });
+function voteLeadOpen(id) { // vote-leader-v1: the leading upcoming market opens the one-tap voting card
+  var c = allCategories.find(function(x) { return x.id === id; }); if(!c) return;
+  logEvent('vote_leader_click', 'category', id, {slug: c.slug});
+  vlOpen(c, 'strip');
 }
 function openMarketVotes() { // market-votes-link-v1: the market voting lives on the polls page; jump straight to it
   logEvent('market_votes_open', null, null, {from: 'strip'});
@@ -2791,13 +2815,13 @@ function vlCapture() {
     vlOpen(c);
   })();
 }
-async function vlOpen(c) {
+async function vlOpen(c, from) {
   vlCat = c;
   var wz = document.querySelector('.wz-ov'); if(wz) wz.remove();
   document.getElementById('vlName').textContent = c.name;
   document.getElementById('vlBlurb').textContent = VL_BLURB[c.slug] || 'سوق جديد جاي على عنّا طلبكم، وبيفتح لما يوصل ' + THRESHOLD + ' صوت.';
   document.getElementById('voteModal').style.display = 'flex';
-  var src = ''; try { src = new URLSearchParams(location.search).get('src') || ''; } catch(e) {}
+  var src = from || ''; if(!src) { try { src = new URLSearchParams(location.search).get('src') || ''; } catch(e) {} }
   logEvent('vote_link_open', 'category', c.id, {slug: c.slug, src: src});
   await vlRefresh();
 }
