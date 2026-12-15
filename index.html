@@ -1162,6 +1162,48 @@ function collectAttrs(prefix) {
   return out;
 }
 
+// need-field-v1: a missing spec scrolls to its field and outlines it, instead of only a passing message
+function missingRequiredKeys(attrs) {
+  return currentSchema().filter(function(f) { return f.required && !attrs[f.key]; }).map(function(f) { return f.key; });
+}
+function needFacets(prefix, keys) {
+  var box = document.getElementById(prefix + 'Facets'); if(!box) return;
+  var first = null;
+  keys.forEach(function(k) {
+    var c = box.querySelector('[data-facet="' + k + '"]'); if(!c) return;
+    c.classList.add('need');
+    c.addEventListener('change', function h() { c.classList.remove('need'); c.removeEventListener('change', h); });
+    if(!first) first = c;
+  });
+  if(!first) return;
+  try { first.scrollIntoView({block: 'center', behavior: 'smooth'}); } catch(e) { first.scrollIntoView(); }
+  setTimeout(function() { try { first.focus({preventScroll: true}); } catch(e) {} }, 450);
+}
+// ssd-form-v1: NVMe drives are M.2, and a 2.5" drive is SATA, so the two specs follow each other
+['huntFacets', 'priceFacets'].forEach(function(id) {
+  document.addEventListener('change', function(e) {
+    var t = e.target; if(!t || !t.dataset || !t.closest || !t.closest('#' + id)) return;
+    var box = document.getElementById(id), f = t.dataset.facet;
+    var set = function(k, v) { var c = box.querySelector('[data-facet="' + k + '"]'); if(c && c.value !== v && [].some.call(c.options || [], function(o) { return o.value === v; })) { c.value = v; c.classList.remove('need'); } };
+    if(f === 'interface' && t.value === 'NVMe') set('form_factor', 'M.2 2280');
+    if(f === 'form_factor' && t.value === '2.5"') set('interface', 'SATA');
+    // options-by-v1: a spec can narrow another one's list, e.g. the SSD brand → the sizes that brand sells (map kept in the database)
+    var forHunt = id === 'huntFacets';
+    currentSchema().forEach(function(g) {
+      if(!g.options_by || g.options_by.key !== f) return;
+      var c = box.querySelector('[data-facet="' + g.key + '"]'); if(!c || c.tagName !== 'SELECT') return;
+      var all = facetOptions(g), list = (g.options_by.map || {})[t.value];
+      var opts = Array.isArray(list) ? all.filter(function(v) { return list.indexOf(v) >= 0 || list.indexOf(+v) >= 0 || list.indexOf(String(v)) >= 0; }) : all;
+      if(!opts.length) opts = all;
+      var keep = c.value;
+      c.innerHTML = '<option value="">غير محدد</option>' + opts.map(function(v) {
+        var txt = (g.type === 'number') ? (v + (g.unit || '') + ((forHunt && g.match === 'min') ? '+' : '')) : v;
+        return '<option value="' + esc(v) + '">' + esc(txt) + '</option>';
+      }).join('');
+      if(keep && opts.some(function(v) { return String(v) === keep; })) c.value = keep;
+    });
+  });
+});
 function missingRequired(attrs) {
   return currentSchema().filter(function(f) { return f.required && !attrs[f.key]; })
     .map(function(f) { return f.label; });
@@ -2085,12 +2127,12 @@ if(clash) { toast('⚠️ ' + clash, 'err'); return; }
 
 if(!searchVal && !priceSelectedModelId) {
   var missing = missingRequired(attrs);
-  if(missing.length) { toast('حددوا: ' + missing.join('، '), 'err'); return; }
+  if(missing.length) { toast('حددوا: ' + missing.join('، ') + ' 👇', 'err'); needFacets('price', missingRequiredKeys(attrs)); return; }
 }
 
 var hasHealth = currentSchema().some(function(f) { return f.key === 'health'; });
 if(hasHealth && val('priceCond') === 'used' && !attrs.health) {
-  toast('حددوا الفحص (هيلث) للـ SSD المستعمل — من 95% وفوق', 'err');
+  toast('حددوا الفحص (هيلث) للـ SSD المستعمل 👇 (الموقع بيقبل 95% وفوق)', 'err'); needFacets('price', ['health']);
   return;
 }
 
@@ -2170,12 +2212,12 @@ if(clash) { toast('⚠️ ' + clash, 'err'); return; }
 
 if(!searchVal && !huntSelectedModelId) {
   var missing = missingRequired(attrs);
-  if(missing.length) { toast('حددوا: ' + missing.join('، '), 'err'); return; }
+  if(missing.length) { toast('حددوا: ' + missing.join('، ') + ' 👇', 'err'); needFacets('hunt', missingRequiredKeys(attrs)); return; }
 }
 
 var hasHealth = currentSchema().some(function(f) { return f.key === 'health'; });
 if(hasHealth && val('huntCond') === 'used' && !attrs.health) {
-  toast('حددوا الفحص (هيلث) للـ SSD المستعمل — من 95% وفوق', 'err');
+  toast('حددوا الفحص (هيلث) للـ SSD المستعمل 👇 (الموقع بيقبل 95% وفوق)', 'err'); needFacets('hunt', ['health']);
   return;
 }
 
