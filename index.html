@@ -95,6 +95,7 @@ select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;bac
 .poll-row{display:flex;gap:8px;align-items:stretch;margin-top:8px}.poll-row input{flex:1 1 auto;min-width:0;margin:0}.poll-row button{flex:none;font:inherit;font-size:15px;font-weight:900;padding:0 16px;border:0;cursor:pointer;background:#ffe14d;color:#1a0d2e;box-shadow:3px 3px 0 #ff2e88}.poll-row button:active{transform:translate(2px,2px);box-shadow:none} /* poll-row-style-v1 */
 .poll-skip{display:block;margin:10px 0 0 auto;padding:7px 14px;font:inherit;font-size:14px;font-weight:800;border:0;cursor:pointer;background:#1a0d2e;color:#a796cc;box-shadow:inset 0 0 0 2px #5b3a8c}.poll-btn{display:block;width:100%;margin-top:10px;padding:11px;font:inherit;font-size:16px;font-weight:900;border:0;cursor:pointer;background:#ff2e88;color:#fff;box-shadow:4px 4px 0 #000}.poll-skip:active,.poll-btn:active{transform:translate(2px,2px);box-shadow:none} /* poll-buttons-style-v1 */
 .vl-box{text-align:center}.vl-tag{display:inline-block;font-size:13px;font-weight:900;color:#0d0518;background:#29f0ff;padding:3px 10px;box-shadow:3px 3px 0 #000}.vl-name{font-size:30px;margin:14px 0 6px;color:#ffe14d;text-shadow:3px 3px 0 #ff2e88}.vl-blurb{font-size:15px;color:#d4c8ec;line-height:1.6;margin:0 0 14px}.vl-track{height:20px;background:#0d0518;box-shadow:inset 0 0 0 2px #5b3a8c;overflow:hidden}.vl-track i{display:block;height:100%;width:0;margin-left:auto;background:repeating-linear-gradient(90deg,#5dff8f 0 12px,#3fd06e 12px 16px);transition:width .6s}.vl-count{font-size:15px;font-weight:900;margin:6px 0 14px;color:#5dff8f}.vl-btn{display:block;width:100%;padding:14px;font:inherit;font-size:19px;font-weight:900;border:0;cursor:pointer;background:#ff2e88;color:#fff;box-shadow:4px 4px 0 #000}.vl-btn.s{background:#29f0ff;color:#0d0518;margin-top:10px}.vl-btn:active{transform:translate(2px,2px);box-shadow:none}.vl-ok{font-size:20px;font-weight:900;color:#5dff8f}.vl-sub{font-size:14px;color:#a796cc;margin-top:4px}.vl-skip{margin-top:14px;font:inherit;font-size:14px;font-weight:800;border:0;background:none;color:#a796cc;cursor:pointer}
+.mt-badge{float:left;margin-top:2px;font:inherit;font-size:11px;font-weight:900;line-height:1.5;padding:1px 7px;border:0;cursor:pointer;box-shadow:2px 2px 0 #000}.mt-badge.match{background:#5dff8f;color:#0d0518}.mt-badge.close{background:#ffe14d;color:#1a0d2e}.mt-flash{animation:mtflash 1.6s ease-out}@keyframes mtflash{0%,30%{box-shadow:inset 0 0 0 4px #ffe14d,0 0 18px #ffe14d}100%{box-shadow:none}} /* match-badge-v1 */
 .mk-row{margin-top:8px;width:100%;flex:0 0 100%;box-sizing:border-box;padding:6px 10px 8px;box-shadow:inset 0 0 0 2px #3a1f63;font-size:14px;font-weight:700;color:#a796cc}.mk-row .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mk-row .t{white-space:nowrap}.mk-track{position:relative;margin-top:6px;height:34px;overflow:hidden}.mk-run{position:absolute;top:0;bottom:0;right:0;display:flex;align-items:center;gap:8px}.mk-run.scroll{right:auto;left:0;direction:ltr;flex-direction:row-reverse;animation:mkrun 14s linear infinite;will-change:transform}.mk-track:active .mk-run.scroll,.mk-track:hover .mk-run.scroll{animation-play-state:paused}@keyframes mkrun{from{transform:translateX(-50%)}to{transform:translateX(0)}}@media (prefers-reduced-motion:reduce){.mk-run.scroll{animation:none}.mk-track{overflow-x:auto}}.mk-row .mk-lead{display:inline-block;width:auto;margin:0;padding:4px 8px;font-size:13px;white-space:nowrap}.mk-row .mk-lead .n{padding:0 5px;margin:0 0 0 2px}.mk-sug{flex:none;font:inherit;font-size:13px;font-weight:800;border:0;background:#0d0518;padding:4px 8px;color:#29f0ff;cursor:pointer;white-space:nowrap;box-shadow:inset 0 0 0 2px #29f0ff}.mk-row .mk-lead{flex:none;direction:rtl}
 .mk-lead{display:block;width:100%;margin:6px 0 0;padding:7px 10px;font:inherit;font-size:14px;font-weight:800;text-align:right;border:0;cursor:pointer;background:#122a1d;color:#f3e9ff;box-shadow:inset 0 0 0 2px #5dff8f}.mk-lead b{color:#ffe14d}.mk-lead .n{display:inline-block;margin:0 4px;padding:0 7px;background:#5dff8f;color:#0d0518;font-weight:900;direction:ltr}.mk-lead .go{color:#5dff8f;white-space:nowrap} /* vote-leader-v1 */
 .mk-more{display:block;width:100%;margin:8px 0 0;padding:9px 12px;font:inherit;font-size:14px;font-weight:700;text-align:right;border:0;cursor:pointer;background:transparent;color:#a796cc;box-shadow:inset 0 0 0 2px #3a1f63}.mk-more b{color:#29f0ff}
@@ -2032,6 +2033,63 @@ function renderFeed(kind) {
   container.innerHTML = rows.map(function(r) { return renderRow(r, kind); }).join('');
 }
 
+// match-badge-v1: a request and an offer in the same market that fit each other get a badge that jumps to the other one
+function mtAttrs(x) {
+  var a = {}, m = x.models || (x.model_id ? getModelById(x.model_id) : null);
+  if(m && m.attributes) Object.keys(m.attributes).forEach(function(k) { a[k] = m.attributes[k]; });
+  Object.keys(x.attributes || {}).forEach(function(k) { if(x.attributes[k] !== '' && x.attributes[k] != null) a[k] = x.attributes[k]; });
+  return a;
+}
+function mtPair(h, p) { // match-badge-v2: a 0–100 score (specs 80%, price 20%), null when no badge
+  if(!h || !p) return null;
+  var budget = +h.target_price || 0, price = +p.cash_price || 0;
+  if(!(budget > 0 && price > 0) || price > budget * 1.15) return null;
+  var priceF = price <= budget ? 1 : 1 - ((price - budget) / (budget * 0.15)) * 0.5;
+  var specF;
+  if(h.model_id && p.model_id) {
+    if(h.model_id !== p.model_id) return null;
+    specF = 1;
+  } else {
+    var ha = mtAttrs(h), pa = mtAttrs(p), schema = currentSchema() || [];
+    var compared = 0, okN = 0, reqCompared = 0, reqOk = true;
+    schema.forEach(function(f) {
+      var hv = ha[f.key]; if(hv === undefined || hv === null || hv === '') return;
+      var pv = pa[f.key], ok = (pv !== undefined && pv !== null && pv !== '') && (f.match === 'min' ? (+pv >= +hv) : String(pv) === String(hv));
+      compared++; if(ok) okN++;
+      if(f.required) { reqCompared++; if(!ok) reqOk = false; }
+    });
+    if(compared < 2 || !reqOk) return null;
+    if(!reqCompared && okN < compared) return null;
+    specF = okN / compared;
+  }
+  var pct = Math.round((specF * 0.8 + priceF * 0.2) * 20) * 5;
+  return pct >= 60 ? pct : null;
+}
+function mtFind(kind, r) {
+  var other = kind === 'hunt' ? 'price' : 'hunt', best = null, n = 0;
+  (feedData[other] || []).forEach(function(o) {
+    if(o.expires_at && new Date(o.expires_at) < new Date()) return;
+    if(isMyPost(kind, r.id) && isMyPost(other, o.id)) return;
+    var pct = kind === 'hunt' ? mtPair(r, o) : mtPair(o, r); if(pct == null) return;
+    n++;
+    if(!best || pct > best.pct) best = {pct: pct, kind: other, id: o.id};
+  });
+  if(best) { best.n = n; best.level = best.pct >= 90 ? 'match' : 'close'; }
+  return best;
+}
+function mtBadge(kind, r) {
+  var b = mtFind(kind, r); if(!b) return '';
+  var what = kind === 'hunt' ? 'عرض' : 'طلب';
+  return ' <button type="button" class="mt-badge ' + b.level + '" onclick="mtGo(\'' + b.kind + '\',' + b.id + ',' + b.pct + ')">🎯 يوجد ' + what + ' مطابق ' + (b.pct === 100 ? '100%' : 'بنسبة ' + b.pct + '%') + (b.n > 1 ? ' (' + b.n + ')' : '') + '</button>';
+}
+function mtGo(kind, id, pct) {
+  logEvent('match_badge_click', kind, id, {pct: pct});
+  var el = document.getElementById('row-' + kind + '-' + id);
+  if(!el && feedFilters[kind] !== 'all') { feedFilters[kind] = 'all'; renderFilters(kind); renderFeed(kind); el = document.getElementById('row-' + kind + '-' + id); }
+  if(!el) return;
+  el.scrollIntoView({block: 'center', behavior: 'smooth'});
+  el.classList.remove('mt-flash'); void el.offsetWidth; el.classList.add('mt-flash');
+}
 function renderRow(r, kind) {
   feedRows[kind + '_' + r.id] = r;
   var label = kind === 'hunt' ? huntLabel(r) : priceLabel(r);
@@ -2069,7 +2127,7 @@ function renderRow(r, kind) {
   var cls = 'row' + (mine ? ' mine' : '') + (expired ? ' expired' : '');
 
   return '<div class="' + cls + '" id="row-' + kind + '-' + r.id + '">' +
-    '<span>' + label + ' <span class="tag">' + (condLabel[r.condition] || esc(r.condition)) + '</span>' + (cityMap[kind + '_' + r.id] ? ' <span class="city-tag">📍 ' + esc(cityMap[kind + '_' + r.id]) + '</span>' : '') + ' <span style="color:#666;font-size:11px;">' + timeAgo(r.created_at) + '</span></span>' +
+    '<span>' + label + ' <span class="tag">' + (condLabel[r.condition] || esc(r.condition)) + '</span>' + (cityMap[kind + '_' + r.id] ? ' <span class="city-tag">📍 ' + esc(cityMap[kind + '_' + r.id]) + '</span>' : '') + ' <span style="color:#666;font-size:11px;">' + timeAgo(r.created_at) + '</span>' + mtBadge(kind, r) + '</span>' +
     '<div class="row-actions">' + priceBit + actionBtns + '</div>' +
     tradeLine(r, kind) +
     tradeActions(r, kind) +
