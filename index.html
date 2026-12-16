@@ -453,6 +453,11 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 .wz-pan-hunt .wz-chip{border-color:#4dffa0;color:#4dffa0}
 .wz-pan-trade .wz-chip{border-color:#d4a8ff;color:#d4a8ff}
 .wz-b[aria-expanded=true]{background:rgba(255,255,255,.08)}
+.wz-two{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px} /* wz-two-v1 */
+.wz-two .wz-b{flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:5px;margin:0;padding:13px 8px;box-shadow:inset 0 0 0 3px currentColor,4px 4px 0 #ff2e88}
+.wz-two .wz-b i{width:auto;font-size:26px}
+.wz-two .wz-b b{font-size:15px;line-height:1.35}
+.wz-two .wz-b span{font-size:11.5px;line-height:1.45}
 
 .wz-reopen{background:none;border:0;border-bottom:1px dashed #ffc94d;color:#ffc94d;font:inherit;font-size:13px;padding:0 0 2px;cursor:pointer}
 </style>
@@ -4595,7 +4600,7 @@ wake();
     var pan=document.createElement('div'); pan.className='wz-pan wz-pan-'+choice;
     pan.innerHTML='<div class="wz-pq">في أي سوق؟</div><div class="wz-chips">'+
       ms.map(function(c){ return '<button type="button" class="wz-chip" data-m="'+c.id+'">'+esc(c.name)+'</button>'; }).join('')+'</div>';
-    btn.parentNode.insertBefore(pan, btn.nextSibling);
+    var host=btn.closest('.wz-two')||btn; host.parentNode.insertBefore(pan, host.nextSibling); // wz-two-v1
     pan.addEventListener('click',function(e){
       var ch=e.target.closest('[data-m]'); if(!ch) return;
       e.stopPropagation();
@@ -4620,9 +4625,11 @@ wake();
       '<button class="wz-x" type="button" aria-label="إغلاق" data-c="">×</button>'+
       '<div class="tl-hi"><img class="wz-logo" src="logo.webp" alt="" onerror="this.style.display=\'none\'"><img class="tl" src="talloub-wave.gif" alt="" width="80" height="88" onerror="this.remove()"></div>'+
       '<h2>أهلا فيك 👋</h2><div class="wz-q">شو عبالك تعمل؟</div><div class="wz-s">اختار، وبتقدر تغيّر بأي وقت</div>'+
-      '<button class="wz-b wz-g" type="button" data-c="hunt" aria-expanded="false" style="padding:15px 13px;box-shadow:inset 0 0 0 3px #4dffa0,4px 4px 0 #ff2e88"><i>📢</i><div><b>بدور على قطعة؟ اطلبها</b><span>انشر طلبك وميزانيتك، واللي عنده بيرد عليك</span></div></button>'+
-      '<button class="wz-b wz-c" type="button" data-c="build"><i>🧩</i><div><b>بدي جهاز كامل</b><span>حط ميزانيتك واستقبل عروض</span></div></button>'+
+      '<div class="wz-two">'+ /* wz-two-v1 */
+      '<button class="wz-b wz-g" type="button" data-c="hunt" aria-expanded="false"><i>📢</i><div><b>بدور على قطعة؟ اطلبها</b><span>انشر طلبك وميزانيتك، واللي عنده بيرد عليك</span></div></button>'+
       '<button class="wz-b wz-y" type="button" data-c="price" aria-expanded="false"><i>🚚</i><div><b>عندي قطعة بدي أبيعها</b><span>انشر عرضك بسعر الكاش</span></div></button>'+
+      '</div>'+
+      '<button class="wz-b wz-c" type="button" data-c="build"><i>🧩</i><div><b>بدي جهاز كامل</b><span>حط ميزانيتك واستقبل عروض</span></div></button>'+
       '<button class="wz-b wz-p" type="button" data-c="trade" aria-expanded="false"><i>🔄</i><div><b>بدي أبدّل</b><span>شوف كل البدلات، من نفس السوق ومن أسواق ثانية</span></div></button>'+
       '<button class="wz-b wz-n" type="button" data-c=""><i>👀</i><div><b>بس بتفرّج</b><span>شوف الطلبات والعروض</span></div></button>'+
       '<button class="wz-b wz-v" type="button" data-c="polls"><i>📊</i><div><b>شارك معرفتك بالسوق وصوّت</b><span>شو الناس بتدوّر عليه، وكم بتسوى القطع</span></div></button>'+
@@ -4640,7 +4647,7 @@ wake();
       if(e.target.closest('[data-login]')){ mark(); logEvent('wizard_choice',null,null,{choice:'login'}); ov.remove(); ov=null; document.removeEventListener('keydown',onKey); openAuth('login'); }
     });
     document.addEventListener('keydown',onKey);
-    var first=ov.querySelector('.wz-g'); if(first) try{first.focus({preventScroll:true});}catch(e){}
+    var first=ov.querySelector('.wz-card'); if(first) try{first.setAttribute('tabindex','-1');first.style.outline='none';first.focus({preventScroll:true});}catch(e){} // wz-two-v1: no button pre-selected
   }
   window.showWelcome=function(){ closePanels(); if(ov){ return; } shown=false; open(true); };
   setTimeout(open, 900);
