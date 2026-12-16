@@ -742,11 +742,9 @@ el.style.display = 'block';
 });
 
 var db = null;
+var SB_URL = 'https://ktngduotvfaxnohvcasf.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmdkdW90dmZheG5vaHZjYXNmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0NzY5MTgsImV4cCI6MjEwMzA1MjkxOH0.w1f88i4Cux1FqReObhaZaEYwvLbLh6dPUQY0lrKrLRA'; // keepalive-v1: also used to send the last event as a page closes
 try {
-db = window.supabase.createClient(
-'https://ktngduotvfaxnohvcasf.supabase.co',
-'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmdkdW90dmZheG5vaHZjYXNmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0NzY5MTgsImV4cCI6MjEwMzA1MjkxOH0.w1f88i4Cux1FqReObhaZaEYwvLbLh6dPUQY0lrKrLRA'
-);
+db = window.supabase.createClient(SB_URL, SB_KEY);
 } catch(e) { db = null; }
 
 var THRESHOLD = 25;
@@ -813,6 +811,14 @@ function myToken() {
   }
 }
 
+// keepalive-v1: sends an event the browser finishes even while the page closes or reloads
+function logEventKeep(eventType, targetType, targetId, metadata) {
+  try {
+    fetch(SB_URL + '/rest/v1/engagement_events', {method: 'POST', keepalive: true,
+      headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal'},
+      body: JSON.stringify({event_type: eventType, target_type: targetType || null, target_id: targetId || null, user_token: myToken(), metadata: metadata || {}})});
+  } catch(e) { logEvent(eventType, targetType, targetId, metadata); }
+}
 function logEvent(eventType, targetType, targetId, metadata) {
   try {
     if(!db) return;
@@ -3253,14 +3259,17 @@ function fnInit() {
       if(!ffOpen[f] || ffSent[f]) return;
       ffOpen[f] = false;
       var st = ffState(f); st.why = why;
-      logEvent('form_left', null, null, st);
+      logEventKeep('form_left', null, null, st);
     }
     ['hunt', 'price'].forEach(function(f) {
       var card = document.getElementById(f + 'FormCard'); if(!card) return;
-      card.addEventListener('focusin', function(e) { ffTouch(f, e.target); });
-      card.addEventListener('click', function(e) { ffTouch(f, e.target); });
+      // form-fields-v2: only real taps and typing count, not the cursor the page places by itself
+      card.addEventListener('pointerdown', function(e) { ffTouch(f, e.target); });
+      card.addEventListener('input', function(e) { ffTouch(f, e.target); });
+      card.addEventListener('change', function(e) { if(e.isTrusted) ffTouch(f, e.target); });
     });
     document.addEventListener('visibilitychange', function() { if(document.visibilityState === 'hidden') { ffLeave('hunt', 'away'); ffLeave('price', 'away'); } });
+    window.addEventListener('pagehide', function() { ffLeave('hunt', 'reload'); ffLeave('price', 'reload'); });
     var _swc = window.switchCategory;
     window.switchCategory = function(id) {
       if(id !== currentCategoryId) { ffLeave('hunt', 'market'); ffLeave('price', 'market'); ffSeen = {hunt: {}, price: {}}; started = {}; }
