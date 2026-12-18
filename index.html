@@ -109,7 +109,9 @@ select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;bac
 .need-dir{box-shadow:0 0 0 3px #ff6b8a;padding:4px}
 .need-dir::after{content:'👆 مين بيدفع الفرق؟';display:block;color:#ff6b8a;font-size:13px;font-weight:800;margin-top:4px}
 .x-mkt{margin-bottom:8px}
-.sw-line[hidden]{display:none!important}.sw-line{display:block;width:100%;margin:-8px 0 16px;padding:9px 12px;font:inherit;font-size:14px;font-weight:800;text-align:right;border:0;cursor:pointer;background:#122a1d;color:#5dff8f;box-shadow:inset 0 0 0 2px #5dff8f}
+.sw-line[hidden]{display:none!important}
+.sw-line.rw-line{background:#2a2110;color:#ffd36b;box-shadow:inset 0 0 0 2px #ffd36b} .sw-line.rw-line .sw-c{box-shadow:inset 0 0 0 2px #a8842e} .sw-line.rw-line .sw-c.me{box-shadow:inset 0 0 0 2px #5dff8f} .sw-line.rw-line b{color:#ffd36b} /* reward-line-v1 */
+.sw-line.ln-flip{animation:lnFlip .35s ease-out} @keyframes lnFlip{from{transform:perspective(400px) rotateX(80deg);opacity:0}to{transform:none;opacity:1}} @media (prefers-reduced-motion:reduce){.sw-line.ln-flip{animation:none}}.sw-line{display:block;width:100%;margin:-8px 0 16px;padding:9px 12px;font:inherit;font-size:14px;font-weight:800;text-align:right;border:0;cursor:pointer;background:#122a1d;color:#5dff8f;box-shadow:inset 0 0 0 2px #5dff8f}
 .sw-line b{color:#ffe14d}
 .sw-line .sw-t{margin-left:4px}.sw-line .sw-c{display:inline-block;margin:3px 0 3px 6px;padding:3px 9px;background:#0d0518;box-shadow:inset 0 0 0 2px #2f8a55;color:#f3e9ff;font-size:14px;white-space:nowrap}.sw-line .sw-c.me{box-shadow:inset 0 0 0 2px #ffe14d}.sw-line .sw-a{white-space:nowrap}
 .sw-post{display:flex;gap:8px;margin:0 0 12px}.sw-pb{flex:1;font:inherit;font-weight:900;font-size:14px;padding:10px 6px;border:0;cursor:pointer;background:#ff2e88;color:#fff;box-shadow:3px 3px 0 #000}.sw-pb.s{background:#1f7a46}
@@ -490,6 +492,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <div class="market-strip" id="marketStrip"></div>
 <div class="pv-row solo" id="pvRow"><div class="pv-tick" id="pvTick" hidden onclick="openPolls()" role="button" aria-label="نتائج التصويت"></div><button type="button" class="pv-btn" onclick="openPolls()">📊 شارك معرفتك بالسوق وصوّت</button></div><!-- polls-page-v1 -->
 <button type="button" class="sw-line" id="swLine" hidden onclick="swLineTap(event)"></button><!-- swaps-page-v1 + swaps-summary-v1 -->
+<button type="button" class="sw-line rw-line" id="rwLine" hidden onclick="rwLineTap(event)"></button><!-- reward-line-v1 -->
 
 <div class="feed-section">
   <h2>🟢 العروض</h2>
@@ -1192,6 +1195,14 @@ function needFacets(prefix, keys) {
   if(!first) return;
   try { first.scrollIntoView({block: 'center', behavior: 'smooth'}); } catch(e) { first.scrollIntoView(); }
   setTimeout(function() { try { first.focus({preventScroll: true}); } catch(e) {} }, 450);
+}
+// need-price-v1: outline an empty input, bring it to the middle of the screen and put the cursor in it
+function needInput(id) {
+  var el = document.getElementById(id); if(!el) return;
+  el.classList.add('need');
+  el.addEventListener('input', function h() { el.classList.remove('need'); el.removeEventListener('input', h); });
+  try { el.scrollIntoView({block: 'center', behavior: 'smooth'}); } catch(e) { el.scrollIntoView(); }
+  setTimeout(function() { try { el.focus({preventScroll: true}); } catch(e) {} }, 450);
 }
 // ssd-form-v1: NVMe drives are M.2, and a 2.5" drive is SATA, so the two specs follow each other
 ['huntFacets', 'priceFacets'].forEach(function(id) {
@@ -1983,10 +1994,12 @@ async function finishFeeds(rewards) {
   tickerLoad();
   xTradesLoad(currentCategoryId);
   swLineLoad(currentCategoryId);
+  rwLineLoad(currentCategoryId); // reward-line-v1
   renderFilters('price');
   renderFilters('hunt');
   renderFeed('price');
   renderFeed('hunt');
+  if(rwLinePending) { rwLinePending = false; rwShowRewards(); } // reward-line-v1
   rwFocusDeep();
 }
 async function loadFeeds() {
@@ -2007,6 +2020,7 @@ function renderFilters(kind) {
     {k: 'trade', label: '🔄 بدل'},
     {k: 'boosted', label: '🔥 مدعوم'}
   ];
+  if(f === 'reward' || (feedData[kind] || []).some(function(r) { return rewardMap[kind + '_' + r.id]; })) chips.push({k: 'reward', label: '🎁 مكافأة'}); // reward-line-v1
   var html = chips.map(function(c) {
     return '<button class="filter-chip' + (f === c.k ? ' on' : '') + '" onclick="setFilter(\'' + kind + '\',\'' + c.k + '\')">' + c.label + '</button>';
   }).join('');
@@ -2027,6 +2041,7 @@ function applyFilter(rows, kind) {
   if(f === 'trade') return rows.filter(function(r) { return r.trade_intent && r.trade_intent.accepted; });
   if(f === 'boosted') return rows.filter(function(r) { return (r.boost_count || 0) > 0; });
   if(f === 'mine') return rows.filter(function(r) { return isMyPost(kind, r.id); });
+  if(f === 'reward') return rows.filter(function(r) { return rewardMap[kind + '_' + r.id]; }); // reward-line-v1
   return rows;
 }
 
@@ -2230,7 +2245,7 @@ if(hasHealth && val('priceCond') === 'used' && !attrs.health) {
 }
 
 var cash = +val('cashPrice');
-if(!cash) { toast('إضافة سعر الكاش', 'err'); return; }
+if(!cash) { toast('💰 اكتب سعرك هون 👇', 'err'); needInput('cashPrice'); return; } // need-price-v1
 if(!waCheck('price')) return;
 
 
@@ -2315,7 +2330,7 @@ if(hasHealth && val('huntCond') === 'used' && !attrs.health) {
 }
 
 var budget = +val('huntPrice');
-if(!budget) { toast('إضافة أقصى ميزانية', 'err'); return; }
+if(!budget) { toast('💰 حط أقصى ميزانيتك هون 👇', 'err'); needInput('huntPrice'); return; } // need-price-v1
 if(!waCheck('hunt')) return;
 
 var tradeHunt_ = collectTrade('hunt');
@@ -2606,7 +2621,7 @@ async function swLineLoad(cat) {
     var list = Object.keys(cnt).map(function(k) { return {id: +k, n: cnt[k]}; })
       .filter(function(m) { return xMktName(m.id); })
       .sort(function(a, b) { return (b.n - a.n) || ((b.id === cat) - (a.id === cat)); });
-    if(!list.length) { el.hidden = true; return; }
+    if(!list.length) { lnSet('sw', false); return; }
     var shown = list.slice(0, 3), more = list.length - shown.length;
     if(more > 0 && !shown.some(function(m) { return m.id === cat; })) {
       var mine = list.find(function(m) { return m.id === cat; });
@@ -2615,12 +2630,68 @@ async function swLineLoad(cat) {
     el.innerHTML = '<span class="sw-t">🔄 طلبات بدل نشطة:</span> ' +
       shown.map(function(m) { return '<span class="sw-c' + (m.id === cat ? ' me' : '') + '" data-cat="' + m.id + '"><bdi>' + esc(xMktName(m.id)) + '</bdi> <b>' + (m.n >= 60 ? '60+' : m.n) + '</b></span>'; }).join('') +
       (more > 0 ? '<span class="sw-c" data-cat="0"><bdi dir="ltr">+' + more + '</bdi></span>' : '') + ' <span class="sw-a">←</span>';
-    el.hidden = false;
-  } catch(e) { el.hidden = true; }
+    lnSet('sw', true);
+  } catch(e) { lnSet('sw', false); }
 }
 function swLineTap(e) {
   var c = e.target.closest('[data-cat]');
   openSwaps(c ? +c.getAttribute('data-cat') : 0, 'line');
+}
+// reward-line-v1: gold «جيبله مشتري» line; shares one slot with the green swaps line and flips every 4s when both have something
+var lnHas = {sw: false, rw: false}, lnCur = 'sw', lnTimer = null, lnHold = 0, rwLinePending = false;
+function lnShow(w) {
+  lnCur = w;
+  ['sw', 'rw'].forEach(function(k) { var el = document.getElementById(k + 'Line'); if(!el) return;
+    var on = k === w; if(on && el.hidden) { el.classList.remove('ln-flip'); void el.offsetWidth; el.classList.add('ln-flip'); } el.hidden = !on; });
+}
+function lnSet(k, has) {
+  lnHas[k] = has;
+  if(lnHas.sw && lnHas.rw) {
+    lnShow(lnCur);
+    if(!lnTimer) lnTimer = setInterval(function() { if(Date.now() < lnHold || document.hidden) return; lnShow(lnCur === 'sw' ? 'rw' : 'sw'); }, 4000);
+  } else {
+    if(lnTimer) { clearInterval(lnTimer); lnTimer = null; }
+    lnCur = lnHas.rw && !lnHas.sw ? 'rw' : 'sw';
+    ['sw', 'rw'].forEach(function(x) { var el = document.getElementById(x + 'Line'); if(el) el.hidden = !lnHas[x]; });
+  }
+}
+['swLine', 'rwLine'].forEach(function(id) { var el = document.getElementById(id); if(!el) return;
+  el.addEventListener('pointerdown', function() { lnHold = Date.now() + 60000; });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev) { el.addEventListener(ev, function() { lnHold = Date.now() + 1500; }); });
+});
+function rwFmt(a) { a = Math.round((+a || 0) * 10) / 10; return a % 1 ? a.toFixed(1) : String(a); }
+async function rwLineLoad(cat) {
+  var el = document.getElementById('rwLine'); if(!el) return;
+  try {
+    var r = await db.rpc('get_rewards_summary');
+    var rows = (r && !r.error && r.data) || [];
+    if(cat !== currentCategoryId) return;
+    var list = rows.map(function(x) { return {id: +x.category_id, n: +x.n || 0, amt: +x.top_amount || 0}; })
+      .filter(function(m) { return m.n > 0 && xMktName(m.id); })
+      .sort(function(a, b) { return ((b.id === cat) - (a.id === cat)) || (b.n - a.n) || (b.amt - a.amt); });
+    if(!list.length) { lnSet('rw', false); return; }
+    var shown = list.slice(0, 3), more = list.length - shown.length;
+    el.innerHTML = '<span class="sw-t">🎁 جيبله مشتري واربح:</span> ' +
+      shown.map(function(m) { return '<span class="sw-c' + (m.id === cat ? ' me' : '') + '" data-cat="' + m.id + '"><bdi>' + esc(xMktName(m.id)) + '</bdi> ' + (m.n > 1 ? '<b>' + m.n + '</b> · لحد ' : '· ') + '<b>' + rwFmt(m.amt) + ' د</b></span>'; }).join('') +
+      (more > 0 ? '<span class="sw-c" data-cat="' + list[3].id + '"><bdi dir="ltr">+' + more + '</bdi></span>' : '') + ' <span class="sw-a">←</span>';
+    el.setAttribute('data-first', shown[0].id);
+    lnSet('rw', true);
+  } catch(e) { lnSet('rw', false); }
+}
+function rwLineTap(e) {
+  var el = document.getElementById('rwLine'), c = e.target.closest('[data-cat]');
+  var id = c ? +c.getAttribute('data-cat') : +(el && el.getAttribute('data-first') || 0); if(!id) return;
+  logEvent('reward_line_click', 'category', id, {market: xMktName(id)});
+  if(id === currentCategoryId) rwShowRewards(); else { rwLinePending = true; switchCategory(id); }
+}
+function rwShowRewards() {
+  var first = null;
+  ['price', 'hunt'].forEach(function(k) {
+    if((feedData[k] || []).some(function(r) { return rewardMap[k + '_' + r.id]; })) { feedFilters[k] = 'reward'; if(!first) first = k; }
+    renderFilters(k); renderFeed(k);
+  });
+  var at = first && document.getElementById(first + 'Filters');
+  if(at) setTimeout(function() { try { at.scrollIntoView({block: 'start', behavior: 'smooth'}); } catch(e) { at.scrollIntoView(); } }, 150);
 }
 function swCapture() {
   try { if(new URLSearchParams(location.search).has('swaps')) { lsSet('wz_seen', '1'); setTimeout(function() { openSwaps(0, 'link'); }, 900); } } catch(e) {}
@@ -3269,7 +3340,7 @@ function fnInit() {
     ['hunt', 'price'].forEach(function(f) {
       var card = document.getElementById(f + 'FormCard'); if(!card) return;
       // form-fields-v2: only real taps and typing count, not the cursor the page places by itself
-      card.addEventListener('pointerdown', function(e) { ffTouch(f, e.target); });
+      card.addEventListener('click', function(e) { if(e.isTrusted) ffTouch(f, e.target); }); // need-price-v1: a tap, not the start of a scroll
       card.addEventListener('input', function(e) { ffTouch(f, e.target); });
       card.addEventListener('change', function(e) { if(e.isTrusted) ffTouch(f, e.target); });
     });
