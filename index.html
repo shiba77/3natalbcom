@@ -1546,7 +1546,7 @@ async function loadComments(type, id) {
   if(!container) return;
 
   var {data, error} = await db.from('comments')
-    .select('*')
+    .select('nickname, body, created_at') // security-v1: never ask for the hidden ID column
     .eq('target_type', type)
     .eq('target_id', id)
     .order('created_at', {ascending: true})
@@ -1895,12 +1895,8 @@ async function voteForCategory(id) {
 if(noDb()) { toast('⚠️ لا يوجد اتصال', 'err'); return; }
 var token = myToken();
 try {
-var {data: existing} = await db.from('category_votes')
-.select('id')
-.eq('category_id', id)
-.eq('user_token', token)
-.limit(1);
-if(existing && existing.length) {
+var hv = await db.rpc('has_voted', {p_category_id: id, p_user_token: token}); // security-v1
+if(hv && !hv.error && hv.data === true) {
 toast('⚡ تم التصويت مسبقاً', 'ok');
 return;
 }
@@ -2969,7 +2965,7 @@ async function vlRefresh() {
   if(!vlCat) return;
   lastCounts = await getVoteCounts();
   var n = lastCounts[vlCat.id] || 0, mine = false;
-  try { var r = await db.from('category_votes').select('id').eq('category_id', vlCat.id).eq('user_token', myToken()).limit(1); mine = !!(r.data && r.data.length); } catch(e) {}
+  try { var r = await db.rpc('has_voted', {p_category_id: vlCat.id, p_user_token: myToken()}); mine = !!(r && !r.error && r.data === true); } catch(e) {} // security-v1
   document.getElementById('vlBar').style.width = Math.min(100, n / THRESHOLD * 100) + '%';
   document.getElementById('vlCount').textContent = n >= THRESHOLD ? 'اكتمل التصويت! بيفتح قريباً 🎉' : n + ' من ' + THRESHOLD + ' صوت';
   document.getElementById('vlVote').style.display = mine ? 'none' : 'block';
