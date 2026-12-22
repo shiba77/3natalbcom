@@ -83,8 +83,17 @@ function card(x){
    '<div class="m">'+esc(catName(x.category_id))+' · '+esc(COND[x.condition]||x.condition||'')+' · '+esc(x.city||'بدون مدينة')+' · قبل '+ago(x.created_at)+(open?'':' · <b style="color:#ffa8a8">مغلق</b>')+'</div>'+
    '<div class="m">'+(x.custom_model_name&&x.model_label?'اسم مكتوب: '+esc(x.custom_model_name)+' · ':'')+esc(specText(x.attributes))+'</div>'+
    '<div class="m">📞 <span class="ltr">'+esc(x.whatsapp||'بدون رقم')+'</span>'+(x.reward_pct?' · 🎁 '+x.reward_pct+'%':'')+(x.trade_price?' · بدل '+esc(x.trade_price)+' د':'')+'</div>'+
+   swapLine(x)+
    '<div class="row" style="margin-top:8px"><button class="btn" onclick="openEd('+x.id+')">✏️ تعديل</button>'+
    (open?'<button class="btn red" onclick="setStatus('+x.id+',false)">⛔ إغلاق</button>':'<button class="btn grn" onclick="setStatus('+x.id+',true)">↩️ إرجاع</button>')+'</div></div>';
+}
+function swapLine(x){
+  var t=x.trade_intent||{};if(!t.accepted)return'';
+  var what=x.trade_for_label||t.for_notes||'';
+  var parts=['🔄 بدل'+(what?': مقابل '+esc(what):'')+(t.for_market?' ('+esc(t.for_market)+')':'')];
+  var d=+t.cash_delta||0;parts.push(d>0?'بدّه '+d+' فرقية':d<0?'بيدفع '+(-d)+' فرقية':'راس براس');
+  if(t.for_notes&&t.for_notes!==what)parts.push('📝 '+esc(t.for_notes));
+  return'<div class="m" style="color:#5dff8f">'+parts.join(' · ')+'</div>';
 }
 async function setStatus(id,open){
   if(!confirm(open?'ترجيع المنشور #'+id+'؟':'إغلاق المنشور #'+id+'؟ (بيختفي من الموقع)'))return;
