@@ -160,6 +160,7 @@ select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;bac
 .lead-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #1a3a1a;font-size:13px}
 .modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
 .modal-box{background:#1b1b1b;border:1px solid #444;border-radius:12px;padding:20px;width:90%;max-width:350px;max-height:90vh;overflow-y:auto}
+#editBody label{display:block;font-size:12px;color:#aaa;margin:10px 0 4px} #editBody select,#editBody input{width:100%} #editBody .ed-two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px} /* user-edit-v1 */
 .modal-box h3{color:#ffc94d;margin-bottom:12px;font-size:18px}
 .modal-box p{font-size:13px;color:#aaa;margin-bottom:12px;line-height:1.7}
 footer{margin:30px 0 10px;text-align:center;color:#666;font-size:12px;line-height:1.9}
@@ -683,6 +684,16 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <img class="tl" src="talloub-hunter.gif" alt="" width="80" height="88" style="margin:0 auto 4px" onerror="this.remove()">
 <div id="finderBody"></div>
 <button class="btn share" onclick="closeFinder()">إغلاق</button>
+</div>
+</div>
+
+<div class="modal-overlay" id="editModal"><!-- user-edit-v1 -->
+<div class="modal-box" style="max-width:440px">
+<h3 id="editTitle">✏️ عدّلوا منشوركم</h3>
+<div id="editBody"></div>
+<div class="auth-err" id="editErr"></div>
+<button class="btn primary" id="editSave" onclick="saveEdit()">💾 احفظوا التعديل</button>
+<button class="btn share" onclick="closeEdit()">إلغاء</button>
 </div>
 </div>
 
@@ -2128,7 +2139,7 @@ function renderRow(r, kind) {
       '<button class="number-btn" onclick="askForNumber(' + r.id + ')">📞 رقمي</button>' +
       '<button class="share-btn" id="comment-btn-price-' + r.id + '" onclick="toggleComments(\'price\', ' + r.id + ')">' + ccLabel + '</button>' +
       rwRowBtn(r, kind, mine) +
-      (mine ? '<button class="dead-btn" onclick="cancelPrice(' + r.id + ')">❌ احذف</button>' : '') +
+      (mine ? '<button class="share-btn" onclick="openEdit(\'price\', ' + r.id + ')">✏️ عدّل</button><button class="dead-btn" onclick="cancelPrice(' + r.id + ')">❌ احذف</button>' : '') +
       '<button class="dead-btn" onclick="reportDead(' + r.id + ')">⚰️</button>';
   } else {
     actionBtns =
@@ -2137,7 +2148,7 @@ function renderRow(r, kind) {
       '<button class="share-btn" onclick="shareHuntById(' + r.id + ')">📤 شاركوا</button>' +
       rwRowBtn(r, kind, mine) +
       '<button class="share-btn" id="comment-btn-hunt-' + r.id + '" onclick="toggleComments(\'hunt\', ' + r.id + ')">' + ccLabel + '</button>' +
-      (mine ? '<button class="dead-btn" onclick="cancelHunt(' + r.id + ')">❌ احذف</button>' : '');
+      (mine ? '<button class="share-btn" onclick="openEdit(\'hunt\', ' + r.id + ')">✏️ عدّل</button><button class="dead-btn" onclick="cancelHunt(' + r.id + ')">❌ احذف</button>' : '');
   }
 
     var priceBit = kind === 'hunt'
@@ -3125,6 +3136,56 @@ async function openFinder(kind, id) {
   } catch(e) {
     body.innerHTML = '<p style="color:#ff8a8a">⚠️ ' + esc(errAr(e)) + '</p>';
   }
+}
+// user-edit-v1: edit your own open post (same checks as posting; WhatsApp/city left empty = unchanged)
+var editing = null;
+function openEdit(kind, id) {
+  var r = (feedData[kind] || []).find(function(x) { return x.id == id; }); if(!r) return;
+  editing = {kind: kind, id: +id};
+  var schema = currentSchema(), ms = (window.models || []), city = cityMap[kind + '_' + id] || '';
+  var price = kind === 'hunt' ? r.target_price : r.cash_price;
+  var h = '<label>الموديل</label><select id="ed_model"><option value="">— بدون موديل —</option>' +
+    ms.map(function(m) { return '<option value="' + m.id + '"' + (m.id == r.model_id ? ' selected' : '') + '>' + esc(rawLabelOf(m)) + '</option>'; }).join('') + '</select>' +
+    '<label>أو اكتبوا الاسم (إذا مش بالقائمة)</label><input id="ed_custom" maxlength="80" value="' + esc(r.custom_model_name || '') + '">';
+  if(schema.length) h += '<div class="ed-two">' + schema.map(function(f) {
+      var v = rowAttr(r, f.key); v = v == null ? '' : String(v);
+      var opts = facetOptions(f), ctl;
+      if(opts.length) ctl = '<select class="ed-f" data-k="' + esc(f.key) + '"><option value="">غير محدد</option>' + opts.map(function(o) {
+          return '<option value="' + esc(o) + '"' + (String(o) === v ? ' selected' : '') + '>' + esc(o) + esc(f.unit || '') + '</option>'; }).join('') +
+          (v && opts.map(String).indexOf(v) < 0 ? '<option selected value="' + esc(v) + '">' + esc(v) + '</option>' : '') + '</select>';
+      else ctl = '<input class="ed-f" data-k="' + esc(f.key) + '" type="' + (f.type === 'number' ? 'number' : 'text') + '" value="' + esc(v) + '">';
+      return '<div><label>' + esc(f.label || f.key) + (f.required ? ' *' : '') + '</label>' + ctl + '</div>';
+    }).join('') + '</div>';
+  h += '<div class="ed-two"><div><label>' + (kind === 'hunt' ? 'أقصى ميزانية' : 'سعر الكاش') + '</label><input id="ed_price" type="number" inputmode="numeric" value="' + esc(price) + '"></div>' +
+    (kind === 'price' ? '<div><label>سعر البدل (اختياري)</label><input id="ed_trade" type="number" inputmode="numeric" value="' + esc(r.trade_price == null ? '' : r.trade_price) + '"></div>' : '<div></div>') +
+    '<div><label>الحالة</label><select id="ed_cond">' + (kind === 'hunt' ? ['any', 'used', 'new'] : ['used', 'new']).map(function(k) {
+      return '<option value="' + k + '"' + (r.condition === k ? ' selected' : '') + '>' + condLabel[k] + '</option>'; }).join('') + '</select></div>' +
+    '<div><label>المدينة</label><select id="ed_city"><option value="">' + (city ? 'بدون تغيير' : 'اختاروا…') + '</option>' + JO_CITIES.map(function(c) {
+      return '<option' + (c === city ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div></div>' +
+    '<label>رقم واتساب جديد (اتركوه فاضي إذا نفس الرقم)</label><input id="ed_wa" type="tel" inputmode="tel" dir="ltr" placeholder="07xxxxxxxx">';
+  document.getElementById('editTitle').textContent = '✏️ عدّلوا ' + (kind === 'hunt' ? 'طلبكم' : 'عرضكم');
+  document.getElementById('editBody').innerHTML = h;
+  document.getElementById('editErr').textContent = '';
+  document.getElementById('editModal').style.display = 'flex';
+  logEvent('edit_open', kind, id, {market: marketName()});
+}
+function closeEdit() { document.getElementById('editModal').style.display = 'none'; editing = null; }
+async function saveEdit() {
+  if(!editing || noDb()) return;
+  var e = editing, attrs = {}, err = document.getElementById('editErr');
+  document.querySelectorAll('#editBody .ed-f').forEach(function(el) { var v = (el.value || '').trim(); if(v) attrs[el.dataset.k] = v; });
+  var wa = val('ed_wa').trim();
+  if(wa && wa.replace(/\D/g, '').length < 9) { err.textContent = 'رقم الواتساب ناقص.'; return; }
+  var btn = document.getElementById('editSave'); btn.disabled = true;
+  try {
+    var res = await db.rpc('update_my_post', {p_kind: e.kind, p_id: e.id, p_user_token: myToken(),
+      p_model_id: val('ed_model') ? +val('ed_model') : null, p_custom_model_name: val('ed_custom').trim() || null, p_attributes: attrs,
+      p_price: +val('ed_price'), p_trade_price: e.kind === 'price' && val('ed_trade') ? +val('ed_trade') : null,
+      p_condition: val('ed_cond'), p_whatsapp: wa || null, p_city: val('ed_city') || null, p_trade_intent: null});
+    if(res.error) { err.textContent = '⚠️ ' + errAr(res.error); logEvent('edit_error', e.kind, e.id, {msg: (res.error.message || '').slice(0, 80)}); return; }
+    closeEdit(); toast('✅ انحفظ التعديل', 'ok'); logEvent('edit_saved', e.kind, e.id, {market: marketName()}); loadFeeds();
+  } catch(x) { err.textContent = '⚠️ في مشكلة تقنية'; }
+  finally { btn.disabled = false; }
 }
 function closeFinder() { document.getElementById('finderModal').style.display = 'none'; }
 function rwCopyLink() {
