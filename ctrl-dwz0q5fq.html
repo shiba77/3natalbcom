@@ -122,8 +122,28 @@ async function openEd(id){
      '<div><label>الحالة</label><select id="e_cond">'+['new','used','any'].map(function(k){return'<option value="'+k+'"'+(x.condition===k?' selected':'')+'>'+COND[k]+'</option>'}).join('')+'</select></div>'+
      '<div><label>المدينة</label><select id="e_city"><option value="">بدون</option>'+CITIES.map(function(k){return'<option'+(x.city===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select></div></div>';
   h+='<label>واتساب</label><input id="e_wa" class="ltr" value="'+esc(x.whatsapp||'')+'">';
+  var t=x.trade_intent||{},tcat=t.for_category_id||x.category_id,d=+t.cash_delta||0;
+  h+='<div style="margin-top:14px;padding:10px;border:1px solid #2f5a3a;border-radius:10px;background:#122016"><label style="margin:0;color:#5dff8f;font-weight:800;display:flex;gap:8px;align-items:center"><input type="checkbox" id="e_sw" style="width:auto" onchange="swToggle()"'+(t.accepted?' checked':'')+'> 🔄 يقبل بدل</label>'+
+     '<div id="e_swbox" style="display:'+(t.accepted?'block':'none')+'"><div class="grid"><div><label>السوق المطلوب</label><select id="e_swcat" onchange="swModels()">'+cats.map(function(c){return'<option value="'+c.id+'"'+(c.id===tcat?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')+'</select></div>'+
+     '<div><label>الفرقية</label><div class="row" style="flex-wrap:nowrap"><select id="e_swdir" style="flex:1.3"><option value="0"'+(d===0?' selected':'')+'>راس براس</option><option value="-1"'+(d<0?' selected':'')+'>هو بيدفع</option><option value="1"'+(d>0?' selected':'')+'>هو بدّه</option></select><input id="e_swamt" type="number" min="0" style="flex:1" value="'+(d?Math.abs(d):'')+'"></div></div></div>'+
+     '<label>الموديل المطلوب</label><input id="e_swf" placeholder="فلترة…" oninput="swFlt()" style="margin-bottom:6px"><select id="e_swmodel"><option value="">— بدون موديل (اكتب بالملاحظة) —</option></select>'+
+     '<label>ملاحظة البدل (شو بدّه بالضبط)</label><input id="e_swnotes" maxlength="100" value="'+esc(t.for_notes||'')+'"></div></div>';
   h+='<div class="row" style="margin-top:14px"><button class="btn pri" onclick="saveEd()">💾 حفظ</button><button class="btn" onclick="closeEd()">إلغاء</button></div><div id="emsg"></div><div class="hint" style="margin-top:8px">كل تعديل بينحفظ نسخته القديمة بسجل التعديلات.</div>';
   $('edbox').innerHTML=h;$('ed').style.display='block';
+  swModels(t.for_model_id||null);
+}
+function swToggle(){$('e_swbox').style.display=$('e_sw').checked?'block':'none'}
+async function swModels(sel){
+  var cid=+$('e_swcat').value,ms=await catModels(cid);if(sel===undefined||sel===null&&false)sel=null;
+  $('e_swmodel').innerHTML='<option value="">— بدون موديل (اكتب بالملاحظة) —</option>'+ms.map(function(m){return'<option value="'+m.id+'"'+(m.id===sel?' selected':'')+'>'+esc(m.label)+'</option>'}).join('');
+}
+function swFlt(){var q=$('e_swf').value.trim().toLowerCase();[].forEach.call($('e_swmodel').options,function(o){o.hidden=!!q&&o.value&&o.text.toLowerCase().indexOf(q)<0})}
+function swIntent(){
+  if(!$('e_sw').checked)return{};
+  var o={accepted:true},mid=$('e_swmodel').value,cid=+$('e_swcat').value,amt=+$('e_swamt').value||0,dir=+$('e_swdir').value,n=$('e_swnotes').value.trim();
+  if(mid)o.for_model_id=+mid;else if(cid)o.for_category_id=cid;
+  if(n)o.for_notes=n;if(amt&&dir)o.cash_delta=dir*amt;
+  return o;
 }
 function fltModels(){var q=$('e_mf').value.trim().toLowerCase();[].forEach.call($('e_model').options,function(o){o.hidden=!!q&&o.value&&o.text.toLowerCase().indexOf(q)<0})}
 function closeEd(){$('ed').style.display='none';editing=null}
@@ -131,7 +151,7 @@ async function saveEd(){
   var x=editing;if(!x)return;var attrs={};
   document.querySelectorAll('.e_f').forEach(function(el){var v=el.value.trim();if(v)attrs[el.dataset.k]=el.dataset.t==='number'&&!isNaN(+v)?+v:v});
   var p={p_kind:kind,p_id:x.id,p_model_id:$('e_model').value?+$('e_model').value:null,p_custom_model_name:$('e_custom').value.trim()||null,p_attributes:attrs,
-    p_price:+$('e_price').value,p_trade_price:kind==='price'&&$('e_trade').value?+$('e_trade').value:null,p_condition:$('e_cond').value,p_whatsapp:$('e_wa').value.trim()||null,p_city:$('e_city').value||null};
+    p_price:+$('e_price').value,p_trade_price:kind==='price'&&$('e_trade').value?+$('e_trade').value:null,p_condition:$('e_cond').value,p_whatsapp:$('e_wa').value.trim()||null,p_city:$('e_city').value||null,p_trade_intent:swIntent()};
   var r=await db.rpc('admin_update_post',p);
   if(r.error){say('emsg',errAr(r.error));return}
   closeEd();await load();say('amsg','✅ انحفظ التعديل على #'+x.id,true);
