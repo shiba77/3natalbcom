@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة التحكم</title>
+<style>
+*{box-sizing:border-box}
+body{background:#111;color:#eee;font-family:system-ui,sans-serif;margin:0 auto;padding:14px;max-width:640px;font-size:14px}
+h1{font-size:18px;margin:4px 0 12px;color:#ffc94d}
+button,input,select{font-family:inherit;font-size:14px}
+input,select{width:100%;padding:10px;background:#1b1b1b;border:1px solid #3a3a3a;color:#eee;border-radius:8px}
+label{display:block;font-size:12px;color:#aaa;margin:10px 0 4px}
+.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;background:#2a2a2a;color:#eee}
+.btn.pri{background:#ffc94d;color:#111}.btn.red{background:#4d1d1d;color:#ffa8a8}.btn.grn{background:#1d4d2a;color:#a8ffbf}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;margin:8px 0}.tabs .btn{flex:1}.tabs .on{background:#ffc94d;color:#111}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}.chip{white-space:nowrap;background:#1b1b1b;border:1px solid #333;color:#aaa;border-radius:20px;padding:6px 12px;cursor:pointer}
+.chip.on{background:#2a2110;color:#ffd36b;border-color:#ffd36b}
+.card{background:#181818;border:1px solid #2c2c2c;border-radius:10px;padding:10px 12px;margin:8px 0}
+.card.closed{opacity:.55}
+.t{font-weight:800;font-size:15px}.m{color:#999;font-size:12px;margin-top:3px}.p{color:#ffc94d;font-weight:800}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.msg{padding:10px;border-radius:8px;margin:8px 0;font-size:13px}.ok{background:#1d4d2a;color:#a8ffbf}.err{background:#4d1d1d;color:#ffa8a8}
+#ed{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;overflow:auto;padding:14px}
+#ed .box{background:#151515;border:1px solid #333;border-radius:12px;max-width:600px;margin:0 auto;padding:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.hint{font-size:11px;color:#777}
+</style></head><body>
+<h1>🛠️ لوحة التحكم · عنّا طلبكم</h1>
+<div id="login">
+  <label>الإيميل</label><input id="em" type="email" autocomplete="username">
+  <label>كلمة السر</label><input id="pw" type="password" autocomplete="current-password">
+  <div style="margin-top:12px"><button class="btn pri" onclick="doLogin()">دخول</button></div>
+  <div id="lmsg"></div>
+</div>
+<div id="app" style="display:none">
+  <div class="row" style="justify-content:space-between"><span id="who" class="m"></span><button class="btn" onclick="doLogout()">خروج</button></div>
+  <div class="tabs"><button class="btn on" id="tb-hunt" onclick="setKind('hunt')">📢 الطلبات</button><button class="btn" id="tb-price" onclick="setKind('price')">🚚 العروض</button></div>
+  <div class="chips" id="cats"></div>
+  <div class="row"><select id="st" onchange="load()" style="flex:1"><option value="active">نشط</option><option value="closed">مغلق</option><option value="all">الكل</option></select>
+  <input id="q" placeholder="بحث: رقم، موديل، واتساب…" style="flex:2" onkeydown="if(event.key==='Enter')load()"><button class="btn" onclick="load()">🔍</button></div>
+  <div id="amsg"></div>
+  <div id="list"></div>
+</div>
+<div id="ed"><div class="box" id="edbox"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+var SB_URL='https://ktngduotvfaxnohvcasf.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmdkdW90dmZheG5vaHZjYXNmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0NzY5MTgsImV4cCI6MjEwMzA1MjkxOH0.w1f88i4Cux1FqReObhaZaEYwvLbLh6dPUQY0lrKrLRA';
+var db=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'ctrl-auth',persistSession:true}});
+var CITIES=['عمّان','إربد','الزرقاء','السلط','مادبا','الكرك','الطفيلة','معان','العقبة','جرش','عجلون','المفرق'];
+var COND={new:'جديد',used:'مستعمل',any:'غير محدد'};
+var cats=[],kind='hunt',cat=0,rows=[],models={},editing=null;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function say(id,t,ok){$(id).innerHTML=t?'<div class="msg '+(ok?'ok':'err')+'">'+esc(t)+'</div>':''}
+function ago(d){var s=(Date.now()-new Date(d))/1000;if(s<3600)return Math.round(s/60)+' د';if(s<86400)return Math.round(s/3600)+' س';return Math.round(s/86400)+' يوم'}
+function errAr(e){var m=(e&&e.message)||String(e);if(/not admin/i.test(m))return'هذا الحساب مش مسجّل كأدمن.';if(/Invalid login/i.test(m))return'الإيميل أو كلمة السر غلط.';return m}
+async function doLogin(){say('lmsg','');var r=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(r.error){say('lmsg',errAr(r.error));return}$('pw').value='';start()}
+async function doLogout(){await db.auth.signOut();location.reload()}
+async function start(){
+  var s=await db.auth.getSession();if(!s.data.session){$('login').style.display='';$('app').style.display='none';return}
+  var w=await db.rpc('admin_whoami');
+  if(w.error||!w.data||!w.data.is_admin){$('login').style.display='';say('lmsg',w.error?errAr(w.error):'هذا الحساب مش مسجّل كأدمن.');await db.auth.signOut();return}
+  $('login').style.display='none';$('app').style.display='';$('who').textContent='✅ '+(w.data.email||'');
+  var c=await db.from('categories').select('id,name,slug,is_active,sort_order,facet_schema').order('sort_order');cats=c.data||[];
+  drawCats();load();
+}
+function setKind(k){kind=k;$('tb-hunt').className='btn'+(k==='hunt'?' on':'');$('tb-price').className='btn'+(k==='price'?' on':'');load()}
+function drawCats(){$('cats').innerHTML='<span class="chip'+(cat?'':' on')+'" onclick="setCat(0)">كل الأسواق</span>'+cats.map(function(c){return'<span class="chip'+(cat===c.id?' on':'')+'" onclick="setCat('+c.id+')">'+esc(c.name)+(c.is_active?'':' 💤')+'</span>'}).join('')}
+function setCat(id){cat=id;drawCats();load()}
+function catName(id){var c=cats.find(function(x){return x.id===id});return c?c.name:('#'+id)}
+function specText(a){a=a||{};return Object.keys(a).map(function(k){return a[k]}).join(' · ')}
+async function load(){
+  say('amsg','');$('list').innerHTML='<div class="m">…</div>';
+  var r=await db.rpc('admin_list_posts',{p_kind:kind,p_category_id:cat||null,p_status:$('st').value,p_search:$('q').value.trim()||null,p_limit:60});
+  if(r.error){$('list').innerHTML='';say('amsg',errAr(r.error));return}
+  rows=r.data||[];
+  $('list').innerHTML=rows.length?rows.map(card).join(''):'<div class="m">ما في شي.</div>';
+}
+function card(x){
+  var open=x.is_open,title=x.model_label||x.custom_model_name||specText(x.attributes)||'—';
+  return '<div class="card'+(open?'':' closed')+'"><div class="row" style="justify-content:space-between"><span class="t"><span class="ltr">#'+x.id+'</span> · '+esc(title)+'</span><span class="p">'+(kind==='hunt'?'حتى ':'')+esc(x.price)+' د</span></div>'+
+   '<div class="m">'+esc(catName(x.category_id))+' · '+esc(COND[x.condition]||x.condition||'')+' · '+esc(x.city||'بدون مدينة')+' · قبل '+ago(x.created_at)+(open?'':' · <b style="color:#ffa8a8">مغلق</b>')+'</div>'+
+   '<div class="m">'+(x.custom_model_name&&x.model_label?'اسم مكتوب: '+esc(x.custom_model_name)+' · ':'')+esc(specText(x.attributes))+'</div>'+
+   '<div class="m">📞 <span class="ltr">'+esc(x.whatsapp||'بدون رقم')+'</span>'+(x.reward_pct?' · 🎁 '+x.reward_pct+'%':'')+(x.trade_price?' · بدل '+esc(x.trade_price)+' د':'')+'</div>'+
+   '<div class="row" style="margin-top:8px"><button class="btn" onclick="openEd('+x.id+')">✏️ تعديل</button>'+
+   (open?'<button class="btn red" onclick="setStatus('+x.id+',false)">⛔ إغلاق</button>':'<button class="btn grn" onclick="setStatus('+x.id+',true)">↩️ إرجاع</button>')+'</div></div>';
+}
+async function setStatus(id,open){
+  if(!confirm(open?'ترجيع المنشور #'+id+'؟':'إغلاق المنشور #'+id+'؟ (بيختفي من الموقع)'))return;
+  var r=await db.rpc('admin_set_status',{p_kind:kind,p_id:id,p_open:open});
+  if(r.error){say('amsg',errAr(r.error));return}await load();say('amsg',open?'✅ رجع المنشور #'+id:'✅ انغلق المنشور #'+id,true);
+}
+async function catModels(cid){
+  if(models[cid])return models[cid];
+  var r=await db.from('models').select('id,brand,model,variant').eq('category_id',cid).order('brand').order('model').limit(2000);
+  models[cid]=(r.data||[]).map(function(m){return{id:m.id,label:[m.brand,m.model,m.variant].filter(Boolean).join(' ')}});return models[cid];
+}
+async function openEd(id){
+  var x=rows.find(function(r){return r.id===id});if(!x)return;editing=x;
+  var c=cats.find(function(k){return k.id===x.category_id})||{},schema=Array.isArray(c.facet_schema)?c.facet_schema:[];
+  var ms=await catModels(x.category_id),a=x.attributes||{};
+  var h='<div class="row" style="justify-content:space-between"><b>✏️ '+(kind==='hunt'?'طلب':'عرض')+' <span class="ltr">#'+x.id+'</span> · '+esc(catName(x.category_id))+'</b><button class="btn" onclick="closeEd()">✕</button></div>';
+  h+='<label>الموديل</label><input id="e_mf" placeholder="فلترة القائمة…" oninput="fltModels()" style="margin-bottom:6px"><select id="e_model"><option value="">— بدون موديل —</option>'+ms.map(function(m){return'<option value="'+m.id+'"'+(m.id===x.model_id?' selected':'')+'>'+esc(m.label)+'</option>'}).join('')+'</select>';
+  h+='<label>اسم مكتوب (إذا الموديل مش بالقائمة)</label><input id="e_custom" value="'+esc(x.custom_model_name||'')+'">';
+  if(schema.length){h+='<label>المواصفات</label><div class="grid">'+schema.map(function(f){
+    var v=a[f.key]==null?'':String(a[f.key]),opts=Array.isArray(f.options)?f.options:null;
+    var ctl=opts?'<select class="e_f" data-k="'+esc(f.key)+'" data-t="'+esc(f.type||'')+'"><option value="">غير محدد</option>'+opts.map(function(o){return'<option value="'+esc(o)+'"'+(String(o)===v?' selected':'')+'>'+esc(o)+(f.unit||'')+'</option>'}).join('')+(v&&opts.map(String).indexOf(v)<0?'<option selected value="'+esc(v)+'">'+esc(v)+'</option>':'')+'</select>'
+      :'<input class="e_f" data-k="'+esc(f.key)+'" data-t="'+esc(f.type||'')+'" type="'+(f.type==='number'?'number':'text')+'" value="'+esc(v)+'">';
+    return'<div><label>'+esc(f.label||f.key)+(f.required?' *':'')+'</label>'+ctl+'</div>'}).join('')+'</div>'}
+  h+='<div class="grid"><div><label>'+(kind==='hunt'?'أقصى ميزانية':'سعر الكاش')+'</label><input id="e_price" type="number" value="'+esc(x.price)+'"></div>'+
+     (kind==='price'?'<div><label>سعر البدل (اختياري)</label><input id="e_trade" type="number" value="'+esc(x.trade_price==null?'':x.trade_price)+'"></div>':'<div></div>')+
+     '<div><label>الحالة</label><select id="e_cond">'+['new','used','any'].map(function(k){return'<option value="'+k+'"'+(x.condition===k?' selected':'')+'>'+COND[k]+'</option>'}).join('')+'</select></div>'+
+     '<div><label>المدينة</label><select id="e_city"><option value="">بدون</option>'+CITIES.map(function(k){return'<option'+(x.city===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select></div></div>';
+  h+='<label>واتساب</label><input id="e_wa" class="ltr" value="'+esc(x.whatsapp||'')+'">';
+  h+='<div class="row" style="margin-top:14px"><button class="btn pri" onclick="saveEd()">💾 حفظ</button><button class="btn" onclick="closeEd()">إلغاء</button></div><div id="emsg"></div><div class="hint" style="margin-top:8px">كل تعديل بينحفظ نسخته القديمة بسجل التعديلات.</div>';
+  $('edbox').innerHTML=h;$('ed').style.display='block';
+}
+function fltModels(){var q=$('e_mf').value.trim().toLowerCase();[].forEach.call($('e_model').options,function(o){o.hidden=!!q&&o.value&&o.text.toLowerCase().indexOf(q)<0})}
+function closeEd(){$('ed').style.display='none';editing=null}
+async function saveEd(){
+  var x=editing;if(!x)return;var attrs={};
+  document.querySelectorAll('.e_f').forEach(function(el){var v=el.value.trim();if(v)attrs[el.dataset.k]=el.dataset.t==='number'&&!isNaN(+v)?+v:v});
+  var p={p_kind:kind,p_id:x.id,p_model_id:$('e_model').value?+$('e_model').value:null,p_custom_model_name:$('e_custom').value.trim()||null,p_attributes:attrs,
+    p_price:+$('e_price').value,p_trade_price:kind==='price'&&$('e_trade').value?+$('e_trade').value:null,p_condition:$('e_cond').value,p_whatsapp:$('e_wa').value.trim()||null,p_city:$('e_city').value||null};
+  var r=await db.rpc('admin_update_post',p);
+  if(r.error){say('emsg',errAr(r.error));return}
+  closeEd();await load();say('amsg','✅ انحفظ التعديل على #'+x.id,true);
+}
+db.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_OUT'){$('app').style.display='none';$('login').style.display=''}});
+start();
+</script></body></html>
