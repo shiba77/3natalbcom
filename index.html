@@ -3950,6 +3950,29 @@ function scrollToForm(type) {
   el.style.transition = 'box-shadow .3s';
   el.style.boxShadow = '0 0 0 2px #ffc94d';
   setTimeout(function() { el.style.boxShadow = 'none'; }, 1200);
+  holdForm(el);
+}
+
+// hold-form-v1: the lists above the forms reload after a market change and push the form away.
+// Keep the chosen form in place until they finish loading, or until the visitor touches the page.
+var holdTimer = null;
+function holdForm(el) {
+  clearInterval(holdTimer);
+  var t0 = Date.now(), lastY = null, tried = null, evs = ['touchstart', 'pointerdown', 'wheel', 'keydown'];
+  function stop() { clearInterval(holdTimer); evs.forEach(function(n) { window.removeEventListener(n, stop, true); }); }
+  setTimeout(function() { evs.forEach(function(n) { window.addEventListener(n, stop, true); }); }, 0);
+  holdTimer = setInterval(function() {
+    if(Date.now() - t0 > 12000 || !el.isConnected) { stop(); return; }
+    var y = window.scrollY, moving = lastY !== null && Math.abs(y - lastY) > 1;
+    lastY = y;
+    if(moving || Date.now() - t0 < 400) return;
+    var top = el.getBoundingClientRect().top - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+    var key = Math.round(top) + ':' + document.documentElement.scrollHeight;
+    if(Math.abs(top) < 20 || key === tried) return;
+    el.scrollIntoView({behavior: 'auto', block: 'start'});
+    lastY = window.scrollY;
+    tried = Math.round(el.getBoundingClientRect().top - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0)) + ':' + document.documentElement.scrollHeight;
+  }, 120);
 }
 
 // ============ ACCOUNT (phone + PIN) ============
