@@ -2233,7 +2233,7 @@ var searchVal = val('priceSearch').trim();
 var attrs = collectAttrs('price');
 
 if(!searchVal && !priceSelectedModelId && !Object.keys(attrs).length) {
-emptyItem('price'); toast('✍️ اكتبوا اسم القطعة بالأول، مثلاً RTX 3060', 'err');
+emptyItem('price'); toast('✍️ اكتبوا اسم القطعة أو حددوا المواصفات 👇' + itemEg(), 'err');
 return;
 }
 
@@ -2318,7 +2318,7 @@ var searchVal = val('huntSearch').trim();
 var attrs = collectAttrs('hunt');
 
 if(!searchVal && !huntSelectedModelId && !Object.keys(attrs).length) {
-emptyItem('hunt'); toast('✍️ اكتبوا اسم القطعة بالأول، مثلاً RTX 3060', 'err');
+emptyItem('hunt'); toast('✍️ اكتبوا اسم القطعة أو حددوا المواصفات 👇' + itemEg(), 'err');
 return;
 }
 
@@ -2705,6 +2705,11 @@ function swCapture() {
 }
 
 // ============ FORM HINTS (form-hints-v1) ============
+// item-example-v1: the example in the message fits the market (a monitor seller was told "RTX 3060")
+function itemEg() {
+  var e = {1: 'RTX 3060', 2: '16GB DDR4 3200', 3: '1TB NVMe', 4: '27 بوصة 165Hz', 15: 'Ryzen 5 5600', 17: 'B550M'}[currentCategoryId];
+  return e ? ' مثلاً ' + e : '';
+}
 function emptyItem(kind) {
   var s = document.getElementById(kind === 'price' ? 'priceSearch' : 'huntSearch'); if(!s) return;
   try { s.scrollIntoView({behavior: 'smooth', block: 'center'}); } catch(e) {}
