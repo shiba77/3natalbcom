@@ -372,6 +372,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--px-yel);outline-off
 /* market pills: square keys */
 .market-pill{background:var(--px-panel2);border:0;color:var(--px-ink);box-shadow:0 0 0 2px var(--px-line),3px 3px 0 2px #000;font-weight:700}
 .market-pill.active{background:var(--px-yel);color:#1a0d2e;box-shadow:0 0 0 2px var(--px-yel),3px 3px 0 2px var(--px-mag)}
+.market-pill.vp{padding:0;display:inline-flex;flex-direction:column;justify-content:space-between;background:#122a1d;color:#ffe14d;box-shadow:0 0 0 2px #5dff8f,3px 3px 0 2px #000;line-height:1.35;text-align:center}.market-pill.vp{padding-top:2px}.market-pill.vp>.n{display:block;margin-top:0;padding:0 9px;background:#5dff8f;color:#0d0518;font-weight:900;font-size:11px;line-height:15px;height:15px;white-space:nowrap}.market-pill.vp>b{padding:0 9px;font-weight:700;line-height:17px;height:17px;overflow:hidden;white-space:nowrap}.market-pill.vp-new{background:transparent;color:#29f0ff;box-shadow:none;outline:2px dashed #1f5f6a;outline-offset:0}
 .market-pill.vote{color:var(--px-cy);box-shadow:0 0 0 2px #1f5f6a,3px 3px 0 2px #000}
 .market-pill:active,.btn:active,.row-actions button:active{transform:translate(2px,2px)}
 /* buttons */
@@ -1823,27 +1824,15 @@ var html = '<button type="button" class="bb-strip" onclick="logEvent(\'board_fro
 allCategories.filter(function(c){return c.is_active;}).forEach(function(c) {
 html += '<button class="market-pill open'+(c.id===currentCategoryId?' active':'')+'" onclick="switchCategory('+c.id+')">'+esc(c.name)+'</button>';
 });
-var mkMore = '<button type="button" class="mk-more" onclick="openMarketVotes()">مو لاقيين سوقكم؟ <b>صوّتوا أو اقترحوا سوق جديد ←</b></button>'; // market-votes-link-v1
-var leads = allCategories.filter(function(c) { return !c.is_active; }).sort(function(a, b) { return ((lastCounts[b.id] || 0) - (lastCounts[a.id] || 0)) || ((a.sort_order || 999) - (b.sort_order || 999)); }); // vote-leader-v1: every upcoming market, most votes first
-if(!leads.length) html += mkMore;
-else {
-  var chips = leads.map(function(c) {
-    return '<button type="button" class="mk-lead" onclick="voteLeadOpen(' + c.id + ')" aria-label="صوّت لـ' + esc(c.name) + '"><b>' + esc(c.name) + '</b> <span class="n">' + Math.min(lastCounts[c.id] || 0, THRESHOLD) + '/' + THRESHOLD + '</span></button>';
-  }).join('');
-  // vote-ticker-v2: fixed phrase + «اقترحوا» on top; the markets below stand still while they fit, and scroll once they don't
-  html += '<div class="mk-row"><div class="top"><span class="t">مو لاقيين سوقكم؟ صوّتوا 👇 أو</span><button type="button" class="mk-sug" onclick="openMarketVotes()">+ اقترحوا سوق</button></div><div class="mk-track"><div class="mk-run">' + chips + '</div></div></div>';
-  setTimeout(mkFit, 0);
-}
+// vote-pills-v1: upcoming markets sit next to the open ones, votes inside the button (most votes first)
+allCategories.filter(function(c) { return !c.is_active; }).sort(function(a, b) { return ((lastCounts[b.id] || 0) - (lastCounts[a.id] || 0)) || ((a.sort_order || 999) - (b.sort_order || 999)); }).forEach(function(c) {
+  var n = lastCounts[c.id] || 0, mine = lsGet('voted_' + c.id) === '1';
+  html += '<button type="button" class="market-pill vp" onclick="voteLeadOpen(' + c.id + ')" aria-label="صوّتوا ليفتح سوق ' + esc(c.name) + '">' + '<b>' + esc(c.name) + '</b><span class="n">' + (n >= THRESHOLD ? '🎉 قريباً' : (mine ? '✅ صوّتت ' : '🗳 صوّت ') + '<bdi>' + n + '/' + THRESHOLD + '</bdi>') + '</span></button>';
+});
+html += '<button type="button" class="market-pill vp-new" onclick="openMarketVotes()">+ اقترحوا سوق</button>';
 document.getElementById('marketStrip').innerHTML = html;
 renderVoteMarkets();
 }
-function mkFit() {
-  var tr = document.querySelector('#marketStrip .mk-track'), run = tr && tr.querySelector('.mk-run'); if(!run) return;
-  if(run.classList.contains('scroll')) { run.classList.remove('scroll'); run.innerHTML = run.getAttribute('data-one') || run.innerHTML; }
-  run.setAttribute('data-one', run.innerHTML);
-  if(run.scrollWidth > tr.clientWidth + 2) { run.innerHTML = run.innerHTML + run.innerHTML; run.classList.add('scroll'); }
-}
-window.addEventListener('resize', function() { clearTimeout(window.__mkFitT); window.__mkFitT = setTimeout(mkFit, 200); });
 function voteLeadOpen(id) { // vote-leader-v1: the leading upcoming market opens the one-tap voting card
   var c = allCategories.find(function(x) { return x.id === id; }); if(!c) return;
   logEvent('vote_leader_click', 'category', id, {slug: c.slug});
@@ -1916,6 +1905,7 @@ if(error) {
 if(error.code === '23505') { toast('⚡ تم التصويت مسبقاً', 'ok'); } else { toast('⚠️ في مشكلة بالتصويت', 'err'); }
 return;
 }
+lsSet('voted_' + id, '1');
 lastCounts = await getVoteCounts();
 renderMarketStrip();
 toast('✅ تم التصويت بنجاح', 'ok');
@@ -2275,7 +2265,7 @@ p_whatsapp: val('priceWa') || null,
 p_seller_token: sellerTok,
 p_user_token: myToken()
 }, tradeParam(tradePrice_)));
-if(insertErr) { toast('⚠️ ' + errAr(insertErr), 'err'); return; }
+if(insertErr) { if(!dupPost('price', insertErr, cash, priceSelectedModelId, searchVal)) toast('⚠️ ' + errAr(insertErr), 'err'); return; }
 
 saveMyPost('price', priceId);
 resetTrade('price');
@@ -2355,7 +2345,7 @@ p_condition: val('huntCond'),
 p_whatsapp: val('huntWa') || null,
 p_user_token: myToken()
 }, tradeParam(tradeHunt_)));
-if(insertErr) { toast('⚠️ ' + errAr(insertErr), 'err'); return; }
+if(insertErr) { if(!dupPost('hunt', insertErr, budget, huntSelectedModelId, searchVal)) toast('⚠️ ' + errAr(insertErr), 'err'); return; }
 
 saveMyPost('hunt', huntId);
 resetTrade('hunt');
@@ -2705,6 +2695,19 @@ function swCapture() {
 }
 
 // ============ FORM HINTS (form-hints-v1) ============
+// dup-post-v1: posting the same part at the same price again opens the post that is already there, instead of «انعمل من قبل»
+function dupPost(kind, err, price, modelId, name) {
+  if(!/duplicate key|23505/i.test(String((err && err.message) || '') + ' ' + ((err && err.code) || ''))) return false;
+  var custom = modelId || !name ? '' : normalizeCustomInput(name), hit = null;
+  Object.keys(feedRows).forEach(function(k) {
+    var r = feedRows[k]; if(k.indexOf(kind + '_') !== 0 || !r || !isMyPost(kind, r.id)) return;
+    if(+(kind === 'hunt' ? r.target_price : r.cash_price) !== +price || (+r.model_id || 0) !== (+modelId || 0) || (r.custom_model_name || '') !== custom) return;
+    if(!hit || +r.id > +hit.id) hit = r;
+  });
+  toast('📌 ' + (kind === 'hunt' ? 'هالطلب نازل عندكم من قبل بنفس الميزانية' : 'هالقطعة نازلة عندكم من قبل بنفس السعر') + (hit ? (kind === 'hunt' ? '، عدّلوه من هون 👇' : '، عدّلوها من هون 👇') : '. دوّروا على ✏️ عدّل جنب المنشور'), 'err');
+  if(hit) openEdit(kind, hit.id);
+  return true;
+}
 // item-example-v1: the example in the message fits the market (a monitor seller was told "RTX 3060")
 function itemEg() {
   var e = {1: 'RTX 3060', 2: '16GB DDR4 3200', 3: '1TB NVMe', 4: '27 بوصة 165Hz', 15: 'Ryzen 5 5600', 17: 'B550M'}[currentCategoryId];
@@ -2982,6 +2985,7 @@ async function vlRefresh() {
   lastCounts = await getVoteCounts();
   var n = lastCounts[vlCat.id] || 0, mine = false;
   try { var r = await db.rpc('has_voted', {p_category_id: vlCat.id, p_user_token: myToken()}); mine = !!(r && !r.error && r.data === true); } catch(e) {} // security-v1
+  if(mine) lsSet('voted_' + vlCat.id, '1');
   document.getElementById('vlBar').style.width = Math.min(100, n / THRESHOLD * 100) + '%';
   document.getElementById('vlCount').textContent = n >= THRESHOLD ? 'اكتمل التصويت! بيفتح قريباً 🎉' : n + ' من ' + THRESHOLD + ' صوت';
   document.getElementById('vlVote').style.display = mine ? 'none' : 'block';
