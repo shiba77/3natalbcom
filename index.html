@@ -135,8 +135,9 @@ select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;bac
 .city-tag{font-size:11px;color:#29f0ff;white-space:nowrap}
 .cb{background:#0d1f26;box-shadow:inset 0 0 0 2px #29f0ff;padding:10px;margin:10px 0}.cb h4{margin:0 0 4px;color:#29f0ff;font-size:15px}.cb .it{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:2px dotted #2c4a55;font-size:14px}.cb .it span{min-width:0;overflow-wrap:anywhere}.cb .it b{color:#ffe14d;margin-inline-start:auto;white-space:nowrap;font-size:13px}.cb .it i{font-style:normal;font-size:11px;color:#29f0ff;box-shadow:inset 0 0 0 1px #29f0ff;padding:1px 6px;white-space:nowrap}.cb .it button{background:none;border:0;color:#ff6b8a;font-size:15px;padding:4px 6px;font-family:inherit}
 .cb .q{font-size:13px;color:#fff;margin:9px 0 6px}.cb .mk{display:flex;flex-wrap:wrap;gap:6px}.cb .mk button{background:#0d0518;color:#29f0ff;border:0;box-shadow:inset 0 0 0 1px #29f0ff;padding:6px 9px;font:700 12px inherit;font-family:inherit}.cb .mk button.on{background:#29f0ff;color:#0d0518}
-.cb-add{display:block;width:100%;background:transparent;outline:2px dashed #1f7f8a;color:#29f0ff;border:0;padding:9px;font-weight:700;font-size:13px;margin:12px 0 4px;font-family:inherit}.combo .cb-hide,.combo #priceReward,.combo #priceTradeBox{display:none!important}.cb-sv{font-size:12px;color:#5dff8f;margin-top:4px;min-height:0}
-.cb-tag{background:#0d3a44;color:#29f0ff;border:0;box-shadow:inset 0 0 0 2px #29f0ff;font-family:inherit;font-weight:700;font-size:12px;padding:3px 9px;margin-inline-start:4px}
+.cb-add{display:block;width:100%;background:transparent;outline:2px dashed #1f7f8a;color:#29f0ff;border:0;padding:9px;font-weight:700;font-size:13px;margin:12px 0 4px;font-family:inherit}.combo .cb-hide,.combo #huntReward,.combo #huntTradeBox,.combo #priceReward,.combo #priceTradeBox{display:none!important}.cb-sv{font-size:12px;color:#5dff8f;margin-top:4px;min-height:0}
+.cb .cd{color:#29f0ff!important;box-shadow:inset 0 0 0 1px #29f0ff!important;font-size:12px!important;padding:3px 7px!important;margin-inline-start:6px}.cr-on{background:#0d3a44;box-shadow:inset 0 0 0 2px #29f0ff;color:#fff;padding:9px 10px;margin:10px 0;font-size:13px;display:flex;gap:8px;align-items:center;line-height:1.6}.cr-on button{background:none;border:0;color:#ff6b8a;font-size:15px;padding:4px 6px;margin-inline-start:auto;font-family:inherit}.crall #cbPanel .q,.crall #cbPanel .mk,.crall #priceSearchWrapper,.crall #priceDivider,.crall #priceFacets,.crall #priceCond,.crall #crCondLbl,.crall #cbCashLbl,.crall #cashPrice,.crall #cbAddBtn{display:none!important}.cb .it button.cd{white-space:nowrap}.cbm a.wa{background:#1f7a3a;color:#fff;padding:8px 9px;font-weight:700;font-size:12px;white-space:nowrap;text-decoration:none}
+.cb-tag{background:#0d3a44;color:#29f0ff;border:0;box-shadow:inset 0 0 0 2px #29f0ff;font-family:inherit;font-weight:700;font-size:12px;padding:3px 9px;margin:5px 4px 0 0}
 .cbm .it{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:3px dotted #3a2560;font-size:14px;text-align:start}.cbm .it div{flex:1;min-width:0;line-height:1.5;overflow-wrap:anywhere}.cbm .it small{color:#b9a4d6;font-size:12px}.cbm .it b{color:#ffe14d;white-space:nowrap}.cbm .it button{background:#0d3a44;color:#29f0ff;border:0;padding:8px 9px;font-weight:700;font-size:12px;font-family:inherit;white-space:nowrap}.cbm .sv{color:#5dff8f;font-size:12px;text-align:center;margin-top:6px}
 #tlBar{position:fixed;left:10px;right:10px;bottom:10px;z-index:90;display:none;align-items:center;gap:10px;padding:10px 12px;background:#0f2d3a;box-shadow:inset 0 0 0 3px #29f0ff,4px 4px 0 #ff2e88;transform:translateY(140%);transition:transform .35s ease}
 #tlBar.on{transform:none}
@@ -517,6 +518,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <div class="x-box" id="xTrades" hidden></div><!-- cross-trade-v1 -->
 <div class="card" id="huntFormCard">
 <h2>📢 طلباتكم؟</h2>
+<div class="cb" id="crPanel" style="display:none"></div><!-- combo-req-v1 -->
 <div class="search-wrapper" id="huntSearchWrapper">
 <input id="huntSearch" type="text" placeholder="ابحث عن موديل محدد…" autocomplete="off">
 <div class="suggestions" id="huntSuggestions"></div>
@@ -525,7 +527,9 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <label>الحالة</label>
 <select id="huntCond"><option value="any">غير محدد</option><option value="used">مستعمل</option><option value="new">جديد</option></select>
 <div class="facet-row" id="huntFacets"></div>
-<label>أقصى ميزانية (دينار)</label><input id="huntPrice" type="number" placeholder="مثلاً 250">
+<button type="button" class="cb-add" id="crAddBtn" onclick="crAdd()">📦 بدك قطعة ثانية معها؟ اطلبهم كومبو</button>
+<label class="cb-hide">أقصى ميزانية (دينار)</label><input class="cb-hide" id="huntPrice" type="number" placeholder="مثلاً 250">
+<div id="crSetBox" style="display:none"><label for="crSet">💰 ميزانية الكومبو كامل (دينار)</label><input id="crSet" type="number" inputmode="numeric" placeholder="مثلاً 450" oninput="this.classList.remove('need')"></div>
 <label for="huntCity">📍 المدينة</label><select id="huntCity" class="city-sel"></select><!-- city-v1 -->
 <label>واتساب ضروري للتواصل</label><input id="huntWa" type="tel" placeholder="079xxxxxxx"><div class="wa-notice" id="huntWaNotice" style="display:none" aria-live="polite"></div><div class="rw-pick" id="huntReward"><div class="rw-q">🎁 مكافأة لمين يلاقيلك بائع؟ <span style="color:#999;font-weight:400">(اختياري)</span></div><div class="rw-chips"><button type="button" class="rw-chip on" data-p="" onclick="rwSetPick('hunt',null)">بدون</button><button type="button" class="rw-chip" data-p="5" onclick="rwSetPick('hunt',5)">5%</button><button type="button" class="rw-chip" data-p="10" onclick="rwSetPick('hunt',10)">10%</button><button type="button" class="rw-chip" data-p="15" onclick="rwSetPick('hunt',15)">15%</button></div><div class="rw-amt" id="huntRewardAmt"></div><div class="rw-note">بتدفعوها إنتو مباشرة للي جابلكم البائع، وبس إذا تمّت الصفقة. الموقع ما بياخد شي.</div></div>
 <div class="trade-box" id="huntTradeBox" style="display:none">
@@ -547,20 +551,21 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 </div>
 </div>
 </div>
-<button class="btn primary" onclick="castHunt()">📢 ارسال</button>
+<button class="btn primary" id="huntSend" onclick="castHunt()">📢 ارسال</button>
 <div style="text-align:center;font-size:11px;color:#666;margin-top:8px;">يبقى الطلب منشوراً لحد ما تحذفوه</div><div style="text-align:center;font-size:11px;color:#666;margin-top:4px;">بنشرك، إنت موافق على <a href="terms.html" style="color:#29f0ff">شروط الاستخدام</a></div>
 <div class="msg" id="huntMsg"></div>
 </div>
 
 <div class="card" id="priceFormCard">
 <h2>🚚 عندي</h2>
+<div class="cr-on" id="crOn" style="display:none"></div><!-- combo-req-v1 -->
 <div class="cb" id="cbPanel" style="display:none"></div><!-- combo-v1 -->
 <div class="search-wrapper" id="priceSearchWrapper">
 <input id="priceSearch" type="text" placeholder="ابحث عن موديل محدد…" autocomplete="off">
 <div class="suggestions" id="priceSuggestions"></div>
 </div>
 <div class="or-divider" id="priceDivider"><span>أو</span></div>
-<label>الحالة</label>
+<label id="crCondLbl">الحالة</label>
 <select id="priceCond"><option value="used">مستعمل</option><option value="new">جديد</option></select>
 <div class="facet-row" id="priceFacets"></div>
 <label id="cbCashLbl">سعر الكاش (دينار)</label><input id="cashPrice" type="number" placeholder="210">
@@ -893,6 +898,7 @@ function errAr(err) {
     [/request_not_found/, 'الطلب مش موجود أو انحذف.'],
     [/build_invalid/, 'التجميعة ناقصة أو فيها خطأ. اختاروا قطعة وحدة على الأقل.'],
     [/use_invalid/, 'اختاروا لشو بدكم الجهاز.'],
+    [/answer_mismatch/, 'القطعة اللي نزّلتوها مش من القطع المطلوبة بهالكومبو.'],
     [/combo_size/, 'الكومبو من قطعتين لـ 6 قطع.'],
     [/combo_price_invalid/, 'اكتبوا سعر الكومبو كامل.'],
     [/combo_price_high/, 'سعر الكومبو أعلى من مجموع القطع لحالها. نزّلوه شوي.'],
@@ -1539,7 +1545,7 @@ document.getElementById('priceCond').addEventListener('change', function() {
 
 // ============ CANCEL ============
 async function cancelHunt(huntId) {
-  if(!confirm('تأكيد الحذف')) return;
+  if(!confirm(crMap[huntId] ? 'هالقطعة ضمن طلب كومبو. الحذف بيسكّر الطلب كامل. متأكدين؟' : 'تأكيد الحذف')) return;
   try {
     var {error} = await db.rpc('cancel_hunt', {p_hunt_id: huntId, p_user_token: myToken()});
     if(error) { toast('⚠️ ' + errAr(error), 'err'); return; }
@@ -1695,6 +1701,7 @@ function shareHuntById(huntId) {
   var r = feedRows['hunt_' + huntId];
   if(!r) return;
   logEvent('share_hunt', 'hunt', huntId, {label: rawHuntLabel(r)});
+  var cq = crMap[huntId]; if(cq) { window.open('https://wa.me/?text=' + encodeURIComponent('مطلوب كومبو من ' + cbN(cq.parts) + ' بميزانية ' + (+cq.budget) + ' دينار، منها ' + rawHuntLabel(r) + '. اللي عنده بيرد من هون: ' + cleanUrl())); return; } // combo-req-v1
   window.open(shareHunt(rawHuntLabel(r), r.target_price || 0, tradeSummary(r, 'hunt')));
 }
 
@@ -1997,12 +2004,14 @@ function fetchFeeds(cat) {
     safe(db.from('public_hunts').select('*').eq('status', 'OPEN').eq('category_id', cat).order('boost_count', {ascending: false}).limit(20)),
     safe(db.rpc('get_post_cities', {p_category_id: cat})),
     safe(db.rpc('get_rewards', {p_category_id: cat})),
-    safe(db.rpc('get_combos', {p_category_id: cat})) // combo-v1
-  ]).then(function(r) { return {cc: r[0], oh: r[1], op: r[2], p: r[3], h: r[4], city: r[5], rewards: r[6], combos: r[7]}; });
+    safe(db.rpc('get_combos', {p_category_id: cat})), // combo-v1
+    safe(db.rpc('get_combo_requests', {p_category_id: cat})) // combo-req-v1
+  ]).then(function(r) { return {cc: r[0], oh: r[1], op: r[2], p: r[3], h: r[4], city: r[5], rewards: r[6], combos: r[7], reqs: r[8]}; });
 }
 function applyFeeds(g) {
   feedRows = {};
   comboMap = {}; ((g.combos && g.combos.data) || []).forEach(function(c) { comboMap[c.price_id] = c; });
+  crMap = {}; ((g.reqs && g.reqs.data) || []).forEach(function(c) { crMap[c.hunt_id] = c; }); // combo-req-v1
   commentCounts = {}; (g.cc.data || []).forEach(function(c) { commentCounts[c.target_type + '_' + c.target_id] = c.count; });
   tradeOfferCounts = {hunt: {}, price: {}};
   (g.oh.data || []).forEach(function(x) { tradeOfferCounts.hunt[x.target_id] = x.cnt; });
@@ -2089,7 +2098,7 @@ function mtAttrs(x) {
   return a;
 }
 function mtPair(h, p) { // match-badge-v2: a 0–100 score (specs 80%, price 20%), null when no badge
-  if(!h || !p) return null;
+  if(!h || !p || crMap[h.id]) return null; // combo-req-v1: the budget is for the whole set, not for this part
   var budget = +h.target_price || 0, price = +p.cash_price || 0;
   if(!(budget > 0 && price > 0) || price > budget * 1.15) return null;
   var priceF = price <= budget ? 1 : 1 - ((price - budget) / (budget * 0.15)) * 0.5;
@@ -2159,7 +2168,7 @@ function renderRow(r, kind) {
   } else {
     actionBtns =
       '<button class="boost-btn' + boostCls + '" onclick="boostHunt(' + r.id + ')">🔥 ' + (r.boost_count || 0) + '</button>' +
-      '<button class="reply-btn" onclick="replyToHunt(' + r.id + ')">📢 رد</button>' +
+      '<button class="reply-btn" onclick="' + (crMap[r.id] ? 'crOpen(' + (+crMap[r.id].request_id) : 'replyToHunt(' + r.id) + ')">📢 رد</button>' +
       '<button class="share-btn" onclick="shareHuntById(' + r.id + ')">📤 شاركوا</button>' +
       rwRowBtn(r, kind, mine) +
       '<button class="share-btn" id="comment-btn-hunt-' + r.id + '" onclick="toggleComments(\'hunt\', ' + r.id + ')">' + ccLabel + '</button>' +
@@ -2167,7 +2176,7 @@ function renderRow(r, kind) {
   }
 
     var priceBit = kind === 'hunt'
-    ? '<b>الحد الأعلى ' + esc(r.target_price) + '</b>'
+    ? '<b>' + (crMap[r.id] ? esc(+crMap[r.id].budget) + ' للكومبو' : 'الحد الأعلى ' + esc(r.target_price)) + '</b>'
     : '<b>' + esc(comboMap[r.id] && !comboMap[r.id].solo ? comboMap[r.id].set_price + ' للكومبو' : r.cash_price + ' دينار') + '</b>';
   priceBit += rwRowBadge(r, kind);
 
@@ -2175,7 +2184,7 @@ function renderRow(r, kind) {
   var cls = 'row' + (mine ? ' mine' : '') + (expired ? ' expired' : '');
 
   return '<div class="' + cls + '" id="row-' + kind + '-' + r.id + '">' +
-    '<span>' + label + ' <span class="tag">' + (condLabel[r.condition] || esc(r.condition)) + '</span>' + (cityMap[kind + '_' + r.id] ? ' <span class="city-tag">📍 ' + esc(cityMap[kind + '_' + r.id]) + '</span>' : '') + ' <span style="color:#666;font-size:11px;">' + timeAgo(r.created_at) + '</span>' + (kind === 'price' ? cbTag(r) : '') + mtBadge(kind, r) + '</span>' +
+    '<span>' + label + ' <span class="tag">' + (condLabel[r.condition] || esc(r.condition)) + '</span>' + (cityMap[kind + '_' + r.id] ? ' <span class="city-tag">📍 ' + esc(cityMap[kind + '_' + r.id]) + '</span>' : '') + ' <span style="color:#666;font-size:11px;">' + timeAgo(r.created_at) + '</span>' + (kind === 'price' ? cbTag(r) : crTag(r)) + mtBadge(kind, r) + '</span>' +
     '<div class="row-actions">' + priceBit + actionBtns + '</div>' +
     tradeLine(r, kind) +
     tradeActions(r, kind) +
@@ -2299,6 +2308,7 @@ resetTrade('price');
 var msg = '<div class="done-h">✅ عرضكم نزل!</div>';
 msg += await rwApplyAfterCreate('price', priceId, cash);
 msg += await cityApplyAfterCreate('price', priceId);
+msg += await crAnswer(priceId, null, cash); // combo-req-v1
 rwLogHuntLeads();
 var {data: rpcMatch} = await db.rpc('match_price_to_hunts', {p_price_id: priceId});
 if(rpcMatch && rpcMatch.length) {
@@ -2368,7 +2378,7 @@ function cbHint() {
 }
 function cbRender() {
   var on = cbDraft.length > 0, box = document.getElementById('cbPanel'), n = cbDraft.length;
-  document.getElementById('priceFormCard').classList.toggle('combo', on);
+  document.getElementById('priceFormCard').classList.toggle('combo', on); document.getElementById('priceFormCard').classList.toggle('crall', !!(crAns && crAns.all && !crAns.open && n > 1)); // combo-req-v1: only the list, one price, city and number
   box.style.display = on ? '' : 'none'; document.getElementById('cbSetBox').style.display = on ? '' : 'none';
   document.getElementById('cbCashLbl').textContent = on ? 'سعر هالقطعة لحالها (اختياري)' : 'سعر الكاش (دينار)';
   document.getElementById('cashPrice').placeholder = on ? 'اتركوه فاضي إذا البيع كومبو فقط' : '210';
@@ -2377,7 +2387,7 @@ function cbRender() {
   document.getElementById('priceSend').textContent = on ? '📸 انشروا الكومبو' : '📸 ارسال';
   if(!on) { document.getElementById('cbSet').value = ''; box.innerHTML = ''; return; }
   box.innerHTML = '<h4>📦 كومبو</h4>' + cbDraft.map(function(p, i) {
-      return '<div class="it"><i>' + esc(cbCat(p.category_id).name || '') + '</i><span dir="auto">' + esc(p.label) + '</span><b>' + (p.price ? esc(p.price) + ' دينار' : 'كومبو فقط') + '</b><button type="button" aria-label="احذفوا القطعة" onclick="cbRemove(' + i + ')">✕</button></div>';
+      return '<div class="it"><i>' + esc(cbCat(p.category_id).name || '') + '</i><span dir="auto">' + esc(p.label) + '</span>' + (p.ask ? '<button type="button" class="cd" onclick="crCond(' + i + ')">' + condLabel[p.condition] + ' ⇄</button>' : '') + '<b>' + (p.price ? esc(p.price) + ' دينار' : p.ask ? '' : 'كومبو فقط') + '</b><button type="button" aria-label="احذفوا القطعة" onclick="cbRemove(' + i + ')">✕</button></div>';
     }).join('') + '<div class="q">القطعة الجاية من أي سوق؟ 👇</div><div class="mk">' + (allCategories || []).filter(function(c) { return c.is_active; }).map(function(c) {
       return '<button type="button" class="' + (+c.id === +currentCategoryId ? 'on' : '') + '" onclick="cbMarket(' + (+c.id) + ')">' + esc(c.name) + '</button>';
     }).join('') + '</div>';
@@ -2386,6 +2396,8 @@ function cbRender() {
 async function cbPublish() {
   var items = cbDraft.slice();
   if(cbHasPart()) { var p = cbRead(); if(!p) return; items.push(p); }
+  var nh = items.find(function(x) { return x.ask && x.condition === 'used' && !x.attributes.health && (cbCat(x.category_id).facet_schema || []).some(function(f) { return f.key === 'health'; }); });
+  if(nh) { cbDraft = cbDraft.filter(function(x) { return x !== nh; }); cbRender(); crFill(nh, function() { document.getElementById('priceCond').value = 'used'; toast('حددوا الفحص (هيلث) للـ SSD المستعمل 👇 (الموقع بيقبل 95% وفوق)', 'err'); needFacets('price', ['health']); }); return; } // combo-req-v1
   if(items.length < 2) { emptyItem('price'); toast('📦 ضيفوا القطعة الثانية، الكومبو من قطعتين وفوق 👇', 'err'); return; }
   var set = +val('cbSet'), sum = items.every(function(x) { return x.price; }) ? items.reduce(function(a, x) { return a + x.price; }, 0) : 0;
   if(!set) { toast('💰 اكتبوا سعر الكومبو كامل 👇', 'err'); needInput('cbSet'); return; }
@@ -2405,7 +2417,8 @@ async function cbPublish() {
     ids.forEach(function(id) { saveMyPost('price', id); });
     logEvent('combo_post', 'combo', res.data && res.data.combo_id, {n: items.length, only: items.filter(function(x) { return !x.price; }).length});
     cbDraft = []; cbClear(); cbRender();
-    document.getElementById('priceMsg').innerHTML = '<div class="done-h">✅ الكومبو نزل! ' + cbN(items.length) + '، كل وحدة بسوقها.</div>' +
+    var ans_ = await crAnswer(null, res.data && res.data.combo_id, set); // combo-req-v1
+    document.getElementById('priceMsg').innerHTML = '<div class="done-h">✅ الكومبو نزل! ' + cbN(items.length) + '، كل وحدة بسوقها.</div>' + ans_ +
       ' <a class="btn green" href="https://wa.me/?text=' + encodeURIComponent('رابط إدارة عرضكم على عنّا طلبكم:\nhttps://3natalb.com?seller=' + tok) + '">📩 احفظوا رابط إدارة العرض</a>' + accountNudge();
     postDone('price', here); loadFeeds();
   } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
@@ -2456,9 +2469,157 @@ async function cbNewPrice(id) {
   logEvent('combo_price_set', 'combo', id, {}); cbClose(); toast('✅ انحفظ السعر', 'ok'); loadFeeds();
 }
 
+// ============ COMBO REQUEST (combo-req-v1): «مطلوب كومبو», several parts with one budget; each part shows in its own market ============
+var crDraft = [], crMap = {}, crAns = null;
+function crHasPart() { return !!(val('huntSearch').trim() || huntSelectedModelId || Object.keys(collectAttrs('hunt')).length); }
+function crRead() { // the same checks as a normal request
+  var name = val('huntSearch').trim(), attrs = collectAttrs('hunt');
+  if(!crHasPart()) { emptyItem('hunt'); toast('✍️ اكتبوا اسم القطعة أو حددوا المواصفات 👇' + itemEg(), 'err'); return null; }
+  var clash = modelConflict('hunt', attrs); if(clash) { toast('⚠️ ' + clash, 'err'); return null; }
+  if(!name && !huntSelectedModelId) {
+    var miss = missingRequired(attrs);
+    if(miss.length) { toast('حددوا: ' + miss.join('، ') + ' 👇', 'err'); needFacets('hunt', missingRequiredKeys(attrs)); return null; }
+  }
+  if(currentSchema().some(function(f) { return f.key === 'health'; }) && val('huntCond') === 'used' && !attrs.health) { toast('حددوا الفحص (هيلث) للـ SSD المستعمل 👇 (الموقع بيقبل 95% وفوق)', 'err'); needFacets('hunt', ['health']); return null; }
+  var m = huntSelectedModelId ? getModelById(huntSelectedModelId) : null;
+  return {category_id: currentCategoryId, model_id: huntSelectedModelId || null, custom_model_name: (huntSelectedModelId || !name) ? null : savedName(name), attributes: attrs, condition: val('huntCond'),
+    label: m ? rawLabelOf(m) : (name ? savedName(name) : specParts(function(k) { return attrs[k]; }, false).join(' '))};
+}
+function crClear() {
+  huntSelectedModelId = null;
+  ['huntSearch', 'huntPrice'].forEach(function(i) { var e = document.getElementById(i); e.value = ''; e.classList.remove('need'); });
+  document.getElementById('huntCond').value = 'any';
+  try { undimAll('hunt'); renderFacets('hunt'); } catch(e) {}
+}
+function crAdd() {
+  if(crDraft.length >= CB_MAX) { toast('الكومبو لحد 6 قطع.', 'err'); return; }
+  var p = crRead(); if(!p) return;
+  crDraft.push(p); logEvent('combo_req_add', null, null, {n: crDraft.length, market: marketName()});
+  crClear(); crRender(); scrollToForm('hunt');
+}
+function crRemove(i) { crDraft.splice(i, 1); crRender(); }
+function crMarket(id) { if(+id !== +currentCategoryId) switchCategory(id); crRender(); scrollToForm('hunt'); }
+function crRender() {
+  var on = crDraft.length > 0, box = document.getElementById('crPanel'), btn = document.getElementById('crAddBtn');
+  document.getElementById('huntFormCard').classList.toggle('combo', on);
+  box.style.display = document.getElementById('crSetBox').style.display = on ? '' : 'none';
+  btn.textContent = on ? '+ ضيفوا هالقطعة وكمان وحدة' : '📦 بدك قطعة ثانية معها؟ اطلبهم كومبو';
+  btn.style.display = crDraft.length >= CB_MAX - 1 ? 'none' : '';
+  document.getElementById('huntSend').textContent = on ? '📢 انشروا طلب الكومبو' : '📢 ارسال';
+  if(!on) { document.getElementById('crSet').value = ''; box.innerHTML = ''; return; }
+  box.innerHTML = '<h4>📦 مطلوب كومبو</h4>' + crDraft.map(function(p, i) {
+      return '<div class="it"><i>' + esc(cbCat(p.category_id).name || '') + '</i><span dir="auto">' + esc(p.label) + '</span><b></b><button type="button" aria-label="احذفوا القطعة" onclick="crRemove(' + i + ')">✕</button></div>';
+    }).join('') + '<div class="q">القطعة الجاية من أي سوق؟ 👇</div><div class="mk">' + (allCategories || []).filter(function(c) { return c.is_active; }).map(function(c) {
+      return '<button type="button" class="' + (+c.id === +currentCategoryId ? 'on' : '') + '" onclick="crMarket(' + (+c.id) + ')">' + esc(c.name) + '</button>';
+    }).join('') + '</div>';
+}
+async function crPublish() {
+  var items = crDraft.slice();
+  if(crHasPart()) { var p = crRead(); if(!p) return; items.push(p); }
+  if(items.length < 2) { emptyItem('hunt'); toast('📦 ضيفوا القطعة الثانية، الكومبو من قطعتين وفوق 👇', 'err'); return; }
+  var budget = +val('crSet');
+  if(!budget) { toast('💰 حطوا ميزانيتكم للكومبو كامل 👇', 'err'); needInput('crSet'); return; }
+  if(!waCheck('hunt')) return;
+  if(!val('huntCity')) { toast('📍 اختاروا المدينة، المشتري والبايع لازم يعرفوا وين القطعة', 'err'); var ce = document.getElementById('huntCity'); ce.classList.add('need'); ce.focus(); return; }
+  try {
+    var res = await db.rpc('create_combo_request', {p_items: items.map(function(x) { return {category_id: x.category_id, model_id: x.model_id, custom_model_name: x.custom_model_name, attributes: x.attributes, condition: x.condition}; }),
+      p_budget: budget, p_whatsapp: val('huntWa') || null, p_city: val('huntCity'), p_user_token: myToken()});
+    if(res.error) { toast(/duplicate key|23505/i.test(res.error.message + ' ' + res.error.code) ? '📌 في قطعة مكررة، أو نازلة عندكم بطلب ثاني بنفس الميزانية. احذفوا القديم أو غيّروا الميزانية.' : '⚠️ ' + errAr(res.error), 'err'); return; }
+    var ids = (res.data && res.data.ids) || [], here = ids[0];
+    items.forEach(function(x, i) { if(+x.category_id === +currentCategoryId) here = ids[i]; });
+    ids.forEach(function(id) { saveMyPost('hunt', id); });
+    logEvent('combo_req_post', 'combo_req', res.data && res.data.request_id, {n: items.length});
+    crDraft = []; crClear(); crRender();
+    document.getElementById('huntMsg').innerHTML = '<div class="done-h">✅ طلب الكومبو نزل! ' + cbN(items.length) + '، كل وحدة بسوقها.</div><p style="margin:8px 0">الردود بتلاقوها لما تكبسوا على 📦 جنب طلبكم.</p>' + accountNudge();
+    postDone('hunt', here); loadFeeds();
+  } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
+}
+function crReplies(n) { return n === 1 ? 'رد واحد' : n === 2 ? 'ردّين' : n + (n < 11 ? ' ردود' : ' رد'); }
+function crTag(r) {
+  var c = crMap[r.id]; if(!c) return '';
+  return ' <button type="button" class="cb-tag" onclick="crOpen(' + (+c.request_id) + ')">📦 مطلوب كومبو: ' + cbN(c.parts) + (+c.answers ? ' · ' + crReplies(+c.answers) : '') + ' 👆</button>';
+}
+var crNow = null;
+async function crOpen(id) {
+  var b = document.getElementById('cbBody'), j = null;
+  b.innerHTML = '<p>جاري التحميل…</p>'; document.getElementById('comboModal').style.display = 'flex'; logEvent('combo_req_open', 'combo_req', id, {});
+  try { var res = await db.rpc('get_combo_request', {p_request_id: id, p_viewer_token: myToken()}); j = res && !res.error ? res.data : null; } catch(e) {}
+  if(!j || !j.items) { b.innerHTML = '<p>هالطلب ما عاد متوفر.</p><button class="btn share" onclick="cbClose()">إغلاق</button>'; return; }
+  crNow = j; var mine = j.is_mine, ans = j.answers || [];
+  b.innerHTML = '<h3>📦 مطلوب كومبو: ' + cbN(j.parts) + '</h3><p style="margin-bottom:2px">' + (j.items[0].city ? '📍 ' + esc(j.items[0].city) + ' · ' : '') + 'الميزانية للكل: <b style="color:#ffe14d">' + esc(+j.budget) + ' دينار</b></p>' +
+    j.items.map(function(x, i) {
+      return '<div class="it"><div><span dir="auto">' + esc(cbLabel(x)) + '</span><br><small>' + esc(cbCat(x.category_id).name || '') + (x.condition === 'any' ? '' : ' · ' + (condLabel[x.condition] || '')) + '</small></div>' + (mine ? '' : '<button type="button" onclick="crHave(' + i + ')">عندي هاي القطعة</button>') + '</div>';
+    }).join('') +
+    (mine ? '<p style="margin:14px 0 2px"><b>' + (ans.length ? 'الردود (' + ans.length + ')' : 'لسا ما في ردود. أول ما يرد حدا بتلاقوه هون.') + '</b></p>' + ans.map(function(a) {
+        var n = a.all ? '📦 كومبو: ' + cbN(a.parts) : cbLabel(a);
+        return '<div class="it"><div><span dir="auto">' + esc(n) + '</span><br><small>' + (a.city ? '📍 ' + esc(a.city) : '') + (a.all ? '' : ' · ' + (condLabel[a.condition] || '')) + '</small></div>' + (a.price ? '<b>' + esc(+a.price) + ' دينار</b>' : '') +
+          (a.all ? '<button type="button" onclick="cbOpen(' + (+a.combo_id) + ')">شوفوه</button>' : '') +
+          (a.whatsapp ? '<a class="wa" target="_blank" rel="noopener" href="' + waLink(a.whatsapp, 'مرحبا! شفت ردكم على طلبي بعنّا طلبكم: ' + n + (a.price ? ' بـ ' + (+a.price) + ' دينار' : '') + '. لسا موجود؟') + '" onclick="logEvent(\'contact_seller\',\'combo_req\',' + (+id) + ',{})">💬 تواصلوا</a>' : '') + '</div>';
+      }).join('')
+      : '<button class="btn green" onclick="crHave(-1)">📦 عندي الكومبو كامل</button>') +
+    '<button class="btn share" onclick="cbClose()">إغلاق</button>';
+}
+// the seller has one part (i) or all of them (-1): the normal selling form opens, already filled
+function crHave(i) {
+  var j = crNow; if(!j) return; cbClose();
+  crAns = {id: +j.request_id, all: i < 0, budget: +j.budget, parts: +j.parts}; logEvent('combo_req_reply', 'combo_req', crAns.id, {all: i < 0});
+  var card = document.getElementById('priceFormCard'); if(card.classList.contains('posted')) { document.getElementById('priceMsg').innerHTML = ''; card.classList.remove('posted'); }
+  cbDraft = []; cbClear();
+  if(i < 0) {
+    cbDraft = j.items.map(function(x) { return {category_id: +x.category_id, model_id: x.model_id || null, custom_model_name: x.custom || null, attributes: x.attributes || {}, condition: x.condition === 'new' ? 'new' : 'used', price: null, label: cbLabel(x), ask: true}; });
+    cbRender(); crOnShow(); scrollToForm('price'); toast('📦 شوفوا الحالة لكل قطعة، واكتبوا سعركم للكل', 'ok');
+  } else {
+    cbRender(); crOnShow(); var x = j.items[i];
+    crFill({category_id: +x.category_id, model_id: x.model_id, custom_model_name: x.custom, attributes: x.attributes || {}, condition: x.condition}, function() { needInput('cashPrice'); toast('💰 اكتبوا سعركم لهالقطعة وأرسلوا', 'ok'); });
+  }
+}
+function crCond(i) { cbDraft[i].condition = cbDraft[i].condition === 'new' ? 'used' : 'new'; cbRender(); }
+function crStop() { crAns = null; crOnShow(); cbRender(); }
+function crOnShow() {
+  var el = document.getElementById('crOn'); el.style.display = crAns ? '' : 'none';
+  el.innerHTML = crAns ? '<span>📦 بتردوا على طلب كومبو (' + cbN(crAns.parts) + '، ميزانيته للكل ' + esc(crAns.budget) + ' دينار)</span><button type="button" aria-label="إلغاء الرد" onclick="crStop()">✕</button>' : '';
+}
+// fills the selling form with a part; when the part is in another market, waits for that market to load first
+function crFill(p, done) {
+  if(crAns) { crAns.open = true; cbRender(); }
+  if(+p.category_id !== +currentCategoryId) switchCategory(+p.category_id);
+  scrollToForm('price'); var t0 = Date.now();
+  (function go() {
+    if(+currentCategoryId !== +p.category_id) return;
+    if(!(window.models || []).some(function(m) { return +m.category_id === +p.category_id; }) && Date.now() - t0 < 12000) { setTimeout(go, 150); return; }
+    var s = document.getElementById('priceSearch'), box = document.getElementById('priceFacets'), m = p.model_id ? getModelById(p.model_id) : null;
+    clearFacets('priceFacets'); priceSelectedModelId = m ? p.model_id : null; s.value = m ? rawLabelOf(m) : (p.custom_model_name || '');
+    if(p.condition === 'new' || p.condition === 'used') document.getElementById('priceCond').value = p.condition;
+    currentSchema().forEach(function(f) {
+      var v = (p.attributes || {})[f.key], el = box.querySelector('[data-facet="' + f.key + '"]'); if(!el || v == null || v === '') return;
+      if(el.tagName === 'SELECT' && !Array.prototype.some.call(el.options, function(o) { return o.value == v; })) el.insertAdjacentHTML('beforeend', '<option value="' + esc(v) + '">' + esc(v + (f.unit || '')) + '</option>');
+      el.value = v;
+    });
+    if(m) dimFacets('price'); else undimAll('price');
+    done();
+  })();
+}
+// after the offer is posted: tell the buyer, and give the seller a way to reach him
+async function crAnswer(priceId, comboId, price) {
+  var a = crAns; if(!a) return ''; crStop();
+  try {
+    var res = await db.rpc('answer_combo_request', {p_request_id: a.id, p_price_id: priceId, p_combo_id: comboId, p_user_token: myToken()});
+    if(res.error) return '<p style="margin:8px 0">⚠️ عرضكم نزل، بس الرد ما وصل: ' + errAr(res.error) + '</p>';
+    logEvent('combo_req_answer', 'combo_req', a.id, {all: !!comboId});
+    var wa = res.data && res.data.whatsapp;
+    return '<p style="margin:8px 0">📦 وصل ردكم لصاحب الطلب.' + (wa ? '' : ' ما حط رقم، بس رح يشوف عرضكم ورقمكم جوّا طلبه.') + '</p>' +
+      (wa ? ' <a class="btn green" target="_blank" rel="noopener" href="' + waLink(wa, 'مرحبا! شفت طلب الكومبو على عنّا طلبكم. ' + (comboId ? 'عندي الكومبو كامل' : 'عندي قطعة منه') + ' بـ ' + price + ' دينار.') + '" onclick="logEvent(\'contact_buyer\',\'combo_req\',' + a.id + ',{})">💬 احكوا مع صاحب الطلب</a>' : '');
+  } catch(e) { return '<p style="margin:8px 0">⚠️ عرضكم نزل، بس الرد ما وصل. جرّبوا مرة ثانية من الطلب نفسه.</p>'; }
+}
+async function crAnswerOld(id, price) {
+  var h = await crAnswer(id, null, price);
+  document.getElementById('priceMsg').innerHTML = '<div class="done-h">📌 هالقطعة نازلة عندكم من قبل، ردّينا فيها.</div>' + h; postDone('price', id);
+}
+
 // ============ CREATE HUNT ============
 async function castHunt() {
 if(noDb()) { toast('⚠️ لا يوجد اتصال', 'err'); return; }
+if(crDraft.length) return crPublish(); // combo-req-v1
 var searchVal = val('huntSearch').trim();
 var attrs = collectAttrs('hunt');
 
@@ -2859,6 +3020,7 @@ function dupPost(kind, err, price, modelId, name) {
     if(+(kind === 'hunt' ? r.target_price : r.cash_price) !== +price || (+r.model_id || 0) !== (+modelId || 0) || (r.custom_model_name || '') !== custom) return;
     if(!hit || +r.id > +hit.id) hit = r;
   });
+  if(hit && kind === 'price' && crAns) { crAnswerOld(hit.id, price); return true; } // combo-req-v1: already listed, answer with that offer
   toast('📌 ' + (kind === 'hunt' ? 'هالطلب نازل عندكم من قبل بنفس الميزانية' : 'هالقطعة نازلة عندكم من قبل بنفس السعر') + (hit ? (kind === 'hunt' ? '، عدّلوه من هون 👇' : '، عدّلوها من هون 👇') : '. دوّروا على ✏️ عدّل جنب المنشور'), 'err');
   if(hit) openEdit(kind, hit.id);
   return true;
@@ -3330,6 +3492,7 @@ function openEdit(kind, id) {
   document.getElementById('editTitle').textContent = '✏️ عدّلوا ' + (kind === 'hunt' ? 'طلبكم' : 'عرضكم');
   document.getElementById('editBody').innerHTML = h;
   if(kind === 'price' && comboMap[id] && !comboMap[id].solo) document.getElementById('ed_price').parentNode.style.display = document.getElementById('ed_trade').parentNode.style.display = 'none'; // combo-v1: the set has the price
+  if(kind === 'hunt' && crMap[id]) document.getElementById('ed_price').parentNode.style.display = 'none'; // combo-req-v1
   document.getElementById('editErr').textContent = '';
   document.getElementById('editModal').style.display = 'flex';
   logEvent('edit_open', kind, id, {market: marketName()});
@@ -3570,7 +3733,7 @@ function fnInit() {
     window.addEventListener('pagehide', function() { ffLeave('hunt', 'reload'); ffLeave('price', 'reload'); });
     var _swc = window.switchCategory;
     window.switchCategory = function(id) {
-      if(id !== currentCategoryId) { ffLeave('hunt', 'market'); if(!cbDraft.length) ffLeave('price', 'market'); ffSeen = {hunt: {}, price: {}}; started = {}; }
+      if(id !== currentCategoryId) { if(!crDraft.length) ffLeave('hunt', 'market'); if(!cbDraft.length && !crAns) ffLeave('price', 'market'); ffSeen = {hunt: {}, price: {}}; started = {}; }
       return _swc.apply(this, arguments);
     };
     var _smp2 = window.saveMyPost;
