@@ -328,6 +328,8 @@ footer{margin:30px 0 10px;text-align:center;color:#666;font-size:12px;line-heigh
 .bb-strip small{display:block;font-size:12.5px;color:#d9cdf2;line-height:1.6;margin-top:2px}
 .bb-strip span{flex:1}.bb-strip i{font-style:normal;font-size:22px;color:#ffe14d}
 .bb-strip:active{transform:translate(2px,2px)}
+.co-strip{flex-basis:100%;background:#0f2d3a;color:#f3e9ff;box-shadow:inset 0 0 0 3px #29f0ff,4px 4px 0 #ff2e88;padding:10px 12px 12px;margin-bottom:4px;text-align:start}.co-strip p{margin:0 0 8px;font-size:12.5px;color:#d9cdf2;line-height:1.6}.co-strip p b{font-size:17px;color:#29f0ff;font-weight:900;margin-inline-end:6px}.co-strip div{display:flex;gap:7px}.co-strip button{flex:1 1 0;min-width:0;border:0;background:#0d0518;font-family:inherit;font-weight:900;font-size:13.5px;padding:11px 2px;white-space:nowrap;cursor:pointer}.co-strip button:active{transform:translate(2px,2px)}.co-s{color:#5dff8f;box-shadow:inset 0 0 0 2px #5dff8f}.co-w{color:#ff6fb0;box-shadow:inset 0 0 0 2px #ff6fb0}.co-p{color:#ffe14d;box-shadow:inset 0 0 0 2px #ffe14d}
+.cb .one{background:none;border:0;color:#b9a4d6;font-size:12px;font-family:inherit;text-decoration:underline;padding:8px 0 0}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1850,7 +1852,7 @@ toast('⚠️ خطأ في تحميل الأسواق', 'err');
 }
 
 function renderMarketStrip() {
-var html = '<button type="button" class="bb-strip" onclick="logEvent(\'board_from_strip\',null,null,{});bbNewForm(\'banner\')"><img class="tl" src="talloub-builder.gif" alt="" width="56" height="62" onerror="this.remove()"><span><b>🧩 بدك جهاز كامل؟</b><small>حط ميزانيتك واستقبل عروض</small></span><i>←</i></button>';
+var html = '<div class="co-strip"><p><b>📦 كومبو</b>أكثر من قطعة سوا، بسعر واحد</p><div><button type="button" class="co-s" onclick="coStart(\'price\')">عندي كومبو</button><button type="button" class="co-w" onclick="coStart(\'hunt\')">بدي كومبو</button><button type="button" class="co-p" onclick="logEvent(\'board_from_strip\',null,null,{});bbNewForm(\'banner\')">🧩 جهاز كامل</button></div></div>'; // combo-banner-v1
 allCategories.filter(function(c){return c.is_active;}).forEach(function(c) {
 html += '<button class="market-pill open'+(c.id===currentCategoryId?' active':'')+'" onclick="switchCategory('+c.id+')">'+esc(c.name)+'</button>';
 });
@@ -2253,7 +2255,7 @@ function shareLink() {
 // ============ CREATE PRICE ============
 async function savePrice() {
 if(noDb()) { toast('⚠️ لا يوجد اتصال', 'err'); return; }
-if(cbDraft.length) return cbPublish(); // combo-v1
+if(cbDraft.length || coOn.price) return cbPublish(); // combo-v1
 var searchVal = val('priceSearch').trim();
 var attrs = collectAttrs('price');
 
@@ -2369,7 +2371,7 @@ function cbAdd() {
   cbDraft.push(p); logEvent('combo_add', null, null, {n: cbDraft.length, market: marketName()});
   cbClear(); cbRender(); scrollToForm('price');
 }
-function cbRemove(i) { cbDraft.splice(i, 1); cbRender(); }
+function cbRemove(i) { cbDraft.splice(i, 1); if(!cbDraft.length) coOn.price = false; cbRender(); }
 function cbMarket(id) { if(+id !== +currentCategoryId) switchCategory(id); cbRender(); scrollToForm('price'); }
 function cbSum() { return cbDraft.every(function(p) { return p.price; }) ? cbDraft.reduce(function(a, p) { return a + p.price; }, 0) : 0; }
 function cbHint() {
@@ -2377,20 +2379,20 @@ function cbHint() {
   el.textContent = !cbHasPart() && cbDraft.length > 1 && sum && set && set < sum ? 'مجموع القطع لحالها ' + sum + '، يعني الكومبو بيوفّر ' + (Math.round((sum - set) * 10) / 10) + ' دينار' : '';
 }
 function cbRender() {
-  var on = cbDraft.length > 0, box = document.getElementById('cbPanel'), n = cbDraft.length;
+  var on = cbDraft.length > 0 || coOn.price, box = document.getElementById('cbPanel'), n = cbDraft.length;
   document.getElementById('priceFormCard').classList.toggle('combo', on); document.getElementById('priceFormCard').classList.toggle('crall', !!(crAns && crAns.all && !crAns.open && n > 1)); // combo-req-v1: only the list, one price, city and number
   box.style.display = on ? '' : 'none'; document.getElementById('cbSetBox').style.display = on ? '' : 'none';
   document.getElementById('cbCashLbl').textContent = on ? 'سعر هالقطعة لحالها (اختياري)' : 'سعر الكاش (دينار)';
   document.getElementById('cashPrice').placeholder = on ? 'اتركوه فاضي إذا البيع كومبو فقط' : '210';
-  document.getElementById('cbAddBtn').textContent = on ? '+ ضيفوا هالقطعة وكمان وحدة' : '📦 عندك قطعة ثانية معها؟ اعملهم كومبو';
+  document.getElementById('cbAddBtn').textContent = n ? '+ ضيفوا هالقطعة وكمان وحدة' : on ? '+ ضيفوا القطعة الثانية' : '📦 عندك قطعة ثانية معها؟ اعملهم كومبو';
   document.getElementById('cbAddBtn').style.display = n >= CB_MAX - 1 ? 'none' : '';
   document.getElementById('priceSend').textContent = on ? '📸 انشروا الكومبو' : '📸 ارسال';
   if(!on) { document.getElementById('cbSet').value = ''; box.innerHTML = ''; return; }
   box.innerHTML = '<h4>📦 كومبو</h4>' + cbDraft.map(function(p, i) {
       return '<div class="it"><i>' + esc(cbCat(p.category_id).name || '') + '</i><span dir="auto">' + esc(p.label) + '</span>' + (p.ask ? '<button type="button" class="cd" onclick="crCond(' + i + ')">' + condLabel[p.condition] + ' ⇄</button>' : '') + '<b>' + (p.price ? esc(p.price) + ' دينار' : p.ask ? '' : 'كومبو فقط') + '</b><button type="button" aria-label="احذفوا القطعة" onclick="cbRemove(' + i + ')">✕</button></div>';
-    }).join('') + '<div class="q">القطعة الجاية من أي سوق؟ 👇</div><div class="mk">' + (allCategories || []).filter(function(c) { return c.is_active; }).map(function(c) {
+    }).join('') + '<div class="q">' + (n ? 'القطعة الجاية' : 'أول قطعة') + ' من أي سوق؟ 👇</div><div class="mk">' + (allCategories || []).filter(function(c) { return c.is_active; }).map(function(c) {
       return '<button type="button" class="' + (+c.id === +currentCategoryId ? 'on' : '') + '" onclick="cbMarket(' + (+c.id) + ')">' + esc(c.name) + '</button>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' + coOne('price', n);
   cbHint();
 }
 async function cbPublish() {
@@ -2416,7 +2418,7 @@ async function cbPublish() {
     items.forEach(function(x, i) { if(+x.category_id === +currentCategoryId) here = ids[i]; });
     ids.forEach(function(id) { saveMyPost('price', id); });
     logEvent('combo_post', 'combo', res.data && res.data.combo_id, {n: items.length, only: items.filter(function(x) { return !x.price; }).length});
-    cbDraft = []; cbClear(); cbRender();
+    cbDraft = []; coOn.price = false; cbClear(); cbRender();
     var ans_ = await crAnswer(null, res.data && res.data.combo_id, set); // combo-req-v1
     document.getElementById('priceMsg').innerHTML = '<div class="done-h">✅ الكومبو نزل! ' + cbN(items.length) + '، كل وحدة بسوقها.</div>' + ans_ +
       ' <a class="btn green" href="https://wa.me/?text=' + encodeURIComponent('رابط إدارة عرضكم على عنّا طلبكم:\nhttps://3natalb.com?seller=' + tok) + '">📩 احفظوا رابط إدارة العرض</a>' + accountNudge();
@@ -2497,21 +2499,21 @@ function crAdd() {
   crDraft.push(p); logEvent('combo_req_add', null, null, {n: crDraft.length, market: marketName()});
   crClear(); crRender(); scrollToForm('hunt');
 }
-function crRemove(i) { crDraft.splice(i, 1); crRender(); }
+function crRemove(i) { crDraft.splice(i, 1); if(!crDraft.length) coOn.hunt = false; crRender(); }
 function crMarket(id) { if(+id !== +currentCategoryId) switchCategory(id); crRender(); scrollToForm('hunt'); }
 function crRender() {
-  var on = crDraft.length > 0, box = document.getElementById('crPanel'), btn = document.getElementById('crAddBtn');
+  var on = crDraft.length > 0 || coOn.hunt, box = document.getElementById('crPanel'), btn = document.getElementById('crAddBtn');
   document.getElementById('huntFormCard').classList.toggle('combo', on);
   box.style.display = document.getElementById('crSetBox').style.display = on ? '' : 'none';
-  btn.textContent = on ? '+ ضيفوا هالقطعة وكمان وحدة' : '📦 بدك قطعة ثانية معها؟ اطلبهم كومبو';
+  btn.textContent = crDraft.length ? '+ ضيفوا هالقطعة وكمان وحدة' : on ? '+ ضيفوا القطعة الثانية' : '📦 بدك قطعة ثانية معها؟ اطلبهم كومبو';
   btn.style.display = crDraft.length >= CB_MAX - 1 ? 'none' : '';
   document.getElementById('huntSend').textContent = on ? '📢 انشروا طلب الكومبو' : '📢 ارسال';
   if(!on) { document.getElementById('crSet').value = ''; box.innerHTML = ''; return; }
   box.innerHTML = '<h4>📦 مطلوب كومبو</h4>' + crDraft.map(function(p, i) {
       return '<div class="it"><i>' + esc(cbCat(p.category_id).name || '') + '</i><span dir="auto">' + esc(p.label) + '</span><b></b><button type="button" aria-label="احذفوا القطعة" onclick="crRemove(' + i + ')">✕</button></div>';
-    }).join('') + '<div class="q">القطعة الجاية من أي سوق؟ 👇</div><div class="mk">' + (allCategories || []).filter(function(c) { return c.is_active; }).map(function(c) {
+    }).join('') + '<div class="q">' + (crDraft.length ? 'القطعة الجاية' : 'أول قطعة') + ' من أي سوق؟ 👇</div><div class="mk">' + (allCategories || []).filter(function(c) { return c.is_active; }).map(function(c) {
       return '<button type="button" class="' + (+c.id === +currentCategoryId ? 'on' : '') + '" onclick="crMarket(' + (+c.id) + ')">' + esc(c.name) + '</button>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' + coOne('hunt', crDraft.length);
 }
 async function crPublish() {
   var items = crDraft.slice();
@@ -2529,7 +2531,7 @@ async function crPublish() {
     items.forEach(function(x, i) { if(+x.category_id === +currentCategoryId) here = ids[i]; });
     ids.forEach(function(id) { saveMyPost('hunt', id); });
     logEvent('combo_req_post', 'combo_req', res.data && res.data.request_id, {n: items.length});
-    crDraft = []; crClear(); crRender();
+    crDraft = []; coOn.hunt = false; crClear(); crRender();
     document.getElementById('huntMsg').innerHTML = '<div class="done-h">✅ طلب الكومبو نزل! ' + cbN(items.length) + '، كل وحدة بسوقها.</div><p style="margin:8px 0">الردود بتلاقوها لما تكبسوا على 📦 جنب طلبكم.</p>' + accountNudge();
     postDone('hunt', here); loadFeeds();
   } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
@@ -2564,7 +2566,7 @@ function crHave(i) {
   var j = crNow; if(!j) return; cbClose();
   crAns = {id: +j.request_id, all: i < 0, budget: +j.budget, parts: +j.parts}; logEvent('combo_req_reply', 'combo_req', crAns.id, {all: i < 0});
   var card = document.getElementById('priceFormCard'); if(card.classList.contains('posted')) { document.getElementById('priceMsg').innerHTML = ''; card.classList.remove('posted'); }
-  cbDraft = []; cbClear();
+  cbDraft = []; coOn.price = false; cbClear();
   if(i < 0) {
     cbDraft = j.items.map(function(x) { return {category_id: +x.category_id, model_id: x.model_id || null, custom_model_name: x.custom || null, attributes: x.attributes || {}, condition: x.condition === 'new' ? 'new' : 'used', price: null, label: cbLabel(x), ask: true}; });
     cbRender(); crOnShow(); scrollToForm('price'); toast('📦 شوفوا الحالة لكل قطعة، واكتبوا سعركم للكل', 'ok');
@@ -2616,10 +2618,23 @@ async function crAnswerOld(id, price) {
   document.getElementById('priceMsg').innerHTML = '<div class="done-h">📌 هالقطعة نازلة عندكم من قبل، ردّينا فيها.</div>' + h; postDone('price', id);
 }
 
+// combo-banner-v1: the banner opens either form straight in combo mode, before any part is written
+var coOn = {price: false, hunt: false};
+function coStart(kind) {
+  logEvent('combo_banner', null, null, {side: kind});
+  var p = kind === 'price', card = document.getElementById(kind + 'FormCard');
+  if(card.classList.contains('posted')) { document.getElementById(kind + 'Msg').innerHTML = ''; card.classList.remove('posted'); }
+  if(p && crAns) { cbDraft = []; crStop(); }
+  coOn[kind] = true; if(p) cbRender(); else crRender();
+  scrollToForm(kind);
+}
+function coOne(kind, n) { return n ? '' : '<button type="button" class="one" onclick="coStop(\'' + kind + '\')">بدي أنزّل قطعة وحدة بس</button>'; }
+function coStop(kind) { coOn[kind] = false; if(kind === 'price') cbRender(); else crRender(); }
+
 // ============ CREATE HUNT ============
 async function castHunt() {
 if(noDb()) { toast('⚠️ لا يوجد اتصال', 'err'); return; }
-if(crDraft.length) return crPublish(); // combo-req-v1
+if(crDraft.length || coOn.hunt) return crPublish(); // combo-req-v1
 var searchVal = val('huntSearch').trim();
 var attrs = collectAttrs('hunt');
 
@@ -3733,7 +3748,7 @@ function fnInit() {
     window.addEventListener('pagehide', function() { ffLeave('hunt', 'reload'); ffLeave('price', 'reload'); });
     var _swc = window.switchCategory;
     window.switchCategory = function(id) {
-      if(id !== currentCategoryId) { if(!crDraft.length) ffLeave('hunt', 'market'); if(!cbDraft.length && !crAns) ffLeave('price', 'market'); ffSeen = {hunt: {}, price: {}}; started = {}; }
+      if(id !== currentCategoryId) { if(!crDraft.length && !coOn.hunt) ffLeave('hunt', 'market'); if(!cbDraft.length && !coOn.price && !crAns) ffLeave('price', 'market'); ffSeen = {hunt: {}, price: {}}; started = {}; }
       return _swc.apply(this, arguments);
     };
     var _smp2 = window.saveMyPost;
