@@ -328,6 +328,7 @@ footer{margin:30px 0 10px;text-align:center;color:#666;font-size:12px;line-heigh
 .bb-strip small{display:block;font-size:12.5px;color:#d9cdf2;line-height:1.6;margin-top:2px}
 .bb-strip span{flex:1}.bb-strip i{font-style:normal;font-size:22px;color:#ffe14d}
 .bb-strip:active{transform:translate(2px,2px)}
+.ml-line{display:block;width:100%;border:0;background:#0f3d22;color:#fff;box-shadow:inset 0 0 0 3px #5dff8f,4px 4px 0 #000;padding:11px 12px;margin:0 0 12px;font-family:inherit;font-weight:900;font-size:14.5px;text-align:start;cursor:pointer;line-height:1.6}.ml-line[hidden]{display:none!important}.wa-big{background:#1f9d4d!important;color:#fff!important;box-shadow:4px 4px 0 #000!important;font-size:17px!important}
 .co-strip{flex-basis:100%;background:#0f2d3a;color:#f3e9ff;box-shadow:inset 0 0 0 3px #29f0ff,4px 4px 0 #ff2e88;padding:10px 12px 12px;margin-bottom:4px;text-align:start}.co-strip p{margin:0 0 8px;font-size:12.5px;color:#d9cdf2;line-height:1.6}.co-strip p b{font-size:17px;color:#29f0ff;font-weight:900;margin-inline-end:6px}.co-strip div{display:flex;gap:7px}.co-strip button{flex:1 1 0;min-width:0;border:0;background:#0d0518;font-family:inherit;font-weight:900;font-size:13.5px;padding:11px 2px;white-space:nowrap;cursor:pointer}.co-strip button:active{transform:translate(2px,2px)}.co-s{color:#5dff8f;box-shadow:inset 0 0 0 2px #5dff8f}.co-w{color:#ff6fb0;box-shadow:inset 0 0 0 2px #ff6fb0}.co-p{color:#ffe14d;box-shadow:inset 0 0 0 2px #ffe14d}
 .cb .one{background:none;border:0;color:#b9a4d6;font-size:12px;font-family:inherit;text-decoration:underline;padding:8px 0 0}
 </style>
@@ -500,6 +501,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <div id="offersDashboardContent"></div>
 </div>
 
+<button type="button" class="ml-line" id="mlLine" hidden onclick="mlOpen()"></button><!-- contact-v1 -->
 <div class="market-strip" id="marketStrip"></div>
 <div class="pv-row solo" id="pvRow"><div class="pv-tick" id="pvTick" hidden onclick="openPolls()" role="button" aria-label="نتائج التصويت"></div><button type="button" class="pv-btn" onclick="openPolls()">📊 شارك معرفتك بالسوق وصوّت</button></div><!-- polls-page-v1 -->
 <button type="button" class="sw-line" id="swLine" hidden onclick="swLineTap(event)"></button><!-- swaps-page-v1 + swaps-summary-v1 -->
@@ -613,12 +615,14 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <div class="modal-overlay" id="comboModal" onclick="if(event.target===this)cbClose()"><div class="modal-box cbm" id="cbBody"></div></div>
 <div class="modal-overlay" id="phoneModal">
 <div class="modal-box">
-<h3>📞 اكتبوا رقمكم</h3>
+<div id="phoneAsk">
+<h3>💬 تواصلوا مع البائع</h3>
 <p id="phoneFor" style="display:none;color:#29f0ff"></p>
-<p>البائع رح يشوفه ويتواصل معكم مباشرة.</p>
+<p>اكتبوا رقمكم عشان يعرف مين مهتم، وبعدها احكوا معه واتساب.</p>
 <input id="phoneInput" type="tel" placeholder="079xxxxxxx">
 <button class="btn primary" onclick="submitPhoneNumber()">✅ ارسال</button>
 <button class="btn share" onclick="closePhoneModal()">❌ إلغاء</button>
+</div><div id="phoneDone" style="display:none"></div><!-- contact-v1 -->
 </div>
 </div>
 
@@ -1711,9 +1715,7 @@ function shareHuntById(huntId) {
 function askForNumber(priceId) {
   currentPriceId = priceId;
   logEvent('phone_modal_open', 'price', priceId, {});
-  document.getElementById('phoneModal').style.display = 'flex';
-  document.getElementById('phoneInput').value = '';
-  document.getElementById('phoneInput').focus();
+  phAsk();
 }
 
 function closePhoneModal() {
@@ -1723,28 +1725,66 @@ currentPriceId = null; currentComboId = null; document.getElementById('phoneFor'
 
 function submitPhoneNumber() {
 var phone = document.getElementById('phoneInput').value.trim();
-if(!phone) { toast('اكتبوا رقمكم', 'err'); return; }
+if(phone.replace(/\D/g, '').length < 9) { toast('اكتبوا رقمكم كامل، مثلاً 079xxxxxxx', 'err'); return; }
+try { localStorage.setItem('lead_phone', phone); } catch(e) {}
+var pid = currentPriceId;
 if(currentComboId) { cbSendPhone(phone); return; } // combo-v1
 var token = myToken();
 db.from('offer_leads').insert({
-price_id: currentPriceId,
+price_id: pid,
 buyer_phone: phone,
 user_token: token
 }).then(function(res) {
 if(res.error) {
 if(res.error.code === '23505') {
-toast('⚡ رقمكم موجود مسبقاً', 'ok');
+phDone(pid, null);
 } else {
 console.error('Lead error:', res.error);
-toast('⚠️ ' + errAr(res.error), 'err');
+toast('⚠️ ' + errAr(res.error), 'err'); closePhoneModal();
 }
 } else {
-  logEvent('phone_submitted', 'price', currentPriceId, {});
-  rwLogLead('price', currentPriceId);
-  toast('✅ رقمكم وصل للبائع', 'ok');
+  logEvent('phone_submitted', 'price', pid, {});
+  rwLogLead('price', pid);
+  phDone(pid, null);
 }
-closePhoneModal();
 });
+}
+
+// contact-v1: after the buyer leaves his number he talks to the seller on WhatsApp right away
+function phAsk() {
+  var i = document.getElementById('phoneInput'), old = ''; try { old = localStorage.getItem('lead_phone') || ''; } catch(e) {}
+  document.getElementById('phoneAsk').style.display = ''; document.getElementById('phoneDone').style.display = 'none';
+  document.getElementById('phoneModal').style.display = 'flex'; i.value = old; if(!old) i.focus();
+}
+async function phDone(priceId, comboId) {
+  var j = null, box = document.getElementById('phoneDone');
+  document.getElementById('phoneAsk').style.display = 'none'; box.style.display = '';
+  box.innerHTML = '<h3>✅ وصل رقمكم للبائع</h3><p>لحظة…</p>';
+  try { var res = await db.rpc('get_seller_contact', {p_price_id: priceId, p_combo_id: comboId, p_user_token: myToken()}); if(res && !res.error) j = res.data; } catch(e) {}
+  var wa = j && j.whatsapp, what = comboId ? 'الكومبو كامل' : j ? cbLabel(j) + (j.price ? ' بـ ' + (+j.price) + ' دينار' : '') : '';
+  logEvent('seller_wa_shown', comboId ? 'combo' : 'price', comboId || priceId, {wa: !!wa});
+  box.innerHTML = '<h3>✅ وصل رقمكم للبائع</h3>' + (wa
+    ? '<p>لا تستنوا، احكوا معه هلأ:</p><a class="btn green wa-big" target="_blank" rel="noopener" href="' + waLink(wa, 'مرحبا! شفت عرضك على عنّا طلبكم: ' + what + '. لسا موجود؟') + '" onclick="logEvent(\'contact_seller\',\'' + (comboId ? 'combo' : 'price') + '\',' + (+(comboId || priceId)) + ',{})">💬 احكوا مع البائع واتساب</a>'
+    : '<p>البائع ما حط واتساب. رح يشوف رقمكم لما يفتح الموقع.</p>') +
+    '<button class="btn share" onclick="closePhoneModal()">إغلاق</button>';
+}
+// contact-v1: the seller sees his interested buyers on the normal site
+var mlRows = [], mlAt = 0;
+async function mlLoad() {
+  if(!db || Date.now() - mlAt < 60000) return; mlAt = Date.now();
+  try { var res = await db.rpc('get_my_leads', {p_user_token: myToken()}); mlRows = (res && !res.error && Array.isArray(res.data)) ? res.data : []; } catch(e) { mlRows = []; }
+  var seen = {}; mlRows = mlRows.filter(function(r) { var k = (r.combo_id ? 'c' + r.combo_id : r.price_id) + '|' + r.buyer_phone; if(seen[k]) return false; seen[k] = 1; return true; });
+  var el = document.getElementById('mlLine'), n = mlRows.length; el.hidden = !n;
+  if(n) el.textContent = '📞 ' + (n === 1 ? 'في مشتري مهتم بعرضك وترك رقمه' : n === 2 ? 'في مشتريين مهتمين بعروضك وتركوا أرقامهم' : 'في ' + n + ' مشتريين مهتمين بعروضك وتركوا أرقامهم') + '، شوف ←';
+}
+function mlOpen() {
+  logEvent('my_leads_open', null, null, {n: mlRows.length});
+  document.getElementById('cbBody').innerHTML = '<h3>📞 مهتمين بعروضك</h3>' + mlRows.map(function(r) {
+    var what = r.combo_id ? '📦 الكومبو كامل' : cbLabel(r) + (r.price ? ' بـ ' + (+r.price) + ' دينار' : '');
+    return '<div class="it"><div><span dir="auto">' + esc(what) + '</span><br><small dir="ltr">' + esc(r.buyer_phone) + '</small></div>' +
+      '<a class="wa" target="_blank" rel="noopener" href="' + waLink(r.buyer_phone, 'مرحبا! تركت رقمك على عنّا طلبكم بخصوص ' + what.replace('📦 ', '') + '. لسا مهتم؟') + '" onclick="logEvent(\'contact_buyer\',\'price\',' + (+r.price_id) + ',{})">💬 احكي معه</a></div>';
+  }).join('') + '<p style="margin-top:12px">إذا انباعت القطعة، احذف العرض عشان ما حدا يحكي معك عليها.</p><button class="btn share" onclick="cbClose()">إغلاق</button>';
+  document.getElementById('comboModal').style.display = 'flex';
 }
 
 // ============ SELLER DASHBOARD ============
@@ -2036,6 +2076,7 @@ async function finishFeeds(rewards) {
   rwFocusDeep();
 }
 async function loadFeeds() {
+  mlLoad(); // contact-v1
   var cat = currentCategoryId;
   var got = await fetchFeeds(cat);
   if(cat !== currentCategoryId) return;
@@ -2243,7 +2284,10 @@ toast('✅ شكراً. هذا يخلي السوق أنظف.', 'ok');
 // ============ WHATSAPP / SHARE ============
 function waLink(num, text) {
 var d = (num || '').replace(/\D/g, '');
+if(d.startsWith('00')) d = d.slice(2);
+if(d.startsWith('9620')) d = '962' + d.slice(4);
 if(d.startsWith('0')) d = '962' + d.slice(1);
+else if(d.length === 9 && d.charAt(0) === '7') d = '962' + d;
 return 'https://wa.me/' + d + '?text=' + encodeURIComponent(text);
 }
 
@@ -2454,14 +2498,14 @@ async function cbOpen(id) {
 function cbWant(id, set, n) {
   cbClose(); currentPriceId = null; currentComboId = id;
   var f = document.getElementById('phoneFor'); f.textContent = '📦 بدكم الكومبو كامل: ' + cbN(n) + (set ? ' بـ ' + set + ' دينار' : ''); f.style.display = '';
-  document.getElementById('phoneModal').style.display = 'flex'; document.getElementById('phoneInput').value = ''; document.getElementById('phoneInput').focus();
+  phAsk();
 }
 async function cbSendPhone(phone) {
   var id = currentComboId;
   try {
     var res = await db.rpc('request_combo', {p_combo_id: id, p_phone: phone, p_user_token: myToken()});
     if(res.error) { toast('⚠️ ' + errAr(res.error), 'err'); return; }
-    logEvent('combo_request', 'combo', id, {}); toast('✅ رقمكم وصل للبائع', 'ok'); closePhoneModal();
+    logEvent('combo_request', 'combo', id, {}); phDone(null, id);
   } catch(e) { toast('⚠️ في مشكلة تقنية', 'err'); }
 }
 async function cbNewPrice(id) {
