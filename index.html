@@ -643,7 +643,7 @@ html .wz-reopen{color:var(--px-yel);border-bottom-color:var(--px-yel)}
 <label><input type="radio" name="offerDirR" value="out"> بدفعلك</label>
 <label><input type="radio" name="offerDirR" value="even" checked> راس براس</label>
 </div>
-<label>واتساب للتواصل (اختياري)</label>
+<label>رقمكم واتساب، عشان صاحب المنشور يرد عليكم</label>
 <input id="offerPhone" type="tel" placeholder="079xxxxxxx">
 <div class="auth-err" id="offerErr"></div>
 <button class="btn primary" onclick="submitOffer()">📤 إرسال العرض</button>
@@ -1658,6 +1658,10 @@ function replyToHunt(huntId) {
   var specOnly = false;
 
   if(r.target_price && r.target_price > 0) cashEl.value = r.target_price;
+  if(crAns) { cbDraft = []; crStop(); }
+  rhAns = {id: +r.id, cat: +r.category_id, label: rawHuntLabel(r), budget: +r.target_price || 0}; logEvent('hunt_reply_tap', 'hunt', r.id, {}); // contact-v2
+  var pc_ = document.getElementById('priceFormCard'); if(pc_.classList.contains('posted')) { document.getElementById('priceMsg').innerHTML = ''; pc_.classList.remove('posted'); }
+  crOnShow();
   clearFacets('priceFacets');
 
   if(r.model_id) {
@@ -1768,20 +1772,55 @@ async function phDone(priceId, comboId) {
     : '<p>البائع ما حط واتساب. رح يشوف رقمكم لما يفتح الموقع.</p>') +
     '<button class="btn share" onclick="closePhoneModal()">إغلاق</button>';
 }
+// contact-v2: a swap offer and a reply to a request also end on WhatsApp
+var rhAns = null;
+async function swDone(offerId, kind, label, mine, delta) {
+  var wa = null, box = document.getElementById('phoneDone');
+  document.getElementById('phoneAsk').style.display = 'none'; box.style.display = ''; document.getElementById('phoneModal').style.display = 'flex';
+  box.innerHTML = '<h3>✅ وصل عرض البدل</h3><p>لحظة…</p>';
+  try { var res = await db.rpc('get_swap_contact', {p_offer_id: offerId, p_user_token: myToken()}); if(res && !res.error && res.data) wa = res.data.whatsapp; } catch(e) {}
+  logEvent('swap_wa_shown', 'swap', offerId, {wa: !!wa});
+  box.innerHTML = '<h3>✅ وصل عرض البدل</h3>' + (wa
+    ? '<p>لا تستنوا، احكوا معه هلأ:</p><a class="btn green wa-big" target="_blank" rel="noopener" href="' + waLink(wa, 'مرحبا! بعثتلك عرض بدل على عنّا طلبكم' + (label ? ' على ' + (kind === 'hunt' ? 'طلبك: ' : 'عرضك: ') + label : '') + '. عندي ' + mine + (delta ? '، ' + tradeDeltaText(delta) : '، راس براس') + '. مهتم؟') + '" onclick="logEvent(\'contact_owner\',\'swap\',' + (+offerId) + ',{})">💬 احكوا مع صاحب المنشور</a>'
+    : '<p>صاحب المنشور ما حط واتساب. رح يشوف عرضكم ورقمكم لما يفتح الموقع.</p>') +
+    '<button class="btn share" onclick="closePhoneModal()">إغلاق</button>';
+}
+async function rhAnswer(priceId, price, label) {
+  var a = rhAns; if(!a) return ''; crStop();
+  try {
+    var res = await db.rpc('reply_to_hunt', {p_hunt_id: a.id, p_price_id: priceId, p_user_token: myToken()});
+    if(!res || res.error) return '';
+    logEvent('hunt_reply_sent', 'hunt', a.id, {over: a.budget ? price > a.budget : false});
+    var wa = res.data && res.data.whatsapp;
+    return '<p style="margin:8px 0">📢 ' + (wa ? 'صاحب الطلب بيستنى، احكوا معه هلأ:' : 'صاحب الطلب ما حط واتساب. رح يشوف عرضكم لما يفتح الموقع.') + '</p>' +
+      (wa ? '<a class="btn green wa-big" target="_blank" rel="noopener" href="' + waLink(wa, 'مرحبا! شفت طلبك على عنّا طلبكم: ' + a.label + '. عندي ' + (label || 'القطعة') + ' بـ ' + price + ' دينار. مهتم؟') + '" onclick="logEvent(\'contact_buyer\',\'hunt\',' + a.id + ',{})">💬 احكوا مع صاحب الطلب واتساب</a>' : '');
+  } catch(e) { return ''; }
+}
+async function rhAnswerOld(id, price, label) {
+  var h = await rhAnswer(id, price, label);
+  document.getElementById('priceMsg').innerHTML = '<div class="done-h">📌 هالقطعة نازلة عندكم من قبل، ردّينا فيها.</div>' + h; postDone('price', id);
+}
 // contact-v1: the seller sees his interested buyers on the normal site
-var mlRows = [], mlAt = 0;
+var mlRows = [], mlIn = [], mlAt = 0;
 async function mlLoad() {
   if(!db || Date.now() - mlAt < 60000) return; mlAt = Date.now();
   try { var res = await db.rpc('get_my_leads', {p_user_token: myToken()}); mlRows = (res && !res.error && Array.isArray(res.data)) ? res.data : []; } catch(e) { mlRows = []; }
   var seen = {}; mlRows = mlRows.filter(function(r) { var k = (r.combo_id ? 'c' + r.combo_id : r.price_id) + '|' + r.buyer_phone; if(seen[k]) return false; seen[k] = 1; return true; });
-  var el = document.getElementById('mlLine'), n = mlRows.length; el.hidden = !n;
+  try { var r2 = await db.rpc('get_my_inbox', {p_user_token: myToken()}); mlIn = (r2 && !r2.error && Array.isArray(r2.data)) ? r2.data : []; } catch(e) { mlIn = []; } // contact-v2
+  var el = document.getElementById('mlLine'), n = mlRows.length; el.hidden = !(n + mlIn.length);
+  if(mlIn.length) { var t_ = n + mlIn.length; el.textContent = '🔔 ' + (t_ === 1 ? (mlIn[0].kind === 'swap' ? 'وصلك عرض بدل' : 'في رد على طلبك') : 'وصلك ' + t_ + ' ردود على منشوراتك') + '، شوف ←'; return; }
   if(n) el.textContent = '📞 ' + (n === 1 ? 'في مشتري مهتم بعرضك وترك رقمه' : n === 2 ? 'في مشتريين مهتمين بعروضك وتركوا أرقامهم' : 'في ' + n + ' مشتريين مهتمين بعروضك وتركوا أرقامهم') + '، شوف ←';
 }
+function mlInRow(r) { // contact-v2: a reply to my request, or a swap offer on my post
+  var sw = r.kind === 'swap', post = cbLabel(r), item = sw ? ([r.item_model ? cbLabel({model: r.item_model, model_maker: r.item_maker, attributes: {}}) : '', r.item_notes].filter(Boolean).join(' · ') || 'قطعة') + ' (' + tradeDeltaText(r.cash_delta) + ')' : post + (r.price ? ' بـ ' + (+r.price) + ' دينار' : '');
+  return '<div class="it"><div><small>' + (sw ? '🔄 عرض بدل على ' + esc(post) : '📢 عنده طلبك') + '</small><br><span dir="rtl">' + esc(item) + '</span></div>' +
+    (r.phone ? '<a class="wa" target="_blank" rel="noopener" href="' + waLink(r.phone, sw ? 'مرحبا! شفت عرض البدل تبعك على عنّا طلبكم: ' + item + '. لسا موجود؟' : 'مرحبا! شفت ردك على طلبي بعنّا طلبكم: ' + item + '. لسا موجود؟') + '" onclick="logEvent(\'contact_reply\',\'' + (sw ? 'swap' : 'hunt') + '\',' + (+r.post_id) + ',{})">💬 احكي معه</a>' : '<small>ما ترك رقم</small>') + '</div>';
+}
 function mlOpen() {
-  logEvent('my_leads_open', null, null, {n: mlRows.length});
-  document.getElementById('cbBody').innerHTML = '<h3>📞 مهتمين بعروضك</h3>' + mlRows.map(function(r) {
+  logEvent('my_leads_open', null, null, {n: mlRows.length, inbox: mlIn.length});
+  document.getElementById('cbBody').innerHTML = '<h3>🔔 ردود على منشوراتك</h3>' + mlIn.map(mlInRow).join('') + mlRows.map(function(r) {
     var what = r.combo_id ? '📦 الكومبو كامل' : cbLabel(r) + (r.price ? ' بـ ' + (+r.price) + ' دينار' : '');
-    return '<div class="it"><div><span dir="auto">' + esc(what) + '</span><br><small dir="ltr">' + esc(r.buyer_phone) + '</small></div>' +
+    return '<div class="it"><div><span dir="rtl">' + esc(what) + '</span><br><small dir="ltr">' + esc(r.buyer_phone) + '</small></div>' +
       '<a class="wa" target="_blank" rel="noopener" href="' + waLink(r.buyer_phone, 'مرحبا! تركت رقمك على عنّا طلبكم بخصوص ' + what.replace('📦 ', '') + '. لسا مهتم؟') + '" onclick="logEvent(\'contact_buyer\',\'price\',' + (+r.price_id) + ',{})">💬 احكي معه</a></div>';
   }).join('') + '<p style="margin-top:12px">إذا انباعت القطعة، احذف العرض عشان ما حدا يحكي معك عليها.</p><button class="btn share" onclick="cbClose()">إغلاق</button>';
   document.getElementById('comboModal').style.display = 'flex';
@@ -2355,8 +2394,11 @@ var msg = '<div class="done-h">✅ عرضكم نزل!</div>';
 msg += await rwApplyAfterCreate('price', priceId, cash);
 msg += await cityApplyAfterCreate('price', priceId);
 msg += await crAnswer(priceId, null, cash); // combo-req-v1
+var rh_ = rhAns ? rhAns.id : 0;
+msg += await rhAnswer(priceId, cash, priceSelectedModelId ? rawLabelOf(getModelById(priceSelectedModelId)) : (searchVal ? savedName(searchVal) : specParts(function(k) { return attrs[k]; }, false).join(' '))); // contact-v2
 rwLogHuntLeads();
 var {data: rpcMatch} = await db.rpc('match_price_to_hunts', {p_price_id: priceId});
+if(rpcMatch) rpcMatch = rpcMatch.filter(function(x) { return +x.hunt_id !== rh_; }); // contact-v2: that buyer already has his button
 if(rpcMatch && rpcMatch.length) {
   msg += ' <b>في ' + rpcMatch.length + ' طلب مطابق!</b>';
   var {data: contactData} = await db.rpc('reveal_hunt_contact', {
@@ -2464,6 +2506,7 @@ async function cbPublish() {
     logEvent('combo_post', 'combo', res.data && res.data.combo_id, {n: items.length, only: items.filter(function(x) { return !x.price; }).length});
     cbDraft = []; coOn.price = false; cbClear(); cbRender();
     var ans_ = await crAnswer(null, res.data && res.data.combo_id, set); // combo-req-v1
+    if(rhAns) { var ri_ = items.findIndex(function(x) { return +x.category_id === rhAns.cat; }); if(ri_ >= 0) ans_ += await rhAnswer(ids[ri_], set, 'كومبو من ' + cbN(items.length) + ' فيه ' + items[ri_].label); else crStop(); } // contact-v2
     document.getElementById('priceMsg').innerHTML = '<div class="done-h">✅ الكومبو نزل! ' + cbN(items.length) + '، كل وحدة بسوقها.</div>' + ans_ +
       ' <a class="btn green" href="https://wa.me/?text=' + encodeURIComponent('رابط إدارة عرضكم على عنّا طلبكم:\nhttps://3natalb.com?seller=' + tok) + '">📩 احفظوا رابط إدارة العرض</a>' + accountNudge();
     postDone('price', here); loadFeeds();
@@ -2608,7 +2651,7 @@ async function crOpen(id) {
 // the seller has one part (i) or all of them (-1): the normal selling form opens, already filled
 function crHave(i) {
   var j = crNow; if(!j) return; cbClose();
-  crAns = {id: +j.request_id, all: i < 0, budget: +j.budget, parts: +j.parts}; logEvent('combo_req_reply', 'combo_req', crAns.id, {all: i < 0});
+  rhAns = null; crAns = {id: +j.request_id, all: i < 0, budget: +j.budget, parts: +j.parts}; logEvent('combo_req_reply', 'combo_req', crAns.id, {all: i < 0});
   var card = document.getElementById('priceFormCard'); if(card.classList.contains('posted')) { document.getElementById('priceMsg').innerHTML = ''; card.classList.remove('posted'); }
   cbDraft = []; coOn.price = false; cbClear();
   if(i < 0) {
@@ -2620,9 +2663,10 @@ function crHave(i) {
   }
 }
 function crCond(i) { cbDraft[i].condition = cbDraft[i].condition === 'new' ? 'used' : 'new'; cbRender(); }
-function crStop() { crAns = null; crOnShow(); cbRender(); }
+function crStop() { crAns = null; rhAns = null; crOnShow(); cbRender(); }
 function crOnShow() {
-  var el = document.getElementById('crOn'); el.style.display = crAns ? '' : 'none';
+  var el = document.getElementById('crOn'); el.style.display = crAns || rhAns ? '' : 'none';
+  if(!crAns && rhAns) { el.innerHTML = '<span>📢 بتردوا على طلب: <b dir="auto">' + esc(rhAns.label) + '</b>' + (rhAns.budget ? ' (ميزانيته ' + esc(rhAns.budget) + ' دينار)' : '') + '</span><button type="button" aria-label="إلغاء الرد" onclick="crStop()">✕</button>'; return; }
   el.innerHTML = crAns ? '<span>📦 بتردوا على طلب كومبو (' + cbN(crAns.parts) + '، ميزانيته للكل ' + esc(crAns.budget) + ' دينار)</span><button type="button" aria-label="إلغاء الرد" onclick="crStop()">✕</button>' : '';
 }
 // fills the selling form with a part; when the part is in another market, waits for that market to load first
@@ -2668,7 +2712,7 @@ function coStart(kind) {
   logEvent('combo_banner', null, null, {side: kind});
   var p = kind === 'price', card = document.getElementById(kind + 'FormCard');
   if(card.classList.contains('posted')) { document.getElementById(kind + 'Msg').innerHTML = ''; card.classList.remove('posted'); }
-  if(p && crAns) { cbDraft = []; crStop(); }
+  if(p && (crAns || rhAns)) { if(crAns) cbDraft = []; crStop(); }
   coOn[kind] = true; if(p) cbRender(); else crRender();
   scrollToForm(kind);
 }
@@ -3079,6 +3123,7 @@ function dupPost(kind, err, price, modelId, name) {
     if(+(kind === 'hunt' ? r.target_price : r.cash_price) !== +price || (+r.model_id || 0) !== (+modelId || 0) || (r.custom_model_name || '') !== custom) return;
     if(!hit || +r.id > +hit.id) hit = r;
   });
+  if(hit && kind === 'price' && rhAns && !crAns) { rhAnswerOld(hit.id, price, rawPriceLabel(hit)); return true; } // contact-v2
   if(hit && kind === 'price' && crAns) { crAnswerOld(hit.id, price); return true; } // combo-req-v1: already listed, answer with that offer
   toast('📌 ' + (kind === 'hunt' ? 'هالطلب نازل عندكم من قبل بنفس الميزانية' : 'هالقطعة نازلة عندكم من قبل بنفس السعر') + (hit ? (kind === 'hunt' ? '، عدّلوه من هون 👇' : '، عدّلوها من هون 👇') : '. دوّروا على ✏️ عدّل جنب المنشور'), 'err');
   if(hit) openEdit(kind, hit.id);
@@ -4769,6 +4814,7 @@ async function submitOffer() {
   if(amt < 0 || amt > 100000) { oFail('الفرقية غير صحيحة.'); return; }
   if(amt > 0 && dir === 'even') { oFail('اختاروا مين بيدفع الفرق.'); return; }
   if(amt === 0 && dir !== 'even') { oFail('اكتبوا مبلغ الفرقية أو اختاروا راس براس.'); return; }
+  if(phone.replace(/\D/g, '').length < 9) { oFail('📞 اكتبوا رقمكم كامل عشان صاحب المنشور يرد عليكم.'); needInput('offerPhone'); return; } // contact-v2
   err.textContent = '';
 
   var delta = null;
@@ -4788,9 +4834,9 @@ async function submitOffer() {
     if(!offerModelId && xForeign('offer') && res.data) { try { await db.rpc('set_offer_market', {p_offer_id: res.data, p_offerer_token: myToken(), p_category_id: xCat.offer}); } catch(e2) {} }
     logEvent('offer_submitted', offerTargetType, offerTargetId, {cross: xForeign('offer') ? xCat.offer : 0});
     rwLogLead(offerTargetType, offerTargetId);
-    toast('✅ تم إرسال عرض البدل', 'ok');
-    var offerKind = offerTargetType;
-    closeOfferModal(true);
+    var offerKind = offerTargetType, tr_ = feedRows[offerTargetType + '_' + offerTargetId], tl_ = tr_ ? (offerKind === 'hunt' ? rawHuntLabel(tr_) : rawPriceLabel(tr_)) : '';
+    var mine_ = [offerModelId ? xItemLabel(offerModelId) : '', notes].filter(Boolean).join(' · ');
+    closeOfferModal(true); swDone(res.data, offerKind, tl_, mine_, delta); // contact-v2
     await loadOfferCounts();
     renderFeed(offerKind === 'hunt' ? 'hunt' : 'price');
   } catch(e) { oFail('في مشكلة تقنية.'); }
