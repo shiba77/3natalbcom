@@ -24,7 +24,19 @@ label{display:block;font-size:12px;color:#aaa;margin:10px 0 4px}
 #ed{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;overflow:auto;padding:14px}
 #ed .box{background:#151515;border:1px solid #333;border-radius:12px;max-width:600px;margin:0 auto;padding:14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-.hint{font-size:11px;color:#777}
+.hint{font-size:11px;color:#999}
+/* admin-god-v1 */
+.nav{display:flex;gap:5px;position:sticky;top:0;background:#111;padding:8px 0;z-index:5}.nav .btn{flex:1;padding:10px 2px;font-size:13px;white-space:nowrap}.nav .on{background:#ffc94d;color:#111}
+.nav b{background:#e5484d;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-inline-start:3px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tile{background:#181818;border:1px solid #2c2c2c;border-radius:10px;padding:9px 6px;text-align:center;color:#eee;font-family:inherit}.tile b{display:block;font-size:24px;line-height:1.2}.tile span{font-size:11px;color:#b5b5b5;display:block}
+.sec{background:#181818;border:1px solid #2c2c2c;border-radius:10px;padding:11px 12px;margin:9px 0}.sec h2{font-size:14px;margin:0 0 9px;color:#eee}
+.vb{display:flex;align-items:flex-end;gap:2px;height:120px;direction:ltr;border-bottom:1px solid #444}.vb button{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:none;border:0;padding:0;color:#ddd;font-size:11px;cursor:pointer}.vb i{display:block;width:100%;max-width:24px;background:#c98a1b;border-radius:4px 4px 0 0;min-height:1px}.vb .on i{background:#ffc94d}.vb .on{color:#fff;font-weight:800}
+.vx{display:flex;gap:2px;direction:ltr;font-size:10px;color:#999}.vx span{flex:1;min-width:0;text-align:center;white-space:nowrap}
+.hb{display:grid;grid-template-columns:minmax(0,42%) 1fr 62px;gap:4px 8px;align-items:center;font-size:12.5px}.hb span{overflow-wrap:anywhere}.hb i{display:block;height:10px;background:#c98a1b;border-radius:4px 0 0 4px;min-width:1px}.hb b{font-size:12.5px;text-align:left;direction:ltr;unicode-bidi:isolate}
+.sec table{width:100%;border-collapse:collapse;font-size:12.5px}.sec th{color:#aaa;font-weight:400;font-size:11px;text-align:center;padding:3px}.sec td{padding:6px 3px;border-top:1px solid #2a2a2a;text-align:center}.sec th:first-child,.sec td:first-child{text-align:start;overflow-wrap:anywhere}
+.fd{font-size:12.5px;padding:6px 0;border-top:1px solid #2a2a2a;display:flex;gap:7px}.fd time{color:#999;white-space:nowrap;direction:ltr}.vid{background:#2a2a2a;border:0;color:#ffd36b;border-radius:6px;padding:0 6px;font-size:11px;direction:ltr;cursor:pointer}
+.st{font-size:12.5px;line-height:1.9;margin-top:7px;color:#ddd}.st u{text-decoration:none;background:#242424;border-radius:6px;padding:1px 6px;margin:0 0 3px 3px;display:inline-block}.st u.g{background:#1d4d2a;color:#a8ffbf}.st u.r{background:#4d1d1d;color:#ffa8a8}
+a.btn{display:inline-block;text-decoration:none;font-size:13px}
 </style></head><body>
 <h1>🛠️ لوحة التحكم · عنّا طلبكم</h1>
 <div id="login">
@@ -35,12 +47,15 @@ label{display:block;font-size:12px;color:#aaa;margin:10px 0 4px}
 </div>
 <div id="app" style="display:none">
   <div class="row" style="justify-content:space-between"><span id="who" class="m"></span><button class="btn" onclick="doLogout()">خروج</button></div>
+  <div class="nav"><button class="btn on" id="nv-ov" onclick="go('ov')">📊 نظرة</button><button class="btn" id="nv-vis" onclick="go('vis')">👥 الزوار</button><button class="btn" id="nv-wait" onclick="go('wait')">🔔 بينتظروا</button><button class="btn" id="nv-posts" onclick="go('posts')">📝 المنشورات</button></div>
+  <div id="gmsg"></div><div id="v-ov"></div><div id="v-vis" style="display:none"></div><div id="v-wait" style="display:none"></div>
+  <div id="v-posts" style="display:none">
   <div class="tabs"><button class="btn on" id="tb-hunt" onclick="setKind('hunt')">📢 الطلبات</button><button class="btn" id="tb-price" onclick="setKind('price')">🚚 العروض</button></div>
   <div class="chips" id="cats"></div>
   <div class="row"><select id="st" onchange="load()" style="flex:1"><option value="active">نشط</option><option value="closed">مغلق</option><option value="all">الكل</option></select>
-  <input id="q" placeholder="بحث: رقم، موديل، واتساب…" style="flex:2" onkeydown="if(event.key==='Enter')load()"><button class="btn" onclick="load()">🔍</button></div>
+  <input id="q" placeholder="بحث: رقم المنشور أو الموديل…" style="flex:2" onkeydown="if(event.key==='Enter')load()"><button class="btn" onclick="load()">🔍</button></div>
   <div id="amsg"></div>
-  <div id="list"></div>
+  <div id="list"></div></div>
 </div>
 <div id="ed"><div class="box" id="edbox"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -63,7 +78,7 @@ async function start(){
   if(w.error||!w.data||!w.data.is_admin){$('login').style.display='';say('lmsg',w.error?errAr(w.error):'هذا الحساب مش مسجّل كأدمن.');await db.auth.signOut();return}
   $('login').style.display='none';$('app').style.display='';$('who').textContent='✅ '+(w.data.email||'');
   var c=await db.from('categories').select('id,name,slug,is_active,sort_order,facet_schema').order('sort_order');cats=c.data||[];
-  drawCats();load();
+  drawCats();db.rpc('admin_combos').then(function(r){combos=(r&&!r.error&&r.data)||{}});go('ov');loadWait();
 }
 function setKind(k){kind=k;$('tb-hunt').className='btn'+(k==='hunt'?' on':'');$('tb-price').className='btn'+(k==='price'?' on':'');load()}
 function drawCats(){$('cats').innerHTML='<span class="chip'+(cat?'':' on')+'" onclick="setCat(0)">كل الأسواق</span>'+cats.map(function(c){return'<span class="chip'+(cat===c.id?' on':'')+'" onclick="setCat('+c.id+')">'+esc(c.name)+(c.is_active?'':' 💤')+'</span>'}).join('')}
@@ -72,7 +87,7 @@ function catName(id){var c=cats.find(function(x){return x.id===id});return c?c.n
 function specText(a){a=a||{};return Object.keys(a).map(function(k){return a[k]}).join(' · ')}
 async function load(){
   say('amsg','');$('list').innerHTML='<div class="m">…</div>';
-  var r=await db.rpc('admin_list_posts',{p_kind:kind,p_category_id:cat||null,p_status:$('st').value,p_search:$('q').value.trim()||null,p_limit:60});
+  var r=await db.rpc('admin_list_posts_safe',{p_kind:kind,p_category_id:cat||null,p_status:$('st').value,p_search:$('q').value.trim()||null,p_limit:60});
   if(r.error){$('list').innerHTML='';say('amsg',errAr(r.error));return}
   rows=r.data||[];
   $('list').innerHTML=rows.length?rows.map(card).join(''):'<div class="m">ما في شي.</div>';
@@ -83,7 +98,7 @@ function card(x){
    '<div class="m">'+esc(catName(x.category_id))+' · '+esc(COND[x.condition]||x.condition||'')+' · '+esc(x.city||'بدون مدينة')+' · قبل '+ago(x.created_at)+(open?'':' · <b style="color:#ffa8a8">مغلق</b>')+'</div>'+
    '<div class="m">'+(x.custom_model_name&&x.model_label?'اسم مكتوب: '+esc(x.custom_model_name)+' · ':'')+esc(specText(x.attributes))+'</div>'+
    '<div class="m">📞 <span class="ltr">'+esc(x.whatsapp||'بدون رقم')+'</span>'+(x.reward_pct?' · 🎁 '+x.reward_pct+'%':'')+(x.trade_price?' · بدل '+esc(x.trade_price)+' د':'')+'</div>'+
-   swapLine(x)+
+   swapLine(x)+comboLine(x)+
    '<div class="row" style="margin-top:8px"><button class="btn" onclick="openEd('+x.id+')">✏️ تعديل</button>'+
    (open?'<button class="btn red" onclick="setStatus('+x.id+',false)">⛔ إغلاق</button>':'<button class="btn grn" onclick="setStatus('+x.id+',true)">↩️ إرجاع</button>')+'</div></div>';
 }
@@ -96,7 +111,8 @@ function swapLine(x){
   return'<div class="m" style="color:#5dff8f">'+parts.join(' · ')+'</div>';
 }
 async function setStatus(id,open){
-  if(!confirm(open?'ترجيع المنشور #'+id+'؟':'إغلاق المنشور #'+id+'؟ (بيختفي من الموقع)'))return;
+  var cb_=(combos[kind]||{})[id],w_=cb_&&!open&&!(kind==='price'&&cb_.solo)?'\n⚠️ هاد ضمن كومبو من '+cb_.n+' قطع: باقي القطع اللي ما إلها سعر لحالها بتنغلق معه.':'';
+  if(!confirm((open?'ترجيع المنشور #'+id+'؟':'إغلاق المنشور #'+id+'؟ (بيختفي من الموقع)')+w_))return;
   var r=await db.rpc('admin_set_status',{p_kind:kind,p_id:id,p_open:open});
   if(r.error){say('amsg',errAr(r.error));return}await load();say('amsg',open?'✅ رجع المنشور #'+id:'✅ انغلق المنشور #'+id,true);
 }
@@ -121,7 +137,7 @@ async function openEd(id){
      (kind==='price'?'<div><label>سعر البدل (اختياري)</label><input id="e_trade" type="number" value="'+esc(x.trade_price==null?'':x.trade_price)+'"></div>':'<div></div>')+
      '<div><label>الحالة</label><select id="e_cond">'+['new','used','any'].map(function(k){return'<option value="'+k+'"'+(x.condition===k?' selected':'')+'>'+COND[k]+'</option>'}).join('')+'</select></div>'+
      '<div><label>المدينة</label><select id="e_city"><option value="">بدون</option>'+CITIES.map(function(k){return'<option'+(x.city===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select></div></div>';
-  h+='<label>واتساب</label><input id="e_wa" class="ltr" value="'+esc(x.whatsapp||'')+'">';
+  h+='<label>واتساب (النجوم = الرقم محفوظ متل ما هو. اكتب رقم جديد لتغيّره)</label><input id="e_wa" class="ltr" value="'+esc(x.whatsapp||'')+'">';
   var t=x.trade_intent||{},tcat=t.for_category_id||x.category_id,d=+t.cash_delta||0;
   h+='<div style="margin-top:14px;padding:10px;border:1px solid #2f5a3a;border-radius:10px;background:#122016"><label style="margin:0;color:#5dff8f;font-weight:800;display:flex;gap:8px;align-items:center"><input type="checkbox" id="e_sw" style="width:auto" onchange="swToggle()"'+(t.accepted?' checked':'')+'> 🔄 يقبل بدل</label>'+
      '<div id="e_swbox" style="display:'+(t.accepted?'block':'none')+'"><div class="grid"><div><label>السوق المطلوب</label><select id="e_swcat" onchange="swModels()">'+cats.map(function(c){return'<option value="'+c.id+'"'+(c.id===tcat?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')+'</select></div>'+
@@ -152,10 +168,100 @@ async function saveEd(){
   document.querySelectorAll('.e_f').forEach(function(el){var v=el.value.trim();if(v)attrs[el.dataset.k]=el.dataset.t==='number'&&!isNaN(+v)?+v:v});
   var p={p_kind:kind,p_id:x.id,p_model_id:$('e_model').value?+$('e_model').value:null,p_custom_model_name:$('e_custom').value.trim()||null,p_attributes:attrs,
     p_price:+$('e_price').value,p_trade_price:kind==='price'&&$('e_trade').value?+$('e_trade').value:null,p_condition:$('e_cond').value,p_whatsapp:$('e_wa').value.trim()||null,p_city:$('e_city').value||null,p_trade_intent:swIntent()};
-  var r=await db.rpc('admin_update_post',p);
+  var r=await db.rpc('admin_update_post_safe',p);
   if(r.error){say('emsg',errAr(r.error));return}
   closeEd();await load();say('amsg','✅ انحفظ التعديل على #'+x.id,true);
 }
+// ============ admin-god-v1 ============
+var combos={},view='ov',god=null,days=14,vDay=null,vKind='real',vRows=[],wRows=[],pick=null;
+var EV={page_view:'فتح الموقع',market_view:'فتح سوق',wizard_choice:'اختار من الترحيب',nudge_click:'ضغط على التنبيه',nudge_dismiss:'سكّر التنبيه',nudge_shown:'طلعله التنبيه',wizard_shown:'طلعله الترحيب',add_click:'ضغط «إضافة»',form_start:'بلّش يعبّي',form_submit:'ضغط إرسال',form_error:'طلعله خطأ',form_left:'ترك النموذج',post_ok:'نشر منشور ✅',post_see:'شاف منشوره',post_again:'بدّه ينشر كمان',phone_modal_open:'فتح «📞 رقمي»',phone_submitted:'ترك رقمه ✅',seller_wa_shown:'طلعله واتساب البائع',contact_seller:'حكى مع البائع واتساب 💬',contact_buyer:'حكى مع المشتري واتساب 💬',contact_reply:'حكى مع اللي رد واتساب 💬',contact_owner:'حكى مع صاحب المنشور واتساب 💬',my_leads_open:'فتح إشعاراته 🔔',hunt_reply_tap:'ضغط «رد» على طلب',hunt_reply_sent:'رد على طلب ✅',swaps_open:'فتح سوق البدل',swaps_own_open:'بدّه يبدّل قطعته',swaps_own_pick:'اختار سوق للبدل',swaps_post:'فتح نموذج بدل',swaps_offer_open:'فتح عرض بدل',offer_modal_open:'فتح «قدّم بدل»',offer_submitted:'بعت عرض بدل ✅',offer_send_tap:'ضغط إرسال البدل',offer_error:'خطأ بعرض البدل',offer_abandon:'ترك عرض البدل',swap_wa_shown:'طلعله واتساب صاحب المنشور',trade_toggled_on:'فعّل البدل',trade_nudge_shown:'طلعله اقتراح بدل',combo_banner:'ضغط بانر الكومبو',combo_add:'ضاف قطعة لكومبو',combo_post:'نشر كومبو ✅',combo_open:'فتح كومبو',combo_request:'طلب كومبو كامل ✅',combo_price_set:'غيّر سعر كومبو',combo_req_add:'ضاف قطعة لطلب كومبو',combo_req_post:'نشر طلب كومبو ✅',combo_req_open:'فتح طلب كومبو',combo_req_reply:'بدّه يرد على طلب كومبو',combo_req_answer:'رد على طلب كومبو ✅',board_from_strip:'ضغط «جهاز كامل»',pc_form_open:'فتح طلب جهاز',pc_use:'اختار استخدام الجهاز',pc_more:'فتح تفاصيل الجهاز',pc_error:'خطأ بطلب الجهاز',build_request_created:'طلب جهاز كامل ✅',build_answer:'جاوب بتجميعة ✅',board_open:'فتح التجميعات',build_open:'فتح تجميعة',build_request_view:'شاف طلب جهاز',match_badge_click:'ضغط 🎯 مطابق',share_market:'شارك السوق',share_hunt:'شارك طلب',polls_open:'فتح التصويت',poll_choice:'صوّت',poll_price:'قدّر سعر',poll_text:'كتب بالتصويت',market_votes_open:'فتح أسواق التصويت',vote_link_vote:'صوّت لسوق',most_wanted_click:'ضغط الأكثر طلباً',rewards_open:'فتح المكافآت',reward_line_click:'ضغط سطر المكافأة',reward_set:'حط مكافأة',edit_open:'فتح التعديل',edit_saved:'عدّل منشوره',lock_tap:'ضغط خانة مقفولة',city_set:'اختار مدينة',wa_notice_shown:'تنبيه بدون رقم',wa_skipped:'كمّل بدون رقم',terms_accepted:'عمل حساب',f_item:'كتب القطعة',f_specs:'حدد المواصفات',f_reward:'اختار مكافأة',f_swap_price:'كتب سعر البدل',f_model:'كتب القطعة',f_budget:'كتب الميزانية',f_price:'كتب السعر',f_cond:'اختار الحالة',f_swap:'عبّى البدل',f_wa:'كتب رقمه',f_city:'اختار المدينة',offers_list_open:'شاف عروض البدل',finder_open:'فتح «ساعدني»',ref_open:'فتح من رابط مكافأة',cross_market_pick:'اختار سوق ثاني',poll_shown:'طلعله تصويت',poll_skip:'تخطّى التصويت',hide:''};
+var CH={browse:'يتصفّح',hunt:'بدّه يطلب',price:'بدّه يبيع',sell:'بدّه يبيع',trade:'بدّه يبدّل',pc:'جهاز كامل',build:'جهاز كامل',polls:'يصوّت'};
+var SRC={fbc:'💬 تعليقاتك بالجروبات',reel:'🎬 ريل (رابط عام)',gpu1:'🎬 ريل القتال 1',gpu2:'🎬 ريل القتال 2',gpu3:'🎬 ريل القتال 3',combo:'🎬 ريل الكومبو','void':'🎬 ريل الشبابيك',notif:'🎬 ريل الإشعارات',journey2d:'🎬 ريل اللعبة',journey:'🎬 ريل اللعبة 3D',wa:'💚 واتساب',page:'📄 الصفحة','reel-how':'🎬 ريل كيف يشتغل'};
+var PASS={page_view:1,wizard_shown:1,nudge_shown:1,poll_shown:1,trade_nudge_shown:1,wa_notice_shown:1};
+function evN(t){return EV[t]||t}
+function srcN(x,tag){if(!x)return'🔗 مباشر / غير معروف';if(SRC[x])return SRC[x];if(/^reward/.test(x))return'🎁 رابط مكافأة ('+x+')';if(/facebook|fb\./.test(x))return'📘 فيسبوك بدون رابط معلّم';return(tag?'🏷️ ':'🌐 ')+x}
+function hm(d){return new Date(d).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Amman'})}
+function dmy(d){return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'numeric',timeZone:'Asia/Amman'})}
+function today(o){return new Date(Date.now()+(o||0)*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Amman'})}
+function go(v){view=v;['ov','vis','wait','posts'].forEach(function(k){$('v-'+k).style.display=k===v?'':'none';$('nv-'+k).classList.toggle('on',k===v)});say('gmsg','');
+  if(v==='ov')loadGod();if(v==='vis')loadVis();if(v==='wait')loadWait();if(v==='posts')load()}
+function gErr(e){say('gmsg',/could not find|does not exist|schema cache/i.test(e.message||'')?'لازم تشغّل ملف admin-god-v1.sql أول.':errAr(e))}
+function hbars(list,max,extra){max=max||Math.max.apply(null,list.map(function(x){return x.n}).concat(1));return'<div class="hb">'+list.map(function(x){return'<span>'+esc(x.l)+'</span><i style="width:'+(x.n/max*100)+'%"></i><b>'+x.n+(x.s?' <small style="color:#aaa;font-weight:400">'+esc(x.s)+'</small>':'')+'</b>'}).join('')+'</div>'+(extra||'')}
+function pct(a,b){return b?Math.round(a/b*100)+'%':''}
+async function loadGod(){
+  if(!god)$('v-ov').innerHTML='<div class="m" style="padding:20px;text-align:center">…</div>';
+  var r=await db.rpc('admin_god',{p_days:days});if(r.error){$('v-ov').innerHTML='';gErr(r.error);return}god=r.data;drawGod();
+}
+function setDays(n){days=n;pick=null;loadGod()}
+function drawGod(){
+  var g=god,D=g.days,t=D[D.length-1],y=g.yesterday_same_time,f=g.funnel,mx=Math.max.apply(null,D.map(function(x){return x.n}).concat(1)),p=pick==null?D.length-1:pick,s=D[p],dif=t.n-y,step=D.length>16?5:D.length>8?2:1;
+  var wn=wRows.filter(function(x){return!x.wa_tapped}).length;
+  var h='<div class="tiles"><button class="tile" onclick="visDay(today())"><b>'+t.n+'</b><span>زوار اليوم</span><span>'+(dif===0?'مثل مبارح':(dif>0?'▲ ':'▼ ')+Math.abs(dif)+' عن مبارح')+'</span></button>'+
+    '<div class="tile"><b>'+g.online+'</b><span>الآن</span><span>آخر 10 د</span></div>'+
+    '<button class="tile" onclick="go(\'wait\')"><b>'+wn+'</b><span>بينتظروا</span><span>رد أو رقم</span></button>'+
+    '<div class="tile"><b>'+t.wa+'</b><span>واتساب</span><span>اليوم</span></div></div>';
+  h+='<div class="chips" style="margin-top:8px">'+[7,14,30].map(function(n){return'<span class="chip'+(days===n?' on':'')+'" onclick="setDays('+n+')">'+n+(n<11?' أيام':' يوم')+'</span>'}).join('')+'<span class="chip" onclick="loadGod()">↻ حدّث</span></div>';
+  h+='<div class="sec"><h2>👥 الزوار باليوم</h2><div class="vb">'+D.map(function(x,i){return'<button class="'+(i===p?'on':'')+'" onclick="pick='+i+';drawGod()" aria-label="'+x.d+': '+x.n+' زائر">'+(i===p||D.length<9?x.n:'')+'<i style="height:'+(x.n/mx*98)+'px"></i></button>'}).join('')+'</div><div class="vx">'+D.map(function(x,i){return'<span>'+((D.length-1-i)%step===0?+x.d.slice(8)+'/'+ +x.d.slice(5,7):'')+'</span>'}).join('')+'</div>'+
+    '<div class="st"><b>'+(+s.d.slice(8))+'/'+(+s.d.slice(5,7))+'</b> · '+s.n+' زائر ('+s.back+' راجعين) · 📢 '+s.hunts+' طلب · 🚚 '+s.offers+' عرض · 📞 '+s.leads+' تركوا رقم · 💬 '+s.wa+' واتساب <button class="vid" style="padding:3px 8px" onclick="visDay(\''+s.d+'\')">شوفهم ←</button></div></div>';
+  h+='<div class="sec"><h2>🛤️ وين بيوصلوا؟ <small class="m">('+g.people+' زائر بـ '+days+(days<11?' أيام':' يوم')+')</small></h2>'+hbars([{l:'فتحوا الموقع',n:g.people},{l:'تفاعلوا',n:f.acted,s:pct(f.acted,g.people)},{l:'بلّشوا يعبّوا',n:f.form,s:pct(f.form,g.people)},{l:'ضغطوا إرسال',n:f.submit,s:pct(f.submit,g.people)},{l:'نشروا ✅',n:f.post,s:pct(f.post,g.people)}],g.people||1)+
+    '<div style="height:12px"></div>'+hbars([{l:'فتحوا «📞 رقمي»',n:f.phone_open},{l:'تركوا رقمهم',n:f.phone_sent,s:pct(f.phone_sent,f.phone_open)},{l:'حكوا واتساب 💬',n:f.wa}],Math.max(f.phone_open,f.phone_sent,f.wa,1))+'</div>';
+  h+='<div class="sec"><h2>📍 من وين أجوا؟</h2><table><tr><th>المصدر</th><th>زوار</th><th>تفاعلوا</th><th>نشروا</th><th>تركوا رقم</th></tr>'+g.sources.map(function(x){return'<tr><td>'+esc(srcN(x.s,x.tag))+'</td><td><b>'+x.n+'</b></td><td>'+x.acted+'</td><td>'+(x.post||'·')+'</td><td>'+(x.lead||'·')+'</td></tr>'}).join('')+'</table></div>';
+  var E=g.events.filter(function(x){return!PASS[x.t]}).map(function(x){return{l:evN(x.t),n:x.n}});
+  h+='<div class="sec"><h2>👆 أكثر شي بيعملوه <small class="m">(عدد الأشخاص)</small></h2>'+hbars(E.slice(0,12))+(E.length>12?'<details style="margin-top:8px"><summary class="m">كل التفاعلات ('+E.length+')</summary><div style="height:8px"></div>'+hbars(E.slice(12),E[0].n)+'</details>':'')+'</div>';
+  var C=Object.keys(g.choices).map(function(k){return{l:CH[k]||k,n:g.choices[k]}}).sort(function(a,b){return b.n-a.n});
+  if(C.length)h+='<div class="sec"><h2>🚪 شو اختاروا من شاشة الترحيب؟</h2>'+hbars(C)+'</div>';
+  if(g.markets.length)h+='<div class="sec"><h2>🏪 الأسواق</h2>'+hbars(g.markets.map(function(x){return{l:x.m,n:x.n}}))+'</div>';
+  var H=[],hm_=1;for(var i=0;i<24;i++){H.push(+g.hours[i]||0);hm_=Math.max(hm_,H[i])}
+  h+='<div class="sec"><h2>🕘 أي ساعة بيفوتوا؟ <small class="m">(توقيت عمّان)</small></h2><div class="vb" style="height:80px">'+H.map(function(n,i){return'<button class="'+(n===hm_?'on':'')+'" title="'+i+':00 · '+n+'" aria-label="الساعة '+i+': '+n+'">'+(n===hm_?n:'')+'<i style="height:'+(n/hm_*60)+'px"></i></button>'}).join('')+'</div><div class="vx">'+H.map(function(n,i){return'<span>'+(i%4?'':i)+'</span>'}).join('')+'</div></div>';
+  if(g.errors.length)h+='<div class="sec"><h2>⚠️ رسائل خطأ شافوها</h2>'+g.errors.map(function(x){return'<div class="fd"><b>'+x.n+'</b><span>'+esc(x.m)+'</span></div>'}).join('')+'</div>';
+  h+='<div class="sec"><h2>📦 مفتوح هلأ</h2><div class="st" style="margin:0">📢 '+g.open.hunts+' طلب · 🚚 '+g.open.offers+' عرض · 🔄 '+g.open.swaps+' بيقبلوا بدل · 👤 '+g.open.accounts+' حساب · 🤖 '+g.bots+' روبوت (مش محسوبين)</div></div>';
+  h+='<div class="sec"><h2>⚡ آخر الحركات</h2>'+(g.feed.length?g.feed.map(function(x){return'<div class="fd"><time>'+(dmy(x.at)===dmy(Date.now())?'':dmy(x.at)+' ')+hm(x.at)+'</time><button class="vid" onclick="findV(\''+esc(x.v)+'\')">'+esc(x.v)+'</button><span>'+esc(evN(x.t))+stX(x)+'</span></div>'}).join(''):'<div class="m">هدوء.</div>')+'</div>';
+  $('v-ov').innerHTML=h;
+}
+function stX(x){var e=x.t==='wizard_choice'?(CH[x.x]||x.x):x.t==='combo_banner'?(x.x==='price'?'عندي':'بدي'):x.t==='page_view'?(x.x?srcN(x.x,1):''):x.x;return(e?': '+esc(e):'')+(x.ti&&(x.tt==='price'||x.tt==='hunt')?' <span class="ltr" style="color:#aaa">#'+x.ti+'</span>':'')}
+function visDay(d){vDay=d;vKind='real';vFind='';go('vis')}
+var vFind='';
+function findV(v){vDay=null;vKind='all';vFind=v;go('vis')}
+async function loadVis(){
+  var T=today(),Y=today(-1);
+  $('v-vis').innerHTML='<div class="chips">'+[[null,'آخر 7 أيام'],[T,'اليوم'],[Y,'مبارح']].map(function(a){return'<span class="chip'+(vDay===a[0]&&!vFind?' on':'')+'" onclick="vFind=\'\';vDay='+(a[0]?'\''+a[0]+'\'':'null')+';loadVis()">'+a[1]+'</span>'}).join('')+'<input type="date" value="'+(vDay||'')+'" max="'+T+'" onchange="vFind=\'\';vDay=this.value||null;loadVis()" style="width:auto;padding:4px 8px"></div>'+
+    '<div class="row"><select onchange="vFind=\'\';vKind=this.value;loadVis()" style="flex:1">'+[['real','👤 زوار حقيقيين'],['me','🙋 أنا'],['bot','🤖 روبوتات'],['all','الكل']].map(function(a){return'<option value="'+a[0]+'"'+(vKind===a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('')+'</select>'+(vFind?'<span class="chip on" onclick="vFind=\'\';vKind=\'real\';loadVis()"><span class="ltr">'+esc(vFind)+'</span> ✕</span>':'')+'</div><div id="vlist"><div class="m">…</div></div>';
+  var r=await db.rpc('admin_visitors',{p_day:vDay,p_kind:vKind,p_limit:120});if(r.error){$('vlist').innerHTML='';gErr(r.error);return}
+  vRows=(r.data||[]).filter(function(x){return!vFind||x.v===vFind});$('vlist').innerHTML=(vRows.length?'<div class="m" style="margin:8px 0">'+vRows.length+' زائر</div>'+vRows.map(vCard).join(''):'<div class="m" style="margin:12px 0">ما في حدا.</div>');
+}
+function vCard(x){
+  var st=(x.steps||[]).filter(function(e){return!(PASS[e.t]&&e.t!=='page_view')}),out=[],last='';
+  st.forEach(function(e){var k=evN(e.t)+stX(e);if(k===last){out[out.length-1].c++;return}last=k;out.push({k:k,c:1,g:/✅|💬/.test(evN(e.t)),r:/error/.test(e.t)})});
+  var dev=!x.w?'':+x.w>=900?'💻':'📱',mins=Math.round((new Date(x.last_at)-new Date(x.first_at))/60000);
+  return'<div class="card"><div class="row" style="justify-content:space-between"><span class="t">'+(x.kind==='bot'?'🤖':x.kind==='me'?'🙋':'👤')+' <span class="ltr">'+esc(x.v)+'</span> '+dev+(x.returning_?' <span class="chip on" style="padding:1px 8px;font-size:11px">راجع</span>':'')+'</span><span class="m">'+dmy(x.last_at)+' <span class="ltr">'+hm(x.last_at)+'</span></span></div>'+
+    '<div class="m">'+esc(srcN(x.src||x.ref,!!x.src))+' · '+x.n+' حركة'+(mins>0&&mins<240?' · '+mins+' د':'')+(x.posts?' · <b style="color:#a8ffbf">نشر '+x.posts+'</b>':'')+(x.leads?' · <b style="color:#a8ffbf">ترك رقمه</b>':'')+'</div>'+
+    '<div class="st">'+(out.length?out.map(function(e){return'<u class="'+(e.g?'g':e.r?'r':'')+'">'+e.k+(e.c>1?' ×'+e.c:'')+'</u>'}).join(''):'<span class="m">فتح وطلع.</span>')+'</div>'+
+    '<button class="vid" style="padding:4px 9px;margin-top:4px" onclick="mark(\''+esc(x.v)+'\','+(x.kind!=='me')+')">'+(x.kind==='me'?'↩️ مش أنا':'🙋 هاد أنا')+'</button></div>';
+}
+async function mark(v,me){if(me&&!confirm('تشيل '+v+' من الأرقام لأنه إنت؟'))return;var r=await db.rpc('admin_mark',{p_v:v,p_me:me});if(r.error){gErr(r.error);return}await loadVis();say('gmsg',me?'✅ انشال من الأرقام.':'✅ رجع للأرقام.',true)}
+async function loadWait(){
+  var r=await db.rpc('admin_waiting');if(r.error){if(view==='wait')gErr(r.error);return}
+  wRows=[];var seen={};(r.data||[]).forEach(function(x){if(x.combo_id){var k=x.combo_id+'|'+x.other_v;if(seen[k])return;seen[k]=1}wRows.push(x)});
+  var n=wRows.filter(function(x){return!x.wa_tapped}).length;$('nv-wait').innerHTML='🔔 بينتظروا'+(n?'<b>'+n+'</b>':'');
+  $('v-wait').innerHTML=wRows.length?'<div class="m" style="margin:8px 0">كل حدا ترك رقمه، رد على طلب، أو بعت بدل، على منشور لسا مفتوح.</div>'+wRows.map(wCard).join(''):'<div class="m" style="margin:14px 0">ما حدا بيستنى 👌</div>';
+  if(view==='ov'&&god)drawGod();
+}
+function wCard(x){
+  var what=x.combo_id?'الكومبو كامل':x.part,saw=x.owner_seen&&new Date(x.owner_seen)>new Date(x.at),K={lead:['📞 مشتري ترك رقمه','البائع','المشتري'],reply:['📢 رد على طلب','صاحب الطلب','البائع'],swap:['🔄 عرض بدل','صاحب المنشور','صاحب العرض']}[x.kind];
+  return'<div class="card'+(x.wa_tapped?' closed':'')+'"><div class="row" style="justify-content:space-between"><b>'+K[0]+'</b><span class="m">قبل '+ago(x.at)+'</span></div><div class="t" style="margin-top:4px"><span class="ltr">#'+x.post_id+'</span> · '+(x.combo_id?'📦 ':'')+'<bdi>'+esc(x.part)+'</bdi> · <span class="p" style="display:inline-block">'+(+x.price)+' د</span></div><div class="m">'+esc(x.city||'')+(x.note?' · '+esc(x.note):'')+'</div>'+
+    '<div class="m" style="color:'+(x.wa_tapped||saw?'#a8ffbf':'#ffb3b3')+'">'+(x.wa_tapped?'✅ ضغط واتساب وحكى معه':saw?'👀 '+K[1]+' فتح الموقع بعدها':'⏳ '+K[1]+' ما بيعرف لسا · آخر زيارة: '+(x.owner_seen?'قبل '+ago(x.owner_seen):'غير معروف'))+'</div>'+
+    '<div class="row" style="margin-top:8px">'+'<span class="m">📞 '+K[1]+': <span class="ltr">'+esc(x.owner_wa||'بدون رقم')+'</span> · '+K[2]+': <span class="ltr">'+esc(x.other_wa||'بدون رقم')+'</span></span></div><div class="row" style="margin-top:6px"><button class="vid" style="padding:4px 9px" onclick="copySql(\''+x.kind+'\','+(+x.post_id)+',\''+x.post_kind+'\')">📋 نسخ استعلام الرقم</button>'+'<button class="vid" style="padding:4px 9px" onclick="findV(\''+esc(x.other_v)+'\')">شو عمل؟</button></div></div>';
+}
+// the full numbers live only in Supabase: this copies the question to ask there
+function copySql(k,id,pk){
+  var q=k==='lead'?"select p.whatsapp as seller, l.buyer_phone as buyer, l.created_at from offer_leads l join prices p on p.id = l.price_id where l.price_id = "+id+" order by l.created_at desc;":
+    k==='reply'?"select h.whatsapp as buyer, p.whatsapp as seller, r.created_at from hunt_replies r join hunts h on h.id = r.hunt_id join prices p on p.id = r.price_id where r.hunt_id = "+id+" order by r.created_at desc;":
+    "select t.whatsapp as owner, o.offerer_phone as offerer, o.created_at from trade_offers o join "+(pk==='hunt'?'hunts':'prices')+" t on t.id = o.target_id where o.target_type = '"+pk+"' and o.target_id = "+id+" order by o.created_at desc;";
+  function no(){prompt('انسخه من هون:',q)}
+  try{navigator.clipboard.writeText(q).then(function(){say('gmsg','✅ انتسخ. الصقه بـ SQL Editor بـ Supabase.',true);window.scrollTo(0,0)},no)}catch(e){no()}
+}
+function comboLine(x){var c=(combos[kind]||{})[x.id];return c?'<div class="m" style="color:#7fe9ff">📦 ضمن كومبو #'+c.c+': '+c.n+' قطع · '+(kind==='hunt'?'ميزانية ':'')+(+c.p)+' د للكل'+(c.a?' · '+c.a+' ردود':'')+'</div>':''}
+setInterval(function(){if(document.hidden||$('app').style.display==='none'||$('ed').style.display==='block')return;if(view==='ov'){loadGod();loadWait()}},60000);
 db.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_OUT'){$('app').style.display='none';$('login').style.display=''}});
 start();
 </script></body></html>
