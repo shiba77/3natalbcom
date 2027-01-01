@@ -328,7 +328,7 @@ footer{margin:30px 0 10px;text-align:center;color:#666;font-size:12px;line-heigh
 .bb-strip small{display:block;font-size:12.5px;color:#d9cdf2;line-height:1.6;margin-top:2px}
 .bb-strip span{flex:1}.bb-strip i{font-style:normal;font-size:22px;color:#ffe14d}
 .bb-strip:active{transform:translate(2px,2px)}
-.ml-line{display:block;width:100%;border:0;background:#0f3d22;color:#fff;box-shadow:inset 0 0 0 3px #5dff8f,4px 4px 0 #000;padding:11px 12px;margin:0 0 12px;font-family:inherit;font-weight:900;font-size:14.5px;text-align:start;cursor:pointer;line-height:1.6}.ml-line[hidden]{display:none!important}.wa-big{background:#1f9d4d!important;color:#fff!important;box-shadow:4px 4px 0 #000!important;font-size:17px!important}
+.ml-line{display:block;width:100%;border:0;background:#0f3d22;color:#fff;box-shadow:inset 0 0 0 3px #5dff8f,4px 4px 0 #000;padding:11px 12px;margin:0 0 12px;font-family:inherit;font-weight:900;font-size:14.5px;text-align:start;cursor:pointer;line-height:1.6}.ml-line.old{background:none;box-shadow:inset 0 0 0 2px #2f6b45;color:#a8ffbf;font-size:13px;padding:7px 12px;font-weight:700}.ml-line[hidden]{display:none!important}.wa-big{background:#1f9d4d!important;color:#fff!important;box-shadow:4px 4px 0 #000!important;font-size:17px!important}
 .co-strip{flex-basis:100%;background:#0f2d3a;color:#f3e9ff;box-shadow:inset 0 0 0 3px #29f0ff,4px 4px 0 #ff2e88;padding:10px 12px 12px;margin-bottom:4px;text-align:start}.co-strip p{margin:0 0 8px;font-size:12.5px;color:#d9cdf2;line-height:1.6}.co-strip p b{font-size:17px;color:#29f0ff;font-weight:900;margin-inline-end:6px}.co-strip div{display:flex;gap:7px}.co-strip button{flex:1 1 0;min-width:0;border:0;background:#0d0518;font-family:inherit;font-weight:900;font-size:13.5px;padding:11px 2px;white-space:nowrap;cursor:pointer}.co-strip button:active{transform:translate(2px,2px)}.co-s{color:#5dff8f;box-shadow:inset 0 0 0 2px #5dff8f}.co-w{color:#ff6fb0;box-shadow:inset 0 0 0 2px #ff6fb0}.co-p{color:#ffe14d;box-shadow:inset 0 0 0 2px #ffe14d}
 .cb .one{background:none;border:0;color:#b9a4d6;font-size:12px;font-family:inherit;text-decoration:underline;padding:8px 0 0}
 </style>
@@ -989,7 +989,7 @@ function waCheck(prefix) {
   if(digits.length >= 9) { waSkip[prefix] = false; hideWaNotice(prefix); return true; }
   if(digits.length > 0) {
     toast('⚠️ رقم الواتساب غير مكتمل. اكتبوه كامل (مثلاً 079xxxxxxx).', 'err');
-    if(el) el.focus();
+    needInput(prefix + 'Wa');
     return false;
   }
   if(waSkip[prefix]) { waSkip[prefix] = false; hideWaNotice(prefix); return true; }
@@ -1729,7 +1729,7 @@ currentPriceId = null; currentComboId = null; document.getElementById('phoneFor'
 
 function submitPhoneNumber() {
 var phone = document.getElementById('phoneInput').value.trim();
-if(phone.replace(/\D/g, '').length < 9) { toast('اكتبوا رقمكم كامل، مثلاً 079xxxxxxx', 'err'); return; }
+if(phone.replace(/\D/g, '').length < 9) { toast('اكتبوا رقمكم كامل، مثلاً 079xxxxxxx', 'err'); needInput('phoneInput'); return; }
 try { localStorage.setItem('lead_phone', phone); } catch(e) {}
 var pid = currentPriceId;
 if(currentComboId) { cbSendPhone(phone); return; } // combo-v1
@@ -1808,15 +1808,38 @@ async function mlLoad() {
   var seen = {}; mlRows = mlRows.filter(function(r) { var k = (r.combo_id ? 'c' + r.combo_id : r.price_id) + '|' + r.buyer_phone; if(seen[k]) return false; seen[k] = 1; return true; });
   try { var r2 = await db.rpc('get_my_inbox', {p_user_token: myToken()}); mlIn = (r2 && !r2.error && Array.isArray(r2.data)) ? r2.data : []; } catch(e) { mlIn = []; } // contact-v2
   var el = document.getElementById('mlLine'), n = mlRows.length; el.hidden = !(n + mlIn.length);
-  if(mlIn.length) { var t_ = n + mlIn.length; el.textContent = '🔔 ' + (t_ === 1 ? (mlIn[0].kind === 'swap' ? 'وصلك عرض بدل' : 'في رد على طلبك') : 'وصلك ' + t_ + ' ردود على منشوراتك') + '، شوف ←'; return; }
+  var sn_ = +lsGet('ml_seen') || 0, new_ = mlRows.concat(mlIn).filter(function(r) { return new Date(r.created_at).getTime() > sn_; }); // contact-v3
+  el.classList.toggle('old', !new_.length);
+  if(!new_.length) { el.textContent = '🔔 ردود على منشوراتك (' + (n + mlIn.length) + ')'; return; }
+  if(new_.length < n + mlIn.length || mlIn.length) {
+    el.textContent = '🔔 ' + (new_.length === 1 ? ({swap: 'وصلك عرض بدل', reply: 'في رد على طلبك', build: 'وصلك جواب على طلب الجهاز', comment: 'في تعليق على منشورك', comment_reply: 'حدا رد على تعليقك'}[new_[0].kind] || 'في مشتري مهتم بعرضك وترك رقمه') : 'وصلك ' + new_.length + (new_.length < 11 ? ' ردود' : ' رد') + ' على منشوراتك') + '، شوف ←'; return;
+  }
   if(n) el.textContent = '📞 ' + (n === 1 ? 'في مشتري مهتم بعرضك وترك رقمه' : n === 2 ? 'في مشتريين مهتمين بعروضك وتركوا أرقامهم' : 'في ' + n + ' مشتريين مهتمين بعروضك وتركوا أرقامهم') + '، شوف ←';
 }
 function mlInRow(r) { // contact-v2: a reply to my request, or a swap offer on my post
+  if(r.kind === 'build' || r.kind === 'comment' || r.kind === 'comment_reply') { // contact-v3
+    var bld = r.post_kind === 'build_req', on = bld ? 'طلب جهاز كامل' : cbLabel(r);
+    return '<div class="it"><div><small>' + (r.kind === 'build' ? '🧩 جواب على طلب الجهاز (' + (+r.price) + ' دينار)' : (r.kind === 'comment' ? '💬 تعليق على ' : '💬 رد بعد تعليقك على ') + esc(on)) + '</small><br><span dir="auto">' + esc(r.kind === 'build' ? (r.item_notes ? 'من ' + r.item_notes : 'تجميعة جديدة') : r.item_notes) + '</span></div>' +
+      '<button type="button" onclick="mlGo(\'' + (bld ? 'build_req' : r.post_kind === 'hunt' ? 'hunt' : 'price') + '\',' + (+r.post_id) + ',' + (+r.category_id || 0) + ')">شوفه</button></div>';
+  }
   var sw = r.kind === 'swap', post = cbLabel(r), item = sw ? ([r.item_model ? cbLabel({model: r.item_model, model_maker: r.item_maker, attributes: {}}) : '', r.item_notes].filter(Boolean).join(' · ') || 'قطعة') + ' (' + tradeDeltaText(r.cash_delta) + ')' : post + (r.price ? ' بـ ' + (+r.price) + ' دينار' : '');
   return '<div class="it"><div><small>' + (sw ? '🔄 عرض بدل على ' + esc(post) : '📢 عنده طلبك') + '</small><br><span dir="rtl">' + esc(item) + '</span></div>' +
     (r.phone ? '<a class="wa" target="_blank" rel="noopener" href="' + waLink(r.phone, sw ? 'مرحبا! شفت عرض البدل تبعك على عنّا طلبكم: ' + item + '. لسا موجود؟' : 'مرحبا! شفت ردك على طلبي بعنّا طلبكم: ' + item + '. لسا موجود؟') + '" onclick="logEvent(\'contact_reply\',\'' + (sw ? 'swap' : 'hunt') + '\',' + (+r.post_id) + ',{})">💬 احكي معه</a>' : '<small>ما ترك رقم</small>') + '</div>';
 }
+function mlGo(kind, id, cat) { // opens the post itself, with its comments
+  cbClose(); logEvent('inbox_go', kind, id, {});
+  if(kind === 'build_req') { document.getElementById('boardModal').style.display = 'flex'; openBuildRequest(id); return; }
+  if(+cat && +cat !== +currentCategoryId) switchCategory(+cat);
+  var t0 = Date.now();
+  (function go() {
+    var row = document.getElementById('row-' + kind + '-' + id), box = document.getElementById('comments-' + kind + '-' + id);
+    if(!row) { if(Date.now() - t0 < 12000) setTimeout(go, 200); return; }
+    postSee2(kind, id); if(box && box.style.display === 'none') toggleComments(kind, id);
+  })();
+}
 function mlOpen() {
+  var nw_ = mlRows.concat(mlIn).reduce(function(m, r) { return Math.max(m, new Date(r.created_at).getTime() || 0); }, 0); if(nw_) lsSet('ml_seen', String(nw_));
+  var ml_ = document.getElementById('mlLine'); ml_.classList.add('old'); ml_.textContent = '🔔 ردود على منشوراتك (' + (mlRows.length + mlIn.length) + ')';
   logEvent('my_leads_open', null, null, {n: mlRows.length, inbox: mlIn.length});
   document.getElementById('cbBody').innerHTML = '<h3>🔔 ردود على منشوراتك</h3>' + mlIn.map(mlInRow).join('') + mlRows.map(function(r) {
     var what = r.combo_id ? '📦 الكومبو كامل' : cbLabel(r) + (r.price ? ' بـ ' + (+r.price) + ' دينار' : '');
@@ -1996,7 +2019,9 @@ currentCategoryId = id;
 if(!fromHash) setHash(id);
 feedFilters = {hunt: 'all', price: 'all'};
 feedData = {hunt: [], price: []};
+var kept_ = {hunt: huntSelectedModelId ? '' : val('huntSearch'), price: priceSelectedModelId ? '' : val('priceSearch')}; // walk-v1
 resetForms();
+['hunt', 'price'].forEach(function(p) { if(kept_[p]) document.getElementById(p + 'Search').value = kept_[p]; });
 renderMarketStrip();
 loadModelsForCategory(id);
 logEvent('market_view', 'category', id, {market: marketName()});
@@ -2348,7 +2373,7 @@ return;
 }
 
 var clash = modelConflict('price', attrs);
-if(clash) { toast('⚠️ ' + clash, 'err'); return; }
+if(clash) { toast('⚠️ ' + clash, 'err'); needInput('priceFacets'); return; }
 
 if(!searchVal && !priceSelectedModelId) {
   var missing = missingRequired(attrs);
@@ -2434,7 +2459,7 @@ function cbHasPart() { return !!(val('priceSearch').trim() || priceSelectedModel
 function cbRead() {
   var name = val('priceSearch').trim(), attrs = collectAttrs('price');
   if(!cbHasPart()) { emptyItem('price'); toast('✍️ اكتبوا اسم القطعة أو حددوا المواصفات 👇' + itemEg(), 'err'); return null; }
-  var clash = modelConflict('price', attrs); if(clash) { toast('⚠️ ' + clash, 'err'); return null; }
+  var clash = modelConflict('price', attrs); if(clash) { toast('⚠️ ' + clash, 'err'); needInput('priceFacets'); return null; }
   if(!name && !priceSelectedModelId) {
     var miss = missingRequired(attrs);
     if(miss.length) { toast('حددوا: ' + miss.join('، ') + ' 👇', 'err'); needFacets('price', missingRequiredKeys(attrs)); return null; }
@@ -2564,7 +2589,7 @@ function crHasPart() { return !!(val('huntSearch').trim() || huntSelectedModelId
 function crRead() { // the same checks as a normal request
   var name = val('huntSearch').trim(), attrs = collectAttrs('hunt');
   if(!crHasPart()) { emptyItem('hunt'); toast('✍️ اكتبوا اسم القطعة أو حددوا المواصفات 👇' + itemEg(), 'err'); return null; }
-  var clash = modelConflict('hunt', attrs); if(clash) { toast('⚠️ ' + clash, 'err'); return null; }
+  var clash = modelConflict('hunt', attrs); if(clash) { toast('⚠️ ' + clash, 'err'); needInput('huntFacets'); return null; }
   if(!name && !huntSelectedModelId) {
     var miss = missingRequired(attrs);
     if(miss.length) { toast('حددوا: ' + miss.join('، ') + ' 👇', 'err'); needFacets('hunt', missingRequiredKeys(attrs)); return null; }
@@ -2732,7 +2757,7 @@ return;
 }
 
 var clash = modelConflict('hunt', attrs);
-if(clash) { toast('⚠️ ' + clash, 'err'); return; }
+if(clash) { toast('⚠️ ' + clash, 'err'); needInput('huntFacets'); return; }
 
 if(!searchVal && !huntSelectedModelId) {
   var missing = missingRequired(attrs);
@@ -4239,9 +4264,9 @@ function bbPickBudget(v) {
 async function bbSubmit() {
   var budget = +val('bbBudget');
   if(!budget) { bbErr('💰 اختار ميزانيتك 👇'); needInput('bbBudget'); return; }
-  if(!val('bbCity')) { bbErr('📍 اختار المدينة'); document.getElementById('bbCity').classList.add('need'); return; }
+  if(!val('bbCity')) { bbErr('📍 اختار مدينتك 👇'); needInput('bbCity'); return; }
   var wa = val('bbWa').replace(/\D/g, '');
-  if(wa && wa.length < 9) { bbErr('⚠️ رقم الواتساب غير مكتمل'); return; }
+  if(wa && wa.length < 9) { bbErr('⚠️ رقم الواتساب غير مكتمل'); needInput('bbWa'); return; }
   try {
     var res = await db.rpc('create_build_request', {p_budget: budget, p_use_case: bbUse, p_with_monitor: document.getElementById('bbMon').checked,
       p_have_parts: val('bbHave'), p_city: val('bbCity'), p_notes: bbNotesAll(), p_whatsapp: wa || null, p_user_token: myToken()});
@@ -4661,11 +4686,11 @@ function resetTrade(p) {
 function collectTrade(p) {
   if(!TRADE_ENABLED || !document.getElementById(p + 'TradeOn').checked) return {};
   var amt = +document.getElementById(p + 'TradeAmt').value || 0;
-  if(amt < 0 || amt > 100000) { toast('الفرقية غير صحيحة', 'err'); return null; }
+  if(amt < 0 || amt > 100000) { toast('الفرقية غير صحيحة', 'err'); needInput(p + 'TradeAmt'); return null; }
   var dirEl = document.querySelector('input[name="' + p + 'TradeDirR"]:checked');
   var dir = dirEl ? dirEl.value : 'even';
-  if(amt > 0 && dir === 'even') { toast('اختاروا مين بيدفع الفرق: بتدفعلي أو بدفعلك (أو امسحوا الفرقية)', 'err'); return null; }
-  if(amt === 0 && dir !== 'even') { toast('اكتبوا مبلغ الفرقية أو اختاروا راس براس', 'err'); return null; }
+  if(amt > 0 && dir === 'even') { toast('اختاروا مين بيدفع الفرق: بتدفعلي أو بدفعلك (أو امسحوا الفرقية)', 'err'); needInput(p + 'TradeAmt'); return null; }
+  if(amt === 0 && dir !== 'even') { toast('اكتبوا مبلغ الفرقية أو اختاروا راس براس', 'err'); needInput(p + 'TradeAmt'); return null; }
   var notes = document.getElementById(p + 'TradeNotes').value.trim().slice(0, 100);
   var t = {accepted: true};
   if(amt > 0) t.cash_delta = dir === 'in' ? amt : -amt;
@@ -4807,13 +4832,13 @@ async function submitOffer() {
   var dir = dirEl ? dirEl.value : 'even';
   var phone = document.getElementById('offerPhone').value.trim();
   var err = document.getElementById('offerErr');
-  function oFail(m) { err.textContent = m; logEvent('offer_error', offerTargetType, offerTargetId, {msg: String(m).slice(0, 80)}); } // offer-track-v1
+  function oFail(m) { err.textContent = m; if(m) toast(m, 'err'); logEvent('offer_error', offerTargetType, offerTargetId, {msg: String(m).slice(0, 80)}); } // offer-track-v1
   logEvent('offer_send_tap', offerTargetType, offerTargetId, {cross: xForeign('offer') ? xCat.offer : 0, model: !!offerModelId, notes: !!notes, amt: amt, dir: dir, phone: !!phone});
 
-  if(!offerModelId && !notes) { oFail('اختاروا الموديل أو اكتبوا المواصفات.'); return; }
-  if(amt < 0 || amt > 100000) { oFail('الفرقية غير صحيحة.'); return; }
-  if(amt > 0 && dir === 'even') { oFail('اختاروا مين بيدفع الفرق.'); return; }
-  if(amt === 0 && dir !== 'even') { oFail('اكتبوا مبلغ الفرقية أو اختاروا راس براس.'); return; }
+  if(!offerModelId && !notes) { oFail('اختاروا الموديل أو اكتبوا المواصفات.'); needInput('offerNotes'); return; }
+  if(amt < 0 || amt > 100000) { oFail('الفرقية غير صحيحة.'); needInput('offerAmt'); return; }
+  if(amt > 0 && dir === 'even') { oFail('اختاروا مين بيدفع الفرق.'); needInput('offerAmt'); return; }
+  if(amt === 0 && dir !== 'even') { oFail('اكتبوا مبلغ الفرقية أو اختاروا راس براس.'); needInput('offerAmt'); return; }
   if(phone.replace(/\D/g, '').length < 9) { oFail('📞 اكتبوا رقمكم كامل عشان صاحب المنشور يرد عليكم.'); needInput('offerPhone'); return; } // contact-v2
   err.textContent = '';
 
